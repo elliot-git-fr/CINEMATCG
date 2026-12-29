@@ -1,0 +1,425 @@
+[
+  {
+    "id": 157336,
+    "title": "Interstellar",
+    "original": "Interstellar",
+    "date": "2014-11-05",
+    "runtime": 169,
+    "genres": "Adventure, Drama, Science Fiction",
+    "overview": "The adventures of a group of explorers who make use of a newly discovered wormhole to surpass the limitations on human space travel and conquer the vast distances involved in an interstellar voyage.",
+    "director": "Christopher Nolan",
+    "countries": "United Kingdom, United States of America",
+    "language": "en",
+    "posters": [
+      "/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg"
+    ],
+    "backdrops": [
+      "/pbrkL804c8yAv3zBZR4QPEafpAR.jpg"
+    ],
+    "imdb": "tt0816692",
+    "letterboxd": "https://letterboxd.com/film/interstellar/",
+    "french": "Interstellar"
+  },
+  {
+    "id": 693134,
+    "title": "Dune: Part Two",
+    "original": "Dune: Part Two",
+    "date": "2024-02-27",
+    "runtime": 167,
+    "genres": "Science Fiction, Adventure",
+    "overview": "Follow the mythic journey of Paul Atreides as he unites with Chani and the Fremen while on a warpath of revenge against the conspirators who destroyed his family. Facing a choice between the love of his life and the fate of the known universe, Paul endeavors to prevent a terrible future only he can foresee.",
+    "director": "Denis Villeneuve",
+    "countries": "United States of America, Canada",
+    "language": "en",
+    "posters": [
+      "/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg",
+      "/cBDoFHJVcZqAonkTyhN9sMEggi5.jpg"
+    ],
+    "backdrops": [
+      "/uhUO7vQQKvCTfQWubOt5MAKokbL.jpg"
+    ],
+    "imdb": "tt15239678",
+    "letterboxd": "https://letterboxd.com/film/dune-part-two/",
+    "french": "Dune, deuxième partie"
+  },
+  {
+    "id": 335984,
+    "title": "Blade Runner 2049",
+    "original": "Blade Runner 2049",
+    "date": "2017-10-04",
+    "runtime": 164,
+    "genres": "Science Fiction, Drama",
+    "overview": "Thirty years after the events of the first film, a new blade runner, LAPD Officer K, unearths a long-buried secret that has the potential to plunge what's left of society into chaos. K's discovery leads him on a quest to find Rick Deckard, a former LAPD blade runner who has been missing for 30 years.",
+    "director": "Denis Villeneuve",
+    "countries": "Canada, Hungary, Mexico, Spain, United Kingdom, United States of America",
+    "language": "en",
+    "posters": [
+      "/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg"
+    ],
+    "backdrops": [
+      "/uKbX1ha7KWyTecvpPpRCB3iFfj3.jpg"
+    ],
+    "imdb": "tt1856101",
+    "letterboxd": "https://letterboxd.com/film/blade-runner-2049/",
+    "french": "Blade Runner 2049"
+  },
+  {
+    "id": 62,
+    "title": "2001: A Space Odyssey",
+    "original": "2001: A Space Odyssey",
+    "date": "1968-04-02",
+    "runtime": 149,
+    "genres": "Science Fiction, Mystery, Adventure",
+    "overview": "Humanity finds a mysterious object buried beneath the lunar surface and sets off to find its origins with the help of HAL 9000, the world's most advanced super computer.",
+    "director": "Stanley Kubrick",
+    "countries": "United Kingdom, United States of America",
+    "language": "en",
+    "posters": [
+      "/ve72VxNqjGM69Uky4WTo2bK6rfq.jpg"
+    ],
+    "backdrops": [
+      "/w5IDXtifKntw0ajv2co7jFlTQDM.jpg"
+    ],
+    "imdb": "tt0062622",
+    "letterboxd": "https://letterboxd.com/film/2001-a-space-odyssey/",
+    "french": "2001, l’Odyssée de l’espace"
+  },
+  {
+    "id": 348,
+    "title": "Alien",
+    "original": "Alien",
+    "date": "1979-05-25",
+    "runtime": 117,
+    "genres": "Horror, Science Fiction",
+    "overview": "During its return to the earth, commercial spaceship Nostromo intercepts a distress signal from a distant planet. When a three-member team of the crew discovers a chamber containing thousands of eggs on the planet, a creature inside one of the eggs attacks an explorer. The entire crew is unaware of the impending nightmare set to descend upon them when the alien parasite planted inside its unfortunate host is birthed.",
+    "director": "Ridley Scott",
+    "countries": "United States of America, United Kingdom",
+    "language": "en",
+    "posters": [
+      "/vfrQk5IPloGg1v9Rzbh2Eg3VGyM.jpg"
+    ],
+    "backdrops": [
+      "/AmR3JG1VQVxU8TfAvljUhfSFUOx.jpg"
+    ],
+    "imdb": "tt0078748",
+    "letterboxd": "https://letterboxd.com/film/alien/",
+    "french": "Alien, le huitième passager"
+  },
+  {
+    "id": 694,
+    "title": "The Shining",
+    "original": "The Shining",
+    "date": "1980-05-23",
+    "runtime": 144,
+    "genres": "Horror, Thriller",
+    "overview": "Jack Torrance accepts a caretaker job at the Overlook Hotel, where he, along with his wife Wendy and their son Danny, must live isolated from the rest of the world for the winter. But they aren't prepared for the madness that lurks within.",
+    "director": "Stanley Kubrick",
+    "countries": "United Kingdom, United States of America",
+    "language": "en",
+    "posters": [
+      "/xazWoLealQwEgqZ89MLZklLZD3k.jpg"
+    ],
+    "backdrops": [
+      "/AdKA2F1SzYPhSZdEbjH1Zh75UVQ.jpg"
+    ],
+    "imdb": "tt0081505",
+    "letterboxd": "https://letterboxd.com/film/the-shining/",
+    "french": "Shining"
+  },
+  {
+    "id": 4488,
+    "title": "Friday the 13th",
+    "original": "Friday the 13th",
+    "date": "1980-05-09",
+    "runtime": 95,
+    "genres": "Horror",
+    "overview": "Camp counselors are stalked and murdered by an unknown assailant while trying to reopen a summer camp that was the site of a child's drowning.",
+    "director": "Sean S. Cunningham",
+    "countries": "United States of America",
+    "language": "en",
+    "posters": [
+      "/HzrPn1gEHWixfMOvOehOTlHROo.jpg"
+    ],
+    "backdrops": [
+      "/90f4YD4Je0N0ay6qBR1Zonlkzdz.jpg"
+    ],
+    "imdb": "tt0080761",
+    "letterboxd": "https://letterboxd.com/film/friday-the-13th/",
+    "french": "Vendredi 13"
+  },
+  {
+    "id": 680,
+    "title": "Pulp Fiction",
+    "original": "Pulp Fiction",
+    "date": "1994-09-10",
+    "runtime": 154,
+    "genres": "Thriller, Crime",
+    "overview": "A burger-loving hit man, his philosophical partner, a drug-addled gangster's moll and a washed-up boxer converge in this sprawling, comedic crime caper. Their adventures unfurl in three stories that ingeniously trip back and forth in time.",
+    "director": "Quentin Tarantino",
+    "countries": "United States of America",
+    "language": "en",
+    "posters": [
+      "/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg"
+    ],
+    "backdrops": [
+      "/suaEOtk1N1sgg2MTM7oZd2cfVp3.jpg"
+    ],
+    "imdb": "tt0110912",
+    "letterboxd": "https://letterboxd.com/film/pulp-fiction/",
+    "french": "Pulp Fiction"
+  },
+  {
+    "id": 238,
+    "title": "The Godfather",
+    "original": "The Godfather",
+    "date": "1972-03-14",
+    "runtime": 175,
+    "genres": "Drama, Crime",
+    "overview": "Spanning the years 1945 to 1955, a chronicle of the fictional Italian-American Corleone crime family. When organized crime family patriarch, Vito Corleone barely survives an attempt on his life, his youngest son, Michael steps in to take care of the would-be killers, launching a campaign of bloody revenge.",
+    "director": "Francis Ford Coppola",
+    "countries": "United States of America",
+    "language": "en",
+    "posters": [
+      "/3bhkrj58Vtu7enYsRolD1fZdja1.jpg",
+      "/rPdtLWNsZmAtoZl9PK7S2wE3qiS.jpg"
+    ],
+    "backdrops": [
+      "/tmU7GeKVybMWFButWEGl2M4GeiP.jpg"
+    ],
+    "imdb": "tt0068646",
+    "letterboxd": "https://letterboxd.com/film/the-godfather/",
+    "french": "Le Parrain"
+  },
+  {
+    "id": 550,
+    "title": "Fight Club",
+    "original": "Fight Club",
+    "date": "1999-10-15",
+    "runtime": 139,
+    "genres": "Drama",
+    "overview": "A ticking-time-bomb insomniac and a slippery soap salesman channel primal male aggression into a shocking new form of therapy. Their concept catches on, with underground \"fight clubs\" forming in every town, until an eccentric gets in the way and ignites an out-of-control spiral toward oblivion.",
+    "director": "David Fincher",
+    "countries": "United States of America",
+    "language": "en",
+    "posters": [
+      "/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg"
+    ],
+    "backdrops": [
+      "/hZkgoQYus5vegHoetLkCJzb17zJ.jpg"
+    ],
+    "imdb": "tt0137523",
+    "letterboxd": "https://letterboxd.com/film/fight-club/",
+    "french": "Fight Club"
+  },
+  {
+    "id": 244786,
+    "title": "Whiplash",
+    "original": "Whiplash",
+    "date": "2014-10-10",
+    "runtime": 107,
+    "genres": "Drama, Music",
+    "overview": "Under the direction of a ruthless instructor, a talented young drummer begins to pursue perfection at any cost, even his humanity.",
+    "director": "Damien Chazelle",
+    "countries": "United States of America",
+    "language": "en",
+    "posters": [
+      "/7fn624j5lj3xTme2SgiLCeuedmO.jpg"
+    ],
+    "backdrops": [
+      "/vNXGrknx4GjWLgmuNTftWZluIUl.jpg"
+    ],
+    "imdb": "tt2582802",
+    "letterboxd": "https://letterboxd.com/film/whiplash-2014/",
+    "french": "Whiplash"
+  },
+  {
+    "id": 313369,
+    "title": "La La Land",
+    "original": "La La Land",
+    "date": "2016-11-29",
+    "runtime": 129,
+    "genres": "Comedy, Drama, Romance, Music",
+    "overview": "Mia, an aspiring actress, serves lattes to movie stars in between auditions and Sebastian, a jazz musician, scrapes by playing cocktail party gigs in dingy bars, but as success mounts they are faced with decisions that begin to fray the fragile fabric of their love affair, and the dreams they worked so hard to maintain in each other threaten to rip them apart.",
+    "director": "Damien Chazelle",
+    "countries": "United States of America",
+    "language": "en",
+    "posters": [
+      "/uDO8zWDhfWwoFdKS4fzkUJt0Rf0.jpg"
+    ],
+    "backdrops": [
+      "/qJeU7KM4nT2C1WpOrwPcSDGFUWE.jpg"
+    ],
+    "imdb": "tt3783958",
+    "letterboxd": "https://letterboxd.com/film/la-la-land/",
+    "french": "La La Land"
+  },
+  {
+    "id": 496243,
+    "title": "Parasite",
+    "original": "기생충",
+    "date": "2019-05-30",
+    "runtime": 133,
+    "genres": "Comedy, Thriller, Drama",
+    "overview": "All unemployed, Ki-taek's family takes peculiar interest in the wealthy and glamorous Parks for their livelihood until they get entangled in an unexpected incident.",
+    "director": "Bong Joon-ho",
+    "countries": "South Korea",
+    "language": "ko",
+    "posters": [
+      "/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg"
+    ],
+    "backdrops": [
+      "/hiKmpZMGZsrkA3cdce8a7Dpos1j.jpg"
+    ],
+    "imdb": "tt6751668",
+    "letterboxd": "https://letterboxd.com/film/parasite-2019/",
+    "french": "Parasite"
+  },
+  {
+    "id": 872585,
+    "title": "Oppenheimer",
+    "original": "Oppenheimer",
+    "date": "2023-07-19",
+    "runtime": 181,
+    "genres": "Drama, History",
+    "overview": "The story of J. Robert Oppenheimer’s role in the development of the atomic bomb during World War II.",
+    "director": "Christopher Nolan",
+    "countries": "United Kingdom, United States of America",
+    "language": "en",
+    "posters": [
+      "/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg"
+    ],
+    "backdrops": [
+      "/fm6KqXpk3M2HVveHwCrBSSBaO0V.jpg"
+    ],
+    "imdb": "tt15398776",
+    "letterboxd": "https://letterboxd.com/film/oppenheimer-2023/",
+    "french": "Oppenheimer"
+  },
+  {
+    "id": 419704,
+    "title": "Ad Astra",
+    "original": "Ad Astra",
+    "date": "2019-09-17",
+    "runtime": 123,
+    "genres": "Science Fiction, Drama",
+    "overview": "The near future, a time when both hope and hardships drive humanity to look to the stars and beyond. While a mysterious phenomenon menaces to destroy life on planet Earth, astronaut Roy McBride undertakes a mission across the immensity of space and its many perils to uncover the truth about a lost expedition that decades before boldly faced emptiness and silence in search of the unknown.",
+    "director": "James Gray",
+    "countries": "Brazil, China, United States of America",
+    "language": "en",
+    "posters": [
+      "/xBHvZcjRiWyobQ9kxBhO6B2dtRI.jpg"
+    ],
+    "backdrops": [
+      "/AeDS2MKGFy6QcjgWbJBde0Ga6Hd.jpg"
+    ],
+    "imdb": "tt2935510",
+    "letterboxd": "https://letterboxd.com/film/ad-astra-2019/",
+    "french": "Ad Astra"
+  },
+  {
+    "id": 120467,
+    "title": "The Grand Budapest Hotel",
+    "original": "The Grand Budapest Hotel",
+    "date": "2014-02-26",
+    "runtime": 100,
+    "genres": "Comedy, Drama",
+    "overview": "The Grand Budapest Hotel tells of a legendary concierge at a famous European hotel between the wars and his friendship with a young employee who becomes his trusted protégé. The story involves the theft and recovery of a priceless Renaissance painting, the battle for an enormous family fortune and the slow and then sudden upheavals that transformed Europe during the first half of the 20th century.",
+    "director": "Wes Anderson",
+    "countries": "Germany, United States of America",
+    "language": "en",
+    "posters": [
+      "/eWdyYQreja6JGCzqHWXpWHDrrPo.jpg"
+    ],
+    "backdrops": [
+      "/xHDynIimfsgj0ZOs0j5ma8v1vmM.jpg"
+    ],
+    "imdb": "tt2278388",
+    "letterboxd": "https://letterboxd.com/film/the-grand-budapest-hotel/",
+    "french": "The Grand Budapest Hotel"
+  },
+  {
+    "id": 129,
+    "title": "Spirited Away",
+    "original": "千と千尋の神隠し",
+    "date": "2001-07-20",
+    "runtime": 125,
+    "genres": "Animation, Family, Fantasy",
+    "overview": "A young girl, Chihiro, becomes trapped in a strange new world of spirits. When her parents undergo a mysterious transformation, she must call upon the courage she never knew she had to free her family.",
+    "director": "Hayao Miyazaki",
+    "countries": "Japan",
+    "language": "ja",
+    "posters": [
+      "/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg",
+      "/ynXoOxmDHNQ4UAy0oU6avW71HVW.jpg"
+    ],
+    "backdrops": [
+      "/Ab8mkHmkYADjU7wQiOkia9BzGvS.jpg"
+    ],
+    "imdb": "tt0245429",
+    "letterboxd": "https://letterboxd.com/film/spirited-away/",
+    "french": "Le Voyage de Chihiro"
+  },
+  {
+    "id": 10681,
+    "title": "WALL·E",
+    "original": "WALL·E",
+    "date": "2008-06-22",
+    "runtime": 98,
+    "genres": "Animation, Family, Science Fiction",
+    "overview": "What if mankind had to leave Earth and somebody forgot to turn the last robot off? After hundreds of years doing what he was built for, WALL•E discovers a new purpose in life when he meets a sleek search robot named EVE. EVE comes to realize that WALL•E has inadvertently stumbled upon the key to the planet's future, and races back to space to report to the humans. Meanwhile, WALL•E chases EVE across the galaxy and sets into motion one of the most imaginative adventures ever brought to the big screen.",
+    "director": "Andrew Stanton",
+    "countries": "United States of America",
+    "language": "en",
+    "posters": [
+      "/hbhFnRzzg6ZDmm8YAmxBnQpQIPh.jpg"
+    ],
+    "backdrops": [
+      "/fK5ssgvtI43z19FoWigdlqgpLRE.jpg"
+    ],
+    "imdb": "tt0910970",
+    "letterboxd": "https://letterboxd.com/film/walle/",
+    "french": "WALL·E"
+  },
+  {
+    "id": 76341,
+    "title": "Mad Max: Fury Road",
+    "original": "Mad Max: Fury Road",
+    "date": "2015-05-13",
+    "runtime": 121,
+    "genres": "Action, Adventure, Science Fiction",
+    "overview": "An apocalyptic story set in the furthest reaches of our planet, in a stark desert landscape where humanity is broken, and most everyone is crazed fighting for the necessities of life. Within this world exist two rebels on the run who just might be able to restore order.",
+    "director": "George Miller",
+    "countries": "Australia, United States of America, South Africa",
+    "language": "en",
+    "posters": [
+      "/8tZYtuWezp8JbcsvHYO0O46tFbo.jpg"
+    ],
+    "backdrops": [
+      "/8yACFuo4OaIiKr9hHFlmPcGalKx.jpg"
+    ],
+    "imdb": "tt1392190",
+    "letterboxd": "https://letterboxd.com/film/mad-max-fury-road/",
+    "french": "Mad Max: Fury Road"
+  },
+  {
+    "id": 329,
+    "title": "Jurassic Park",
+    "original": "Jurassic Park",
+    "date": "1993-06-11",
+    "runtime": 127,
+    "genres": "Adventure, Science Fiction",
+    "overview": "A wealthy entrepreneur secretly creates a theme park featuring living dinosaurs drawn from prehistoric DNA. Before opening day, he invites a team of experts and his two eager grandchildren to experience the park and help calm anxious investors. However, the park is anything but amusing as the security systems go off-line and the dinosaurs escape.",
+    "director": "Steven Spielberg",
+    "countries": "United States of America",
+    "language": "en",
+    "posters": [
+      "/oU7Oq2kFAAlGqbU4VoAE36g4hoI.jpg"
+    ],
+    "backdrops": [
+      "/79bJL9ydAMYVltuNTt4VhxORqIz.jpg"
+    ],
+    "imdb": "tt0107290",
+    "letterboxd": "https://letterboxd.com/film/jurassic-park/",
+    "french": "Jurassic Park"
+  }
+]

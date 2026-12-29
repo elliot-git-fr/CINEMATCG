@@ -1,0 +1,103 @@
+// Vérification des dimensions sur le même échantillon, indépendamment du jeton local.
+import { test, expect } from "@playwright/test";
+import films from "../data/sample.json";
+import { links } from "../data/model";
+test("catalogue", () => {
+  expect(new Set(films.map((f) => f.id)).size).toBe(20);
+  for (const film of films) {
+    expect(film.imdb).toMatch(/^tt\d+$/);
+    expect(links(film).Letterboxd).toBe(
+      "https://letterboxd.com/tmdb/" + film.id + "/",
+    );
+    expect(film.letterboxd).toContain("letterboxd.com/film/");
+  }
+});
+test("grilles et interactions", async ({ page }, info) => {
+  await page.goto("/studio");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await page.waitForLoadState("networkidle");
+  for (const w of [320, 375, 390, 430, 768, 1024, 1440, 1920, 2560]) {
+    await page.setViewportSize({ width: w, height: w < 620 ? 844 : 980 });
+    for (const name of [
+      "Boosters",
+      "Cards",
+      "Brand",
+      "Materials",
+      "Film Data",
+      "Responsive",
+    ]) {
+      await button(name).click();
+      await expect(page.locator("h1")).toHaveText(name);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        name + " " + w,
+      ).toBeLessThanOrEqual(w + 1);
+      for (const [selector, ratio] of [
+        [".card", 63 / 88],
+        [".pack", 5 / 8],
+      ] as const) {
+        for (const r of await page
+          .locator(selector)
+          .evaluateAll((els) => els.map((e) => e.clientWidth / e.clientHeight)))
+          expect(Math.abs(r - ratio)).toBeLessThan(0.008);
+      }
+      if (
+        info.project.name === "chromium" &&
+        [390, 1440].includes(w) &&
+        ["Boosters", "Cards"].includes(name)
+      ) {
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          await Promise.all(
+            [...document.querySelectorAll<HTMLImageElement>("main img")].map(
+              (img) => {
+                img.loading = "eager";
+                return img.decode();
+              },
+            ),
+          );
+        });
+        if (name === "Cards")
+          await expect(page.locator(".poster img")).toHaveCount(4);
+        await page.screenshot({
+          path: "captures/" + name + "-" + w + ".png",
+          fullPage: true,
+        });
+      }
+    }
+  }
+  await page.setViewportSize({ width: 375, height: 812 });
+  await button("Boosters").tap();
+  await button("Verso").tap();
+  await expect(page.locator(".reverse")).toHaveCount(4);
+  await button("Agrandir Original").tap();
+  await page.locator("dialog[open] .object").tap();
+  await expect(page.locator("dialog[open] .packTitle")).toHaveText("Original");
+  await button("Fermer").tap();
+  await button("Matière").tap();
+  await expect(page.locator(".print")).toHaveCount(0);
+});
+test("80 cartes", async ({ page }) => {
+  await page.goto("/studio");
+  await page.waitForLoadState("networkidle");
+  await page.locator("nav").getByText("Cards").click();
+  for (let i = 0; i < 20; i++) {
+    await page.locator("select").first().selectOption(String(i));
+    await expect(page.locator(".cardFoot b")).toHaveText(
+      Array(4).fill(films[i].title),
+    );
+    await page.locator(".modes button").last().click();
+    await expect(page.locator(".synopsis b")).toHaveText(
+      Array(4).fill(films[i].director),
+    );
+    expect(
+      await page
+        .locator(".synopsis")
+        .first()
+        .evaluate((e) => e.scrollHeight - e.clientHeight),
+      films[i].title,
+    ).toBeLessThan(2);
+    await page.locator(".modes button").first().click();
+  }
+});

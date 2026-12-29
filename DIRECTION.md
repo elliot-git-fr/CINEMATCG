@@ -1,0 +1,38 @@
+# Cinétype · Cahier de fabrication
+
+Le nom provisoire associe cinéma et composition typographique. Chaque série décline un élément qui évoque une projection. Le fond neutre du studio laisse les différences de densité et de matière visibles.
+
+## Trois signatures
+
+1. **Projection**. Les trois contours ouverts dessinent un C et rappellent les faisceaux d’un projecteur. Le dessin reste identifiable à petite taille. Cette version est utilisée sur les maquettes.
+2. **Photogrammes**. Quatre lamelles en décalage restituent la cadence de la pellicule. Bodoni Moda évoque un titre de générique.
+3. **Obturateur**. Huit pales composent un monogramme circulaire. IBM Plex Mono rapproche la signature d’un marquage de laboratoire.
+
+Archivo Variable porte les titres et les légendes. Les chiffres, références et numéros de série utilisent IBM Plex Mono. Le profil de Classics reprend les contrastes de pleins et déliés de Bodoni Moda.
+
+## Construction du sachet
+
+Le format expérimental 5/8 réserve environ 6 % de la hauteur à chaque soudure. Sur six colonnes, l’axe central relie le logotype, le motif, le nom de série et le repère inférieur. Le verso décale le bloc de lecture pour ménager le rabat. Le code à barres est un élément graphique sans valeur commerciale.
+
+| Série | Encres | Motif |
+| --- | --- | --- |
+| Original | Carbone et ivoire | Une couronne de 48 pales entoure la chambre noire. |
+| Science Fiction | Bleu nuit et argent froid | Une planète éclairée sur le bord traverse le champ orbital. |
+| Horror | Noir bordeaux et rouge | Des rayures et des traits discontinus s’accumulent autour de l’iris. |
+| Classics | Ivoire et champagne foncé | Le soleil, l’arche et le sol en perspective reprennent le foyer d’un cinéma Art déco. |
+
+Le contour dentelé est construit dans `art/Booster.tsx`. Le tirage du recto et du verso vit dans `art/Print.tsx`. Pour rééditer les formes, modifier `scripts/motifs.tsx` et exécuter `npm run motifs`. Les SVG de sortie sont autonomes. Le changement de nom ne nécessite aucune régénération.
+
+Les plaques `public/foil0.webp` à `foil3.webp` représentent les variations de lumière dues à la pente d’un film métallisé. Chaque plaque contient une variation de plis, des stries de compression et des lignes de pression en haut et en bas. Le gris moyen est neutre en mode lumière crue. Le grain est indépendant. Pour régénérer les plaques, utiliser Python avec NumPy et Pillow puis exécuter `python scripts/foil.py`. Ces outils sont facultatifs au lancement du studio.
+
+## Cartes et finitions
+
+`art/Card.tsx` conserve le rapport 63/88. Le visuel utilise object-fit: contain. L’image intégrale reste visible et les éventuels espaces libres absorbent les différences de formats. En Full Art, la signature se place dans la marge verticale. Le numéro correspond à la position stable dans l’échantillon. Garder cet ordre lors du transfert.
+
+Dans `art/materials.css`, .poster, .frame, .cardHead, .cardFoot, .grain, .varnish, .holo et .glare permettent de régler les couches séparément. Les encres argent et or utilisent les variables --silver et --gold. Le vernis suit la position horizontale du pointeur sur les bandes imprimées. La lumière simulée reste faible sur le papier mat. Les suppléments de densité du verso sont limités en miniature. La fiche numérique conserve le synopsis complet.
+
+Le changement d’angle, l’ombre portée et le retournement sont indépendants du contenu imprimé. Aucun cycle d’animation permanent. Les effets respectent la préférence de réduction des mouvements.
+
+## Limites de fabrication
+
+Ces simulations RVB servent à valider la direction artistique. Les dimensions réelles des soudures, le fond perdu, les profils CMJN, les tons directs et les masques de vernissage devront être définis avec l’imprimeur avant fabrication. Ni le conditionnement ni les finitions ne fixent les règles du jeu.
