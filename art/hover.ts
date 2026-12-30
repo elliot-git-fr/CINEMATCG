@@ -17,7 +17,7 @@ function follow(root: HTMLElement) {
     frame = 0;
     if (!root.isConnected) return;
     if (reduced.matches) active = tx = ty = 0;
-    const dt = last ? Math.min(50, now - last) : 16;
+    const dt = last ? now - last : 16;
     last = now;
     const alpha = 1 - Math.exp(-dt / (active ? 46 : 90));
     x += (tx - x) * alpha;
@@ -48,9 +48,7 @@ function follow(root: HTMLElement) {
     body.style.transform = `translate3d(${x * 1.35}%,${y * 1.1 - lift * 1.6}%,0) rotateX(${-y * angle * 0.82}deg) rotateY(${x * angle}deg) scale(${1 + lift * 0.024})`;
     if (shine) {
       // Soft studio light stays fixed relative to the foil, away from the cursor.
-      shine.style.transform = pack
-        ? `translateX(${-x * 2.6}%) rotate(${y * 1.25}deg)`
-        : `translate3d(${x * 20}%,${y * 21}%,0) rotate(${-24 + x * 18 - y * 9}deg)`;
+      shine.style.transform = `translateX(${-x * 2.6}%) rotate(${y * 1.25}deg)`;
       shine.style.opacity = String(lift);
     }
     if (!settled) frame = requestAnimationFrame(tick);

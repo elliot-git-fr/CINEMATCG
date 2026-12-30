@@ -6,12 +6,14 @@ import { image, type Film, type Config } from "../data/model";
 export function Poster({
   config,
   path,
+  eager = false,
   wide = false,
   alt,
   size,
 }: {
   config: Config;
   path: string;
+  eager?: boolean;
   wide?: boolean;
   alt: string;
   size: string;
@@ -25,7 +27,7 @@ export function Poster({
     );
   return (
     <img
-      loading="lazy"
+      loading={eager ? "eager" : "lazy"}
       alt={alt}
       sizes={size}
       src={image(config, path, 500, wide)}
@@ -61,7 +63,7 @@ export function Card({
   poster,
   large = false,
 }: {
-  film: Film;
+  film: Film | Pick<Film, "title" | "posters" | "date">;
   index: number;
   finish: number;
   back: boolean;
@@ -83,7 +85,7 @@ export function Card({
         </span>
         {code}
       </div>
-      {back ? (
+      {back && "director" in f ? (
         <div className="synopsis">
           <b>{f.director}</b>
           <p>
@@ -102,6 +104,7 @@ export function Card({
       ) : (
         <div className="poster" style={{ objectPosition: layout?.focus }}>
           <Poster
+            eager={large}
             key={path}
             config={config}
             path={path}

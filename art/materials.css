@@ -115,27 +115,8 @@
   pointer-events: none;
 }
 .glare {
-  inset: -65%;
   opacity: 0;
-  background:
-    radial-gradient(
-      ellipse 11% 22% at 50% 50%,
-      rgb(255 250 235 / 0.23),
-      transparent 82%
-    ),
-    radial-gradient(
-      ellipse 26% 32% at 50% 50%,
-      rgb(209 233 255 / 0.15),
-      transparent 78%
-    ),
-    radial-gradient(
-      ellipse 5% 19% at 66% 53%,
-      rgb(255 244 230 / 0.085),
-      transparent 90%
-    );
   mix-blend-mode: screen;
-}
-.pack .glare {
   inset: -8%;
   background:
     radial-gradient(
@@ -148,13 +129,6 @@
       rgb(215 230 255 / 0.05),
       transparent 90%
     );
-}
-.f0 .glare {
-  background: radial-gradient(
-    ellipse 28% 32% at center,
-    #fff2,
-    transparent 76%
-  );
 }
 .fold {
   position: absolute;

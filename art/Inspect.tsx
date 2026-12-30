@@ -2,12 +2,14 @@
 import { useRef, useState, type ReactNode } from "react";
 import { hover } from "./hover";
 export function Inspect({
+  action,
   label,
   caption,
   render,
   initial = false,
   booster = false,
 }: {
+  action?: ReactNode;
   label: string;
   caption: string;
   render: (back: boolean, big: boolean) => ReactNode;
@@ -92,6 +94,7 @@ export function Inspect({
           </svg>
         </button>
       </div>
+      {action}
       <dialog
         ref={dialog}
         onClose={() => zoom(false)}

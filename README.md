@@ -24,7 +24,7 @@ Pour activer l’API officielle, copier `.env.example` dans `.env.local` avec l�
 
 ## Transférer les composants
 
-Copier `art/`, `data/model.ts`, `data/sample.json` et le contenu de `public/` en conservant les chemins. Importer les polices et `art/materials.css` comme dans `app/layout.tsx`. Le composant `Inspect` est facultatif. En dehors du studio, fournir les styles de ses boutons et de son dialogue depuis `app/studio.css`. Dans un projet sans React, réutiliser directement les SVG, les textures WebP, les couleurs et les données JSON. Pour un hébergement dans un sous-dossier, adapter les chemins absolus des ressources.
+Copier `art/`, `data/` et le contenu de `public/` en conservant les chemins. Importer les polices et `art/materials.css` comme dans `app/layout.tsx`. Le composant `Inspect` est facultatif. En dehors du studio, fournir les styles de ses boutons et de son dialogue depuis `app/studio.css`. Dans un projet sans React, réutiliser directement les SVG, les textures WebP, les couleurs et les données JSON. Pour un hébergement dans un sous-dossier, adapter les chemins absolus des ressources.
 
 La couche `server/tmdb.ts` reste exclusivement sur le serveur. Elle utilise fetch et la revalidation Next.js sur 24 h. La configuration détermine les résolutions de srcset. Chaque appel film inclut images, crédits et identifiants externes. La sélection couvre le français, l’anglais, la langue originale et les images sans langue. Une divergence d’identifiants empêche l’import de la fiche concernée.
 
@@ -60,3 +60,9 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 Les affiches, fonds, marques et films appartiennent à leurs ayants droit. Le logo officiel figure dans Film Data. Les captures servent à la revue interne. Vérifier les [conditions TMDB](https://www.themoviedb.org/api-terms-of-use) et obtenir les licences nécessaires avant diffusion publique, impression ou exploitation commerciale. Aucune affiche n’est générée ou retouchée par IA.
 
 Consulter aussi le [cahier de fabrication](DIRECTION.md), le [relevé des liens](LIENS.md) et la [planche des 100 rectos](captures/Planche-100.jpg).
+
+## Simulation d’ouverture
+
+Dans Boosters, sélectionner **Ouvrir** sous une série, puis **Ouvrir le booster**. Cliquer sur la carte ou utiliser le bouton suivant pour avancer. Échap ferme la simulation. Les cinq cartes restent consultables ensemble à la fin du tirage.
+
+Pour le transfert, passer à `Opening` les propriétés `index` (série à partir de zéro), `films` et `config` (résultat de `catalogue()`). Le composant importe sa feuille de style. Conserver les variables de thème de `.studio` et les styles de base du dialogue. Les 16 références supplémentaires de `data/opening.json` fournissent les rectos réservés au simulateur. Les affiches nécessitent un accès réseau à TMDB. La composition des séries se règle dans `data/draw.ts`.

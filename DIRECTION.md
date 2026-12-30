@@ -33,8 +33,14 @@ Les plaques `public/foil0.webp` à `foil5.webp` représentent les variations de 
 
 Dans `art/materials.css`, .poster, .frame, .cardHead, .cardFoot, .grain, .diffraction, .holo et .glare permettent de régler les couches séparément. Les encres argent et or utilisent les variables --silver et --gold. Sur Holo, le spectre tourne sous le cadre opaque selon les deux axes du pointeur. La lumière simulée reste faible sur le papier mat. Les suppléments de densité du verso sont limités en miniature. La fiche numérique conserve le synopsis complet.
 
-Sur les sachets, la lumière reste sur les bords. Son déplacement horizontal est limité à 2,6 % de la couche de reflet et varie en sens inverse de l’inclinaison. Chaque sachet attend le décodage de ses images et le chargement des polices avant de devenir visible. Le mouvement dans `art/hover.ts` est calculé avec requestAnimationFrame et un lissage adapté au temps écoulé. La boucle s’arrête quand la position cible est atteinte. Le changement d’angle, l’ombre portée et le retournement sont indépendants du contenu imprimé. Aucun cycle d’animation permanent. Les effets respectent la préférence de réduction des mouvements.
+Sur les sachets et les cartes, la lumière reste sur les bords. Son déplacement horizontal est limité à 2,6 % de la couche de reflet et varie en sens inverse de l’inclinaison. Chaque sachet attend le décodage de ses images et le chargement des polices avant de devenir visible. Le mouvement dans `art/hover.ts` est calculé avec requestAnimationFrame et un lissage adapté au temps écoulé. La boucle s’arrête quand la position cible est atteinte. Le changement d’angle, l’ombre portée et le retournement sont indépendants du contenu imprimé. Aucun cycle d’animation permanent. Les effets respectent la préférence de réduction des mouvements.
 
 ## Limites de fabrication
 
 Ces simulations RVB servent à valider la direction artistique. Les dimensions réelles des soudures, le fond perdu, les profils CMJN, les tons directs et les masques de vernissage devront être définis avec l’imprimeur avant fabrication. Ni le conditionnement ni les finitions ne fixent les règles du jeu.
+
+## Ouverture de cinq cartes
+
+Le bouton sous chaque booster préserve le survol sans sélection du sachet. Dans la simulation, la soudure se détache, la pochette descend et les cartes se déploient légèrement. Un dos provisoire au monogramme masque le prochain film jusqu’au retournement. La commande suivante attend la fin de la rotation. La préférence de réduction des mouvements conserve les mêmes étapes.
+
+Les composants de présentation sont dans `art/Opening.tsx` et `art/opening.css`. Le tirage dans `data/draw.ts` utilise cinq films distincts sans remise. Les numéros 021 à 036 correspondent aux entrées supplémentaires de `data/opening.json`, extraites du même export TMDB Asaniczka que le catalogue principal. Chaque série possède sa sélection, sauf Original qui puise dans tout le catalogue. Une finition de chaque type est présentée par ordre de rareté pour cette démonstration. Il n’y a ni inventaire persistant ni probabilités de rareté.

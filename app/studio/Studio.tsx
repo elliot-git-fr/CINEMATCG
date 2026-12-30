@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { brand, finishes, materials, palette, series } from "../../art/tokens";
 import { Mark, Motif } from "../../art/Print";
+import { Opening } from "../../art/Opening";
 import { Inspect } from "../../art/Inspect";
 import { Booster } from "../../art/Booster";
 import { Card, Poster } from "../../art/Card";
@@ -296,6 +297,11 @@ export default function Studio({
                   <Inspect
                     key={s.name}
                     booster
+                    action={
+                      pack && (
+                        <Opening index={i} films={films} config={config} />
+                      )
+                    }
                     label={s.name}
                     caption={"Série 0" + (i + 1)}
                     initial={mode === 1}
