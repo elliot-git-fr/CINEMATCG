@@ -9,8 +9,15 @@ import {
 } from "react";
 import { useText } from "./context";
 import { hover } from "./hover";
+export function present(dialog: HTMLDialogElement | null) {
+  if (!dialog || dialog.open) return;
+  dialog.showModal();
+  dialog.focus({ preventScroll: true });
+}
 export function Inspect({
   action,
+  onOpenPack,
+  info,
   quantity,
   filmTitle,
   thumbnail,
@@ -24,6 +31,8 @@ export function Inspect({
   filmTitle?: string;
   thumbnail?: ReactNode;
   action?: ReactNode;
+  onOpenPack?: () => void;
+  info?: ReactNode;
   label: string;
   caption: string;
   render: (back: boolean, big: boolean) => ReactNode;
@@ -44,7 +53,7 @@ export function Inspect({
   const [big, zoom] = useState(false);
   const [hasBack, prepare] = useState(false);
   useLayoutEffect(() => {
-    if (big) dialog.current?.showModal();
+    if (big) present(dialog.current);
   }, [big]);
 
   function turn() {
@@ -68,6 +77,18 @@ export function Inspect({
         </div>
       </div>
     );
+    if (booster && !large && onOpenPack)
+      return (
+        <button
+          type="button"
+          className="object wrapper interactivePack"
+          aria-label={t("Ouvrir ", "Open ") + label}
+          onClick={onOpenPack}
+          {...hover}
+        >
+          {piece}
+        </button>
+      );
     if (booster)
       return (
         <div
@@ -153,12 +174,13 @@ export function Inspect({
             >
               <LuMaximize size={17} strokeWidth={1.7} />
             </button>
+            {action}
           </div>
-          {action}
         </>
       )}
       <dialog
         ref={dialog}
+        className={info ? "cardZoom" : undefined}
         aria-label={accessibleName}
         onClose={() => zoom(false)}
         onClick={(e) => {
@@ -179,6 +201,7 @@ export function Inspect({
               </button>
             </div>
             {surface(true)}
+            {info}
           </>
         )}
       </dialog>

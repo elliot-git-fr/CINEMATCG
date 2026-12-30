@@ -427,13 +427,13 @@ footer {
   }
   nav {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    height: 88px;
+    grid-template-columns: repeat(5, auto);
+    height: 48px;
     gap: 0;
     margin: 8px 0;
   }
   nav button {
-    font-size: 14px;
+    font-size: clamp(11px, 3.2vw, 14px);
   }
   nav button[aria-pressed="true"]:after {
     left: 18%;
@@ -596,10 +596,8 @@ nav {
 .hero > div:first-child {
   width: 53%;
 }
-.hero h1 {
-  font-size: clamp(48px, 5.25vw, 96px);
-  margin: 18px 0 34px;
-  overflow-wrap: anywhere;
+.hero .stats {
+  margin-top: 30px;
 }
 .stats {
   gap: clamp(25px, 4vw, 82px);
@@ -637,29 +635,6 @@ nav {
   text-decoration: underline;
   text-underline-offset: 4px;
   font-size: 14px;
-}
-.fan {
-  width: 41%;
-  position: relative;
-  display: grid;
-  place-items: center;
-  isolation: isolate;
-  pointer-events: none;
-}
-.fan > div {
-  grid-area: 1/1;
-  width: 44%;
-  filter: drop-shadow(3px 12px 12px #100f133a);
-  transform-origin: 50% 85%;
-}
-.fan > div:first-child {
-  transform: translate(-42%, 1%) rotate(-14deg);
-}
-.fan > div:nth-child(2) {
-  transform: translate(42%, 1%) rotate(14deg);
-}
-.fan > div:last-child {
-  transform: translateY(-3%);
 }
 .sectionTitle {
   margin: 32px 0 22px;
@@ -731,7 +706,7 @@ nav {
   gap: 10%;
   max-width: 1060px;
 }
-.settings section {
+.settings > section {
   border-top: 1px solid var(--line);
   padding-top: 18px;
   min-width: 0;
@@ -849,7 +824,7 @@ button:disabled {
 .shelf .caption strong {
   font-size: 16px;
 }
-.shelf .icon {
+.shelf .caption .icon {
   width: 28px;
 }
 .shelf > div > small {
@@ -898,15 +873,6 @@ button:disabled {
   .hero > div:first-child {
     width: 100%;
   }
-  .fan {
-    width: 76%;
-    align-self: center;
-    max-width: 340px;
-  }
-  .hero h1 {
-    font-size: 42px;
-    margin: 10px 0 20px;
-  }
   .hero .solid {
     padding: 14px;
     margin: 24px 14px 0 0;
@@ -944,7 +910,7 @@ button:disabled {
   .shelf .caption > div {
     width: 100%;
   }
-  .shelf .icon {
+  .shelf .caption .icon {
     margin-top: 5px;
   }
   .shelf .caption small {
@@ -1649,4 +1615,272 @@ nav button {
 .loaderControls button:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
+}
+.object.wrapper.interactivePack {
+  cursor: pointer;
+}
+.studio .modalbar .icon,
+.studio .bookTop .icon,
+.studio .pages button {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 50%;
+  padding: 0;
+  margin: 0;
+}
+.studio .caption .icon {
+  aspect-ratio: 1;
+  height: auto;
+  margin: 0;
+}
+.studio .series .caption {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.series article {
+  container-type: inline-size;
+}
+@container (max-width:235px) {
+  .studio .series .caption > div {
+    flex: 1 0 100%;
+  }
+  .studio .series .caption {
+    justify-content: space-between;
+  }
+  .studio .series .caption .icon {
+    width: 36px;
+  }
+}
+.movieMeta {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 14px 0 18px;
+  overflow-wrap: anywhere;
+}
+.movieLine,
+.movieLine > div,
+.movieLine a,
+.caseBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.movieLine,
+.caseBar {
+  justify-content: space-between;
+}
+.movieLine span,
+.movieMeta p,
+.toolWindow p {
+  color: var(--muted);
+}
+.movieLine a {
+  color: inherit;
+  text-decoration: none;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 550;
+  gap: 3px;
+}
+.movieLine a:hover {
+  background: var(--panel);
+}
+.movieMeta summary {
+  cursor: pointer;
+  width: fit-content;
+  padding: 6px 0;
+}
+.movieMeta p {
+  max-width: 75ch;
+}
+.studio .cardZoom {
+  width: min(92vw, 44svh);
+  max-height: 94dvh;
+  overflow: auto;
+  padding: 6px 10px;
+  scrollbar-width: none;
+}
+.cardZoom .movieMeta {
+  margin-bottom: 0;
+}
+.cardZoom .movieLine {
+  margin-top: 4px;
+}
+.cardZoom .movieLine a {
+  padding: 0 7px;
+  font-size: 12px;
+}
+.studio .toolWindow {
+  width: min(92vw, 670px);
+  background: var(--bg);
+  text-align: left;
+}
+.toolWindow > section {
+  padding: 0 clamp(16px, 3vw, 34px) 25px;
+}
+.toolWindow .bookTop {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg);
+  padding: 16px 0 10px;
+}
+.toolWindow h2,
+.toolWindow h3 {
+  letter-spacing: -0.045em;
+  font-size: clamp(24px, 3vw, 34px);
+}
+.toolWindow p {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 12px 0;
+}
+.toolWindow table {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.toolWindow :is(td, th) {
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
+  text-align: right;
+  font-size: 13px;
+}
+.toolWindow :is(td, th):first-child {
+  text-align: left;
+  width: 53%;
+  padding-right: 8px;
+}
+.toolWindow td:not(:first-child) {
+  font-family: var(--mono);
+}
+.toolWindow th {
+  font-weight: 550;
+  font-size: 12px;
+}
+.toolWindow td small {
+  margin-right: 8px;
+  letter-spacing: 0;
+}
+.displayCase {
+  width: 47%;
+}
+.displayCards,
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1vw, 18px);
+}
+.displayCards button {
+  aspect-ratio: 63/88;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  border-radius: 5%;
+  background: var(--panel);
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.displayCards button:hover {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.caseBar {
+  margin-top: 22px;
+}
+.caseBar small {
+  margin-left: 6px;
+}
+.profileCase {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+}
+.choices {
+  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  gap: 20px 12px;
+}
+.choices button {
+  position: relative;
+  text-align: left;
+  align-self: start;
+  overflow-wrap: anywhere;
+  font-weight: 550;
+  font-size: 13px;
+}
+.choices button > span {
+  display: block;
+  aspect-ratio: 2/3;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.choices img {
+  width: 100%;
+}
+.choices small {
+  display: block;
+  font-size: 10px;
+  margin-top: 3px;
+}
+.choices [aria-pressed="true"] > span {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.choices i {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  width: 25px;
+  height: 25px;
+}
+.toolWindow footer {
+  display: flex;
+  position: sticky;
+  bottom: 0;
+  background: var(--bg);
+  padding: 12px 0;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 -18px;
+}
+@media (max-width: 740px) {
+  .displayCase {
+    width: 100%;
+  }
+  .toolWindow td small {
+    display: none;
+  }
+  .movieLine > div {
+    gap: 4px;
+  }
+  .movieLine a {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .auto .filmBook {
+    background: var(--bg);
+  }
+}
+
+.displayCards .card {
+  width: 100%;
+  box-shadow: 0 6px 12px #100f131a;
+}
+.displayCards button {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
 }

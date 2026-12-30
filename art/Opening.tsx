@@ -7,7 +7,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { LuX, LuArrowRight, LuArrowUpRight } from "react-icons/lu";
+import { LuX, LuArrowRight } from "react-icons/lu";
 import { flipSound, unlockSound, silence, tear, shimmer } from "./flipSound";
 import { draw, packSize, packCounts, batch } from "../data/draw";
 import type { Film, Config } from "../data/model";
@@ -20,22 +20,19 @@ import { series, finishes } from "./tokens";
 import "./opening.css";
 
 type Props = { index: number; films: Film[]; config: Config };
-export function Opening(props: Props) {
+export function Opening({
+  trigger,
+  ...props
+}: Props & { trigger: (open: () => void) => React.ReactNode }) {
   const t = useText();
   const dialog = useRef<HTMLDialogElement>(null);
   const [round, setRound] = useState(0);
   return (
     <>
-      <button
-        className="openPack"
-        aria-label={t("Ouvrir ", "Open ") + series[props.index].name}
-        onClick={() => {
-          setRound(1);
-          dialog.current?.showModal();
-        }}
-      >
-        {t("Ouvrir", "Open")} <LuArrowUpRight size={17} />
-      </button>
+      {trigger(() => {
+        setRound(1);
+        dialog.current?.showModal();
+      })}
       <dialog
         className="opening"
         aria-label={t("Ouverture · ", "Opening · ") + series[props.index].name}

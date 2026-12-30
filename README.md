@@ -13,7 +13,7 @@ npm run dev
 
 Ouvrir [/studio](http://localhost:3000/studio). Les polices et les textures sont locales. Les images des films nécessitent une connexion à image.tmdb.org. Le laboratoire reste navigable sans jeton.
 
-Pour activer l’API officielle, copier `.env.example` dans `.env.local` avec l’éditeur, renseigner `TMDB_API_TOKEN` avec le jeton de lecture API TMDB sans le préfixe Bearer, puis redémarrer. Ne jamais utiliser un nom de variable commençant par NEXT_PUBLIC. Dans **Film Data**, vérifier la mention « API TMDB · fr-FR ». Les erreurs de configuration ou de film déclenchent un retour explicite aux données locales.
+Pour activer l’API officielle, copier `.env.example` dans `.env.local` avec l’éditeur, renseigner `TMDB_API_TOKEN` avec le jeton de lecture API TMDB sans le préfixe Bearer, puis redémarrer. Ne jamais utiliser un nom de variable commençant par NEXT_PUBLIC. Dans **Identity → Cards → Fiche du film**, vérifier la mention « API TMDB · fr-FR ». Les erreurs de configuration ou de film déclenchent un retour explicite aux données locales.
 
 ## Profil et collection
 
@@ -37,10 +37,10 @@ Les mots de passe sont dérivés avec scrypt et un sel individuel. Le serveur st
 
 **Identity** réunit Brand, Cards, Materials, Responsive et Loader.
 
-- **Loader** présente le monogramme en boucle à grande échelle. Le bouton permet de suspendre et reprendre la lecture avec Entrée ou Espace. Si la réduction des animations est activée, la démonstration démarre en pause.
+- **Loader** présente le monogramme en boucle à grande échelle. Les trois tracés du C coulissent successivement sur des contours SVG imbriqués. Le bouton permet de suspendre et reprendre la lecture avec Entrée ou Espace. Si la réduction des animations est activée, la démonstration démarre en pause.
 
 - **Brand** présente les trois signatures, les couleurs, les caractères et les motifs. Les textures se comparent aussi dans **Materials**.
-- **Boosters** montre les six séries. Le sélecteur Recto / Verso fait pivoter les six sachets ensemble. Les commandes sous chaque pièce permettent de la retourner ou de l’agrandir. Le sachet lui-même ne prend pas le focus. Utiliser la flèche pour retourner la pièce agrandie. Échap ferme la vue.
+- **Boosters** montre les six séries. Le sélecteur Recto / Verso fait pivoter les six sachets ensemble. Les trois commandes permettent de retourner le sachet, de l’agrandir ou de consulter ses 30 films. Les taux provisoires par booster proviennent du tirage uniforme sans remise. Chaque film a 5 chances sur 30 de sortir, dont une par finition. Utiliser la flèche pour retourner la pièce agrandie. Échap ferme la vue.
 - **Cards** compare les cinq traitements du film choisi. En mode automatique, Full Art utilise la seconde affiche si elle existe. Sélectionner une affiche impose le même visuel aux cinq cartes. Le bouton de fiche ouvre **Film Data**, avec les liens externes et les images sources. Cliquer sur une image ouvre sa résolution originale.
 - **Responsive** permet de comparer les formats de 140 à 550 pixels, limités par la largeur disponible. Le thème se règle dans Profil. Le zoom, le retournement et les sélections restent accessibles sans survol.
 
@@ -78,11 +78,17 @@ Consulter aussi le [cahier de fabrication](DIRECTION.md), le [relevé des liens]
 
 ## Simulation d’ouverture
 
-Dans Boosters, sélectionner **Ouvrir**, puis 1, 5 ou 10 boosters. Cliquer sur le sachet ou sur le bouton d’ouverture lance le tirage du lot sélectionné. Révéler les cartes une à une au clic, au toucher ou avec la flèche droite. **Tout révéler** permet de passer au récapitulatif en cours de route. Le bouton du haut-parleur mémorise le réglage sonore sur ce navigateur. Échap ferme la simulation.
+Dans Boosters, activer le sachet animé au clic, au toucher ou au clavier, puis choisir 1, 5 ou 10 boosters. Cliquer sur le sachet ou sur le bouton d’ouverture lance le tirage du lot sélectionné. Révéler les cartes une à une au clic, au toucher ou avec la flèche droite. **Tout révéler** permet de passer au récapitulatif en cours de route. Le bouton du haut-parleur mémorise le réglage sonore sur ce navigateur. Échap ferme la simulation.
 
 Le lot est tiré une seule fois. La collection reçoit 5, 25 ou 50 cartes. Un film ne peut apparaître qu’une fois dans un même booster. Les doublons sont possibles entre boosters. Le serveur valide la quantité et enregistre le lot entier dans une transaction SQLite.
 
-Pour le transfert, passer à `Opening` les propriétés `index` (série à partir de zéro), `films` et `config` (résultat de `catalogue()`). Le composant importe sa feuille de style. Conserver les variables de thème de `.studio` et les styles du dialogue et du sélecteur `.modes` de `app/studio.css`. Les 160 références supplémentaires de `data/opening.json` proviennent de l’export TMDB Asaniczka et complètent la collection et les tirages. Film Data et le laboratoire Identity conservent les 20 fiches enrichies. Les affiches en haute définition nécessitent un accès réseau à TMDB. La composition des séries se règle dans `data/series.json`.
+Pour le transfert, passer à `Opening` les propriétés `trigger` (fonction recevant le gestionnaire d’ouverture et renvoyant le sachet interactif), `index` (série à partir de zéro), `films` et `config` (résultat de `catalogue()`). Le composant importe sa feuille de style. Conserver les variables de thème de `.studio` et les styles du dialogue et du sélecteur `.modes` de `app/studio.css`. Les 160 références supplémentaires de `data/opening.json` proviennent de l’export TMDB Asaniczka et complètent la collection et les tirages. Film Data et le laboratoire Identity conservent les 20 fiches enrichies. Les affiches en haute définition nécessitent un accès réseau à TMDB. La composition des séries se règle dans `data/series.json`.
+
+## Vitrine et fiche film
+
+**Profil → Ma vitrine → Personnaliser** permet de choisir jusqu’à trois variantes obtenues. L’accueil les affiche dans l’ordre de sélection avec les mêmes images progressives que le zoom. Les comptes enregistrent leur sélection dans SQLite après vérification de la propriété de chaque carte. La vitrine invitée reste sur le navigateur.
+
+Dans **Collection**, les vues Album et Cartes donnent accès au synopsis, aux données du film et aux liens Letterboxd, IMDb et TMDb. **Identity → Cards** conserve la fiche technique des 20 films du laboratoire.
 
 ## Album et variantes
 

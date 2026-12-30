@@ -28,6 +28,7 @@ export function database() {
  CREATE TABLE IF NOT EXISTS flows(state TEXT PRIMARY KEY,binding TEXT,provider TEXT,nonce TEXT,verifier TEXT,expiry INTEGER);
  CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY,pass TEXT NOT NULL,rescue TEXT NOT NULL,otp TEXT,last INTEGER DEFAULT 0,lang TEXT,theme TEXT);
  CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,name TEXT,expires INTEGER,pending TEXT,until INTEGER);
+ CREATE TABLE IF NOT EXISTS showcase(name TEXT PRIMARY KEY,selection TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS cards(name TEXT,code TEXT,qty INTEGER,at INTEGER,PRIMARY KEY(name,code));
  CREATE TABLE IF NOT EXISTS limits(bucket TEXT PRIMARY KEY,n INTEGER,expires INTEGER);`);
   return db;

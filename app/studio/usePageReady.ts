@@ -29,7 +29,9 @@ export function usePageReady(tab: number, accountReady: boolean) {
         );
       };
       const pending = [
-        ...root.querySelectorAll('img,.pack[aria-busy="true"]'),
+        ...root.querySelectorAll(
+          'img:not(.originalPoster),.pack[aria-busy="true"]',
+        ),
       ].filter(
         (el) =>
           visible(el) && (!(el instanceof HTMLImageElement) || !el.complete),
@@ -41,7 +43,9 @@ export function usePageReady(tab: number, accountReady: boolean) {
         frame = requestAnimationFrame(inspect);
         return;
       }
-      const images = [...root.querySelectorAll("img")].filter(visible);
+      const images = [
+        ...root.querySelectorAll<HTMLImageElement>("img:not(.originalPoster)"),
+      ].filter(visible);
       Promise.allSettled([
         document.fonts.ready,
         ...(tab === 7 ? [sheet.decode()] : []),

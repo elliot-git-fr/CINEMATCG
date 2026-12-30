@@ -15,9 +15,10 @@ import {
 } from "react";
 import { catalogue, keyOf } from "../../data/draw";
 import { series, finishes } from "../../art/tokens";
-import { Booster } from "../../art/Booster";
+
 import { LuArrowLeft, LuArrowRight, LuX } from "react-icons/lu";
-import { Inspect } from "../../art/Inspect";
+import { FilmInfo, Showcase } from "./CollectionTools";
+import { Inspect, present } from "../../art/Inspect";
 import { Card } from "../../art/Card";
 import type { Film, Config } from "../../data/model";
 import type { Account } from "./account";
@@ -197,11 +198,6 @@ export function Library({
             <small>
               {t("Collection", "Collection")} &nbsp; / &nbsp; Vol. 01
             </small>
-            <h1>
-              {a.user
-                ? t("Bonjour, ", "Hello, ") + a.user.name
-                : t("Ma collection", "My collection")}
-            </h1>
             {stats}
             <button className="solid" onClick={() => go(1)}>
               {t("Ouvrir un booster", "Open a pack")}　↗
@@ -216,13 +212,13 @@ export function Library({
               {t("Voir la collection", "View collection")}
             </button>
           </div>
-          <div className="fan" aria-hidden>
-            {[3, 1, 0].map((i) => (
-              <div key={i}>
-                <Booster index={i} />
-              </div>
-            ))}
-          </div>
+          <Showcase
+            key={a.user?.name}
+            account={a}
+            films={films}
+            config={config}
+            home
+          />
         </section>
         <div className="sectionTitle">
           <h2>{t("Par booster", "By pack")}</h2>
@@ -370,6 +366,7 @@ export function Library({
       >
         <Inspect
           quantity={r.qty}
+          info={<FilmInfo film={r.film} zoom />}
           filmTitle={r.film.title}
           thumbnail={compact && !detail ? miniature(r) : undefined}
           label={finishes[r.finish]}
@@ -600,7 +597,7 @@ function FilmBook({
   useImperativeHandle(ref, () => ({ open: pick }), []);
   useLayoutEffect(() => {
     const el = book.current;
-    if (selected && el && !el.open) el.showModal();
+    if (selected) present(el);
   }, [selected]);
   function turn(step: number) {
     const pos = (focus + step + filmsFound.length) % filmsFound.length;
@@ -641,6 +638,7 @@ function FilmBook({
             </button>
           </div>
           <h2>{selected.film.title}</h2>
+          <FilmInfo key={selected.index} film={selected.film} />
           <div className="bookTop">
             <small>
               {variants(selected.index).filter((v) => v.qty > 0).length} / 5　

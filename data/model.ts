@@ -19,7 +19,7 @@ export function image(
     path
   );
 }
-export function links(f: Film) {
+export function links(f: Pick<Film, "id" | "imdb">) {
   return {
     TMDB: "https://www.themoviedb.org/movie/" + f.id,
     IMDb: "https://www.imdb.com/title/" + f.imdb + "/",

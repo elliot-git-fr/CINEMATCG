@@ -22,36 +22,68 @@
   width: 1.35em;
 }
 .ctLoader svg > g > g {
-  transform-origin: 24px 22px;
-  transform-box: view-box;
-  animation: turnStroke 2.45s cubic-bezier(0.58, 0.04, 0.32, 0.99) infinite;
+  animation: flowStroke 4.8s ease-in-out infinite;
 }
 .ctLoader svg > g > g:nth-child(2) {
-  animation-delay: 0.21s;
+  animation-delay: 0.42s;
 }
 .ctLoader svg > g > g:nth-child(3) {
-  animation-delay: 0.42s;
+  animation-delay: 0.84s;
+}
+.ctLoader path[class] {
+  animation: inherit;
+  animation-delay: 0s;
+  animation-name: drawRight;
+}
+.ctLoader path.leftArm {
+  animation-name: drawLeft;
 }
 @keyframes showMark {
   from {
     opacity: 0;
   }
 }
-@keyframes turnStroke {
+/* Let all three tips clear the opposite track before the arcs travel. */
+@keyframes flowStroke {
   0%,
-  10%,
-  80%,
+  7%,
+  71%,
   100% {
-    transform: rotate(0deg);
+    stroke-dashoffset: 0;
   }
-  30%,
-  60% {
-    transform: rotate(180deg);
+  20%,
+  58% {
+    stroke-dashoffset: -50;
+  }
+}
+@keyframes drawRight {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  7%,
+  89% {
+    stroke-dashoffset: 18;
+  }
+  96%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes drawLeft {
+  0%,
+  38%,
+  58%,
+  100% {
+    stroke-dashoffset: 18;
+  }
+  45%,
+  51% {
+    stroke-dashoffset: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ctLoader svg > g > g {
-    animation-name: none;
+  .ctLoader:not([data-playing]) :is(g, path) {
+    animation: none;
   }
 }
 .loaderStage {
@@ -68,7 +100,6 @@
   width: clamp(96px, 12vw, 166px);
 }
 .loaderStage .ctLoader svg > g > g {
-  animation-name: turnStroke;
   animation-play-state: paused;
 }
 .loaderStage [data-playing="true"] svg > g > g {

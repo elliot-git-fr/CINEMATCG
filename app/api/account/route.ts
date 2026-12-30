@@ -51,6 +51,13 @@ function state(u?: User) {
       lang: u.lang,
       theme: u.theme,
     },
+    showcase: JSON.parse(
+      String(
+        database()
+          .prepare("SELECT selection FROM showcase WHERE name=?")
+          .get(u.name)?.selection ?? "[]",
+      ),
+    ),
     inventory: Object.fromEntries(
       cards.map((c) => [c.code, { qty: c.qty, at: c.at }]),
     ),
@@ -106,6 +113,26 @@ export async function POST(req: NextRequest) {
     return res;
   }
   if (action === "logout") return signed();
+  if (action === "showcase") {
+    if (!user) return fail("expired", 401);
+    const { selection } = body;
+    const owns = db.prepare(
+      "SELECT 1 FROM cards WHERE name=? AND code=? AND qty>0",
+    );
+    if (
+      !Array.isArray(selection) ||
+      selection.length > 3 ||
+      new Set(selection).size !== selection.length ||
+      selection.some(
+        (key) => typeof key !== "string" || !owns.get(user.name, key),
+      )
+    )
+      return fail();
+    db.prepare(
+      "INSERT INTO showcase(name,selection) VALUES (?,?) ON CONFLICT(name) DO UPDATE SET selection=excluded.selection",
+    ).run(user.name, JSON.stringify(selection));
+    return response({ ok: true });
+  }
   if (action === "preferences" && user && validPrefs) {
     db.prepare("UPDATE users SET theme=?,lang=? WHERE name=?").run(
       theme,

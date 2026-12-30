@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { LuPause, LuPlay } from "react-icons/lu";
-import { Mark } from "../../art/Print";
+import { FlowMark } from "../../art/Loader";
 import { useText } from "../../art/context";
 import "../../art/loader.css";
 
@@ -21,7 +21,7 @@ export function LoaderPreview() {
     >
       <div className="loaderStage">
         <span className="ctLoader" data-playing={playing} aria-hidden="true">
-          <Mark />
+          <FlowMark />
         </span>
       </div>
       <div className="loaderControls">

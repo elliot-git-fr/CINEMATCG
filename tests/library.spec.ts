@@ -251,11 +251,11 @@ test("Logo animé, icône de page et cadre immobile à l’accueil", async ({
   try {
     await expect(page.locator('link[rel="icon"]').first()).toHaveAttribute(
       "href",
-      /icon.svg/,
+      /favicon.ico/,
     );
     const lines = page.locator(".ctLoader svg > g > g");
     await expect(lines).toHaveCount(3);
-    await expect(lines.first()).toHaveCSS("animation-name", "turnStroke");
+    await expect(lines.first()).toHaveCSS("animation-name", "flowStroke");
     expect(
       new Set(
         await lines.evaluateAll((els) =>

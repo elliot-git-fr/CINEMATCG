@@ -9,6 +9,7 @@ import { useState, useEffect } from "react";
 import { brand, finishes, materials, palette, series } from "../../art/tokens";
 import { Loader } from "../../art/Loader";
 import { Mark, Motif } from "../../art/Print";
+import { PackInfo, Showcase } from "./CollectionTools";
 import { Opening } from "../../art/Opening";
 import { Inspect } from "../../art/Inspect";
 import { Booster } from "../../art/Booster";
@@ -241,10 +242,12 @@ export default function Studio({
                 {brand}
               </button>
               <Nav>
-                {[6, 1, 7, 4, 0, 8].map((i) => (
+                {[6, 1, 7, 0, 8].map((i) => (
                   <button
                     key={i}
-                    aria-pressed={i === 0 ? identity.includes(tab) : tab === i}
+                    aria-pressed={
+                      i === 0 ? tab === 4 || identity.includes(tab) : tab === i
+                    }
                     onClick={() => {
                       if (i === 7) setFilter(-1);
                       change(i);
@@ -344,7 +347,11 @@ export default function Studio({
                 setFilter={setFilter}
               />
             )}
-            {tab === 8 && <Profile a={a} />}
+            {tab === 8 && (
+              <Profile a={a}>
+                <Showcase account={a} films={films} config={config} />
+              </Profile>
+            )}
             {tab === 9 && <LoaderPreview />}
             {tab === 0 && <Brand />}
             {(pack || card || res) && (
@@ -365,21 +372,31 @@ export default function Studio({
                   }
                 >
                   {(pack || res) &&
-                    series.map((s, i) => (
-                      <Inspect
-                        key={s.name}
-                        booster
-                        action={
-                          pack && (
-                            <Opening index={i} films={films} config={config} />
-                          )
-                        }
-                        label={s.name}
-                        caption={t("Série 0", "Series 0") + (i + 1)}
-                        initial={mode === 1}
-                        render={(back) => <Booster index={i} back={back} />}
-                      />
-                    ))}
+                    series.map((s, i) => {
+                      const render = (onOpenPack?: () => void) => (
+                        <Inspect
+                          key={s.name}
+                          booster
+                          onOpenPack={onOpenPack}
+                          action={pack && <PackInfo films={films} index={i} />}
+                          label={s.name}
+                          caption={t("Série 0", "Series 0") + (i + 1)}
+                          initial={mode === 1}
+                          render={(back) => <Booster index={i} back={back} />}
+                        />
+                      );
+                      return pack ? (
+                        <Opening
+                          key={s.name}
+                          index={i}
+                          films={films}
+                          config={config}
+                          trigger={render}
+                        />
+                      ) : (
+                        render()
+                      );
+                    })}
                   {(card || res) &&
                     finishes.map((name, i) => (
                       <Inspect

@@ -11,6 +11,7 @@ type User = {
 type Result = {
   user: User | null;
   inventory: Inventory;
+  showcase?: string[];
   rescue?: string;
   secret?: string;
   qr?: string;
@@ -44,6 +45,7 @@ async function request(data?: object): Promise<Result> {
   return json;
 }
 export function useAccount() {
+  const [showcase, display] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [providers, enable] = useState<string[]>([]);
   const [user, setUser] = useState<User | null>(null),
@@ -55,6 +57,11 @@ export function useAccount() {
   function apply(data: Result) {
     if (data.providers) enable(data.providers);
     setUser(data.user);
+    display(
+      data.user
+        ? (data.showcase ?? [])
+        : JSON.parse(localStorage.getItem("ct.showcase") || "[]"),
+    );
     setInventory(
       data.user
         ? data.inventory
@@ -103,6 +110,12 @@ export function useAccount() {
   return {
     user,
     inventory,
+    showcase,
+    async saveShowcase(selection: string[]) {
+      if (user) await request({ action: "showcase", selection });
+      else localStorage.setItem("ct.showcase", JSON.stringify(selection));
+      display(selection);
+    },
     lang,
     theme,
     preferences,
@@ -115,7 +128,13 @@ export function useAccount() {
   };
 }
 export type Account = ReturnType<typeof useAccount>;
-export function Profile({ a }: { a: Account }) {
+export function Profile({
+  a,
+  children,
+}: {
+  a: Account;
+  children: React.ReactNode;
+}) {
   const t = useText(),
     u = a.user;
   const [mode, set] = useState("login"),
@@ -447,6 +466,7 @@ export function Profile({ a }: { a: Account }) {
             }
           />
         </div>
+        {children}
       </section>
     </div>
   );

@@ -24,7 +24,6 @@ test("grilles et interactions", async ({ page }, info) => {
       "Cards",
       "Brand",
       "Materials",
-      "Film Data",
       "Responsive",
     ]) {
       if (["Cards", "Brand", "Materials", "Responsive"].includes(name))
@@ -83,6 +82,8 @@ test("grilles et interactions", async ({ page }, info) => {
     page.locator('.packSide[aria-hidden="false"] .reverse'),
   ).toHaveCount(6);
   await page.locator(".wrapper").first().tap();
+  await expect(page.locator("dialog.opening")).toBeVisible();
+  await page.keyboard.press("Escape");
   await expect(page.locator("dialog[open]")).toHaveCount(0);
   await page.getByTitle("Zoom Original").tap();
   await page.locator("dialog[open]").getByTitle("Retourner Original").tap();
@@ -134,7 +135,7 @@ test("survol sans sélection et retour au repos", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   await page.locator("nav").getByText("Boosters").click();
   const pack = page.locator(".wrapper").first();
-  await expect(pack).toHaveJSProperty("tabIndex", -1);
+  await expect(pack).toHaveJSProperty("tabIndex", 0);
   await pack.hover({ position: { x: 40, y: 80 } });
   await expect(pack.locator('.packSide[aria-hidden="false"] .glare')).toHaveCSS(
     "opacity",
