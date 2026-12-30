@@ -78,14 +78,6 @@ header .inner {
   letter-spacing: -0.07em;
   gap: 6px;
 }
-.logo span {
-  font: 13px var(--mono);
-  letter-spacing: -0.03em;
-  color: var(--muted);
-  margin-left: 9px;
-  padding-left: 14px;
-  border-left: 1px solid var(--line);
-}
 nav {
   gap: clamp(18px, 2.4vw, 48px);
   height: 100%;

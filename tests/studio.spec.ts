@@ -71,8 +71,10 @@ test("grilles et interactions", async ({ page }, info) => {
   await button("Boosters").tap();
   await button("Verso").tap();
   await expect(page.locator(".reverse")).toHaveCount(4);
-  await button("Agrandir Original").tap();
-  await page.locator("dialog[open] .object").tap();
+  await page.locator(".wrapper").first().tap();
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await page.getByTitle("Zoom Original").tap();
+  await page.locator("dialog[open]").getByTitle("Retourner Original").tap();
   await expect(page.locator("dialog[open] .packTitle")).toHaveText("Original");
   await button("Fermer").tap();
   await button("Matière").tap();
@@ -82,10 +84,18 @@ test("80 cartes", async ({ page }) => {
   await page.goto("/studio");
   await page.waitForLoadState("networkidle");
   await page.locator("nav").getByText("Cards").click();
+  await expect(
+    page.locator(".cardHead").filter({ hasText: "Cinétype" }),
+  ).toHaveCount(0);
+  await expect(page.locator(".f3 .cardFoot")).toHaveCount(0);
+  await expect(page.locator(".f3 .poster img")).toHaveCSS(
+    "object-fit",
+    "cover",
+  );
   for (let i = 0; i < 20; i++) {
     await page.locator("select").first().selectOption(String(i));
     await expect(page.locator(".cardFoot b")).toHaveText(
-      Array(4).fill(films[i].title),
+      Array(3).fill(films[i].title),
     );
     await page.locator(".modes button").last().click();
     await expect(page.locator(".synopsis b")).toHaveText(
@@ -100,4 +110,17 @@ test("80 cartes", async ({ page }) => {
     ).toBeLessThan(2);
     await page.locator(".modes button").first().click();
   }
+});
+test("survol sans sélection et retour au repos", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/studio");
+  await page.waitForLoadState("networkidle");
+  const pack = page.locator(".wrapper").first();
+  await expect(pack).toHaveJSProperty("tabIndex", -1);
+  await pack.hover({ position: { x: 40, y: 80 } });
+  await expect(pack.locator(".glare")).toHaveCSS("opacity", "0.37");
+  await expect(pack.locator(".physical")).not.toHaveCSS("transform", "none");
+  await page.mouse.move(0, 0);
+  await expect(pack.locator(".glare")).toHaveCSS("opacity", "0");
+  await expect(pack.locator(".physical")).toHaveCSS("transform", "none");
 });

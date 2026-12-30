@@ -306,39 +306,68 @@
   background: var(--metal);
   color: #141414;
 }
-.f1 .frame,
-.f2 .frame {
-  border: 0.8cqw double #0008;
+
+.card:is(.f1, .f2) .frame {
+  inset: 2cqw;
+  border: 0;
+  background: #161618;
   box-shadow:
-    0 0.4cqw 0.25cqw #fff9,
-    inset 0 0.4cqw 0.3cqw #0006;
+    0 0 0 0.24cqw #0009,
+    0 0.32cqw 0.22cqw #fffa,
+    inset 0 0.22cqw 0.45cqw #000a;
 }
-.f2 .cardFoot {
-  text-shadow: 0 0.35cqw #fff9;
+.card:is(.f1, .f2) .poster {
+  inset: 6.5% 2% 8.5%;
+  background: #101011;
+  border-block: 0.22cqw solid var(--ink);
 }
-.f1 .poster,
-.f2 .poster {
-  background: #121315;
-  box-shadow:
-    0 0 0 0.5cqw #222,
-    0 0 0 0.85cqw #fff9;
+.f1 {
+  --ink: #d8dfe5;
+}
+.f2 {
+  --ink: #e6c27f;
+}
+.card:is(.f1, .f2) {
+  color: var(--ink);
+}
+.card:is(.f1, .f2) .cardFoot b {
+  background: var(--metal);
+  background-clip: text;
+  color: transparent;
+}
+.f2 .cardFoot b {
+  filter: drop-shadow(0 0.3cqw 0.12cqw #000);
 }
 .f3:not(.back) .poster {
-  inset: 0 0 11%;
-  background: #090909;
+  inset: 0;
+  background: #141414;
+  color: white;
+}
+.f3:not(.back) .poster img {
+  object-fit: cover;
+  object-position: inherit;
 }
 .f3:not(.back) .cardHead {
   z-index: 1;
-  top: 4%;
-  left: 0.5%;
+  top: 3%;
+  left: 2%;
   right: auto;
-  color: #eee;
+  color: white;
   writing-mode: vertical-rl;
-  gap: 5cqw;
-  font-size: 3cqw;
+  gap: 2.4cqw;
+  font-size: 3.2cqw;
+  text-shadow:
+    0 0 0.7cqw #000,
+    0 0.2cqw 0.55cqw #000;
 }
 .f3:not(.back) .cardHead span {
-  font-size: 3cqw;
+  font-size: 4.7cqw;
+  filter: drop-shadow(0 0.18cqw 0.38cqw #000a) drop-shadow(0 0 0.2cqw #0009);
+}
+.f3:not(.back) .grain {
+  opacity: 0.13;
+  mix-blend-mode: normal;
+  background-size: 95cqw;
 }
 .f3 .holo,
 .m3 .holo {
@@ -363,7 +392,7 @@
   );
   background-size: 200%;
   background-position: var(--x, 45%) 0;
-  mask-image: linear-gradient(black 9%, transparent 9% 87%, black 87%);
+  mask-image: linear-gradient(black 6.5%, transparent 6.5% 91.5%, black 91.5%);
 }
 .card .grain {
   opacity: 0.13;
@@ -379,7 +408,7 @@
     transform: none;
   }
 }
-.card:not(.f3) .poster {
+.card.f0 .poster {
   left: 12%;
   right: 12%;
 }
@@ -396,4 +425,83 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+}
+
+.object.wrapper {
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.wrapper .physical {
+  pointer-events: none;
+  transition: transform 0.48s cubic-bezier(0.16, 0.76, 0.22, 1);
+}
+.wrapper[style] .physical {
+  transform: translateY(-1%) var(--tilt);
+  transition-duration: 0.22s;
+}
+.wrapper .glare {
+  inset: -50%;
+  background:
+    linear-gradient(
+      112deg,
+      transparent 36%,
+      #ffffff1c 43%,
+      #ffffff69 49%,
+      #ffffff12 55%,
+      transparent 62%
+    ),
+    radial-gradient(ellipse at center, #fff4, transparent 38%);
+  transform: translate(
+    calc((var(--x, 50%) - 50%) * 0.44),
+    calc((var(--y, 50%) - 50%) * 0.36)
+  );
+  transition:
+    transform 0.3s ease-out,
+    opacity 0.38s;
+  opacity: 0;
+}
+.wrapper[style] .glare {
+  opacity: 0.37;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wrapper[style] .physical,
+  .wrapper .glare {
+    transform: none;
+    transition: none;
+  }
+  .wrapper[style] .glare {
+    opacity: 0;
+  }
+}
+
+.card:is(.f1, .f2):not(.back) .cardHead {
+  top: 2.1%;
+  height: 4%;
+  left: 4%;
+  right: 4%;
+}
+.card:is(.f1, .f2):not(.back) .cardHead span {
+  font-size: 4cqw;
+}
+.card:is(.f1, .f2):not(.back) .cardFoot {
+  bottom: 1.55%;
+  height: 7%;
+  left: 4%;
+  right: 4%;
+}
+.card:is(.f1, .f2):not(.back) .cardFoot b {
+  font-size: 4.7cqw;
+}
+.f3:not(.back) .cardHead[data-low] {
+  top: auto;
+  bottom: 4%;
+}
+.f3:not(.back) .cardHead[data-dark] {
+  color: #141414;
+  text-shadow: 0 0 0.6cqw #fff;
+}
+.f3:not(.back) .cardHead[data-dark] span {
+  filter: drop-shadow(0 0 0.4cqw #fff);
 }

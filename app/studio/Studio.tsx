@@ -180,7 +180,6 @@ export default function Studio({
           <button className="logo" onClick={() => change(1)}>
             <Mark />
             {brand}
-            <span>Studio</span>
           </button>
           <nav>
             {tabs.map((t, i) => (
@@ -290,6 +289,7 @@ export default function Studio({
                 series.map((s, i) => (
                   <Inspect
                     key={s.name}
+                    booster
                     label={s.name}
                     caption={"Série 0" + (i + 1)}
                     initial={mode === 1}
@@ -330,8 +330,9 @@ export default function Studio({
               >
                 <path d="M2 2L13 10L8 10L11 16L9 17L6 11L2 15Z" />
               </svg>
-              Touchez ou cliquez sur {pack ? "un booster" : "une création"} pour
-              l’agrandir.
+              {card
+                ? "Touchez ou cliquez sur une carte pour l’agrandir."
+                : "Utilisez les commandes sous chaque pièce pour la retourner ou l’agrandir."}
             </div>
             {card && (
               <button className="detail" onClick={() => change(4)}>

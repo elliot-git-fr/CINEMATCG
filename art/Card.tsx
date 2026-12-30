@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Mark } from "./Print";
-import { brand } from "./tokens";
+
 import { image, type Film, type Config } from "../data/model";
 export function Poster({
   config,
@@ -37,6 +37,20 @@ export function Poster({
     />
   );
 }
+// Direction du cadrage liée au tirage, jamais à toutes les affiches du film.
+const fullArt: Record<
+  string,
+  { focus?: string; low?: boolean; dark?: boolean }
+> = {
+  "/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg": { low: true, dark: true },
+  "/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg": { focus: "50% 78%" },
+  "/xazWoLealQwEgqZ89MLZklLZD3k.jpg": { low: true, dark: true },
+  "/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg": { low: true, focus: "50% 15%" },
+  "/HzrPn1gEHWixfMOvOehOTlHROo.jpg": { low: true, focus: "50% 30%" },
+  "/eWdyYQreja6JGCzqHWXpWHDrrPo.jpg": { low: true, focus: "50% 20%" },
+  "/8tZYtuWezp8JbcsvHYO0O46tFbo.jpg": { focus: "50% 25%" },
+  "/vfrQk5IPloGg1v9Rzbh2Eg3VGyM.jpg": { low: true },
+};
 export function Card({
   film: f,
   index,
@@ -56,13 +70,14 @@ export function Card({
 }) {
   const path =
     f.posters[poster < 0 && finish === 3 ? 1 : poster] || f.posters[0];
+  const layout = finish === 3 && !back ? fullArt[path] : undefined;
   const code = "CT / " + String(index + 1).padStart(3, "0");
   return (
     <div className={"card f" + finish + (back ? " back" : "")}>
       <div className="frame" />
-      <div className="cardHead">
+      <div className="cardHead" data-low={layout?.low} data-dark={layout?.dark}>
         <span>
-          <Mark /> {brand}
+          <Mark />
         </span>
         {code}
       </div>
@@ -83,7 +98,7 @@ export function Card({
           </p>
         </div>
       ) : (
-        <div className="poster">
+        <div className="poster" style={{ objectPosition: layout?.focus }}>
           <Poster
             key={path}
             config={config}
@@ -93,12 +108,14 @@ export function Card({
           />
         </div>
       )}
-      <div className="cardFoot">
-        <b style={{ fontSize: f.title.length > 20 ? "4cqw" : undefined }}>
-          {f.title}
-        </b>
-        {f.date.slice(0, 4)}
-      </div>
+      {(finish !== 3 || back) && (
+        <div className="cardFoot">
+          <b style={{ fontSize: f.title.length > 20 ? "4cqw" : undefined }}>
+            {f.title}
+          </b>
+          {f.date.slice(0, 4)}
+        </div>
+      )}
       <div className="grain" />
       <div className="varnish" />
       <div className="holo" />
