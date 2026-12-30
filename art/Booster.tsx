@@ -40,7 +40,7 @@ export function Booster({
       : [
           '800 24px "Archivo Variable"',
           '16px "IBM Plex Mono"',
-          ...(index === 3 ? ['32px "Bodoni Moda"'] : []),
+          ...(index === 3 || index === 5 ? ['32px "Bodoni Moda"'] : []),
         ].map((font) => document.fonts.load(font, "Cinétype SÉRIE"));
     Promise.all([...layers, ...fonts]).then(
       () => {

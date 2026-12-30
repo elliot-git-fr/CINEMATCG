@@ -15,23 +15,23 @@ export const series = [
   },
   {
     name: "Science Fiction",
-    base: "#09203e",
-    ink: "#d9e8fd",
-    motif: "Éclipse",
+    base: "#07172e",
+    ink: "#bedfff",
+    motif: "Horizon des événements",
   },
   { name: "Horror", base: "#210609", ink: "#f0362e", motif: "Persistance" },
   { name: "Classics", base: palette.Ivoire, ink: "#986b28", motif: "Palais" },
   {
     name: "Animation",
-    base: "#32195b",
-    ink: "#ffedb9",
-    motif: "Étoile filante",
+    base: "#291535",
+    ink: "#efc8ff",
+    motif: "Décomposition du vol",
   },
   {
     name: "Cinéma français",
-    base: "#112e62",
-    ink: "#fff1d5",
-    motif: "Paris en pellicule",
+    base: "#d4e0ea",
+    ink: "#153b7b",
+    motif: "Nouvelle Vague",
   },
 ];
 export const finishes = [

@@ -550,15 +550,13 @@
 .p4 .packTitle {
   font-size: 12cqw;
   letter-spacing: -0.055em;
-  font-weight: 850;
-  transform: skew(-7deg);
+  font-weight: 740;
   top: 71.5%;
 }
 .p5 .packTitle {
-  font-size: 9.6cqw;
-  letter-spacing: -0.05em;
-  top: 72.4%;
-  font-weight: 620;
+  font: 400 10.1cqw var(--serif);
+  letter-spacing: -0.064em;
+  top: 71%;
 }
 .p5 .reverse h3 {
   font-size: 7.3cqw;

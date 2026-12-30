@@ -17,11 +17,11 @@ Le format expérimental 5/8 réserve environ 6 % de la hauteur à chaque soudure
 | Série | Encres | Motif |
 | --- | --- | --- |
 | Original | Carbone et ivoire | Une couronne de 48 pales entoure la chambre noire. |
-| Science Fiction | Bleu nuit et argent froid | Une planète éclairée sur le bord traverse le champ orbital. |
+| Science Fiction | Bleu nuit et argent froid | Les courbes d’un disque d’accrétion se dédoublent autour d’un vide central. |
 | Horror | Noir bordeaux et rouge | Des rayures et des traits discontinus s’accumulent autour de l’iris. |
 | Classics | Ivoire et champagne foncé | Le soleil, l’arche et le sol en perspective reprennent le foyer d’un cinéma Art déco. |
-| Animation | Violet, jaune et tons pastel | Une étoile souriante traverse le ciel avec une traîne en cinq couleurs. |
-| Cinéma français | Bleu, ivoire et vermillon | La tour Eiffel et les toits parisiens se détachent devant un soleil tramé. Une pellicule traverse le premier plan. |
+| Animation | Prune et lilas | Les positions successives d’une aile dessinent le vol d’un oiseau, comme sur une table lumineuse. |
+| Cinéma français | Bleu argenté et encre cobalt | Un profil se répète en décalage sur un disque de lumière, en hommage aux affiches de la Nouvelle Vague. |
 
 Le contour dentelé est construit dans `art/Booster.tsx`. Le tirage du recto et du verso vit dans `art/Print.tsx`. Pour rééditer les formes, modifier `scripts/motifs.tsx` et exécuter `npm run motifs`. Les SVG de sortie sont autonomes. Le changement de nom ne nécessite aucune régénération.
 
