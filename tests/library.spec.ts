@@ -95,8 +95,12 @@ test("Collection invité et filtres", async ({ page }) => {
   await expect(page.locator(".shelf article")).toHaveCount(5);
   await choose(page, "Série", "Science Fiction");
   await expect(page.locator(".shelf article")).toHaveCount(5);
+  const qty = await page
+    .locator(".shelf article")
+    .filter({ hasText: "Full Art" })
+    .count();
   await choose(page, "Rareté", "Full Art");
-  await expect(page.locator(".shelf article")).toHaveCount(1);
+  await expect(page.locator(".shelf article")).toHaveCount(qty);
   await choose(page, "Statut", "Toutes");
   await expect(page.locator(".density button")).toHaveCount(3);
   for (const width of [375, 1440]) {

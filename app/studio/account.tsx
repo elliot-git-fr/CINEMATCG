@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, type FormEvent } from "react";
 import { collect, batch, type Piece, type Inventory } from "../../data/draw";
+import { today, quote, spend, salvage, type Wallet } from "../../data/economy";
 type User = {
   provider?: string;
   name: string;
@@ -9,6 +10,7 @@ type User = {
   theme: string;
 };
 type Result = {
+  wallet?: Wallet;
   user: User | null;
   inventory: Inventory;
   showcase?: string[];
@@ -44,7 +46,16 @@ async function request(data?: object): Promise<Result> {
   if (!res.ok) throw Error(json.error || "network");
   return json;
 }
+function guest(): { wallet: Wallet; inventory: Inventory } {
+  const saved = JSON.parse(localStorage.getItem("ct.game") || "null");
+  return {
+    wallet: today(saved?.wallet),
+    inventory:
+      saved?.inventory ?? JSON.parse(localStorage.getItem("ct.guest") || "{}"),
+  };
+}
 export function useAccount() {
+  const [wallet, setWallet] = useState(() => today());
   const [showcase, display] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [providers, enable] = useState<string[]>([]);
@@ -54,6 +65,25 @@ export function useAccount() {
     [theme, setTheme] = useState("light"),
     [ready, setReady] = useState(false),
     [issue, warn] = useState(false);
+  useEffect(() => {
+    const refresh = () => setWallet((old) => today(old));
+    const timer = setTimeout(
+      refresh,
+      Date.parse(wallet.day + "T00:00:00Z") + 86400000 - Date.now() + 50,
+    );
+    const sync = (e: StorageEvent) => {
+      if (!user && e.key === "ct.game") {
+        const saved = guest();
+        setWallet(saved.wallet);
+        setInventory(saved.inventory);
+      }
+    };
+    window.addEventListener("storage", sync);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("storage", sync);
+    };
+  }, [user, wallet.day]);
   function apply(data: Result) {
     if (data.providers) enable(data.providers);
     setUser(data.user);
@@ -62,11 +92,9 @@ export function useAccount() {
         ? (data.showcase ?? [])
         : JSON.parse(localStorage.getItem("ct.showcase") || "[]"),
     );
-    setInventory(
-      data.user
-        ? data.inventory
-        : JSON.parse(localStorage.getItem("ct.guest") || "{}"),
-    );
+    const game = data.user ? data : guest();
+    setWallet(today(game.wallet));
+    setInventory(game.inventory);
     setTheme(data.user?.theme || localStorage.getItem("ct.theme") || "light");
     setLang(data.user?.lang || localStorage.getItem("ct.lang") || "fr");
     setReady(true);
@@ -94,22 +122,69 @@ export function useAccount() {
     setLang(l);
     setTheme(t);
   }
-  async function open(index: number, count: number) {
+  async function transact(
+    action: "draw" | "recycle",
+    params: {
+      series?: number;
+      count?: number;
+      cost?: number;
+      tiers?: number[];
+      credit?: number;
+    },
+  ) {
     if (!ready) throw Error("network");
     if (user) {
-      const data = await request({ action: "draw", series: index, count });
-      setInventory(data.inventory);
-      return data.pieces!;
+      try {
+        const result = await request({ action, ...params });
+        setWallet(result.wallet!);
+        setInventory(result.inventory);
+        return result.pieces ?? [];
+      } catch (e) {
+        if (e instanceof Error && e.message === "price") apply(await request());
+        throw e;
+      }
     }
-    const pieces = batch(index, count);
-    const saved = collect(inventory, pieces);
-    localStorage.setItem("ct.guest", JSON.stringify(saved));
-    setInventory(saved);
-    return pieces;
+    const update = () => {
+      const saved = guest();
+      let pieces: Piece[] = [];
+      if (action === "draw") {
+        saved.wallet = spend(
+          saved.wallet,
+          params.series!,
+          params.count!,
+          params.cost,
+        );
+        pieces = batch(params.series!, params.count!);
+        saved.inventory = collect(saved.inventory, pieces);
+      } else {
+        const result = salvage(saved.inventory, params.tiers!);
+        if (!result.credit || result.credit !== params.credit)
+          throw Error("price");
+        saved.inventory = result.inventory;
+        saved.wallet.balance += result.credit;
+      }
+      localStorage.setItem("ct.game", JSON.stringify(saved));
+      setWallet(saved.wallet);
+      setInventory(saved.inventory);
+      return pieces;
+    };
+    return navigator.locks
+      ? navigator.locks.request("ct.game", update)
+      : update();
+  }
+  function open(index: number, count: number) {
+    return transact("draw", {
+      series: index,
+      count,
+      cost: quote(wallet, index, count).cost,
+    });
   }
   return {
     user,
     inventory,
+    wallet,
+    recycle: (tiers: number[], credit: number) =>
+      transact("recycle", { tiers, credit }),
     showcase,
     async saveShowcase(selection: string[]) {
       if (user) await request({ action: "showcase", selection });

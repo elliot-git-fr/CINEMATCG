@@ -40,7 +40,7 @@ Les mots de passe sont dérivés avec scrypt et un sel individuel. Le serveur st
 - **Loader** présente le monogramme en boucle à grande échelle. Les trois tracés du C coulissent successivement sur des contours SVG imbriqués. Le bouton permet de suspendre et reprendre la lecture avec Entrée ou Espace. Si la réduction des animations est activée, la démonstration démarre en pause.
 
 - **Brand** présente les trois signatures, les couleurs, les caractères et les motifs. Les textures se comparent aussi dans **Materials**.
-- **Boosters** montre les six séries. Le sélecteur Recto / Verso fait pivoter les six sachets ensemble. Les trois commandes permettent de retourner le sachet, de l’agrandir ou de consulter ses 30 films. Les taux provisoires par booster proviennent du tirage uniforme sans remise. Chaque film a 5 chances sur 30 de sortir, dont une par finition. Utiliser la flèche pour retourner la pièce agrandie. Échap ferme la vue.
+- **Boosters** montre les six séries. Le sélecteur Recto / Verso fait pivoter les six sachets ensemble. Les trois commandes permettent de retourner le sachet, de l’agrandir ou de consulter ses 30 films. La modale donne les taux par carte et les probabilités par film pour un booster complet. Utiliser la flèche pour retourner la pièce agrandie. Échap ferme la vue.
 - **Cards** compare les cinq traitements du film choisi. En mode automatique, Full Art utilise la seconde affiche si elle existe. Sélectionner une affiche impose le même visuel aux cinq cartes. Le bouton de fiche ouvre **Film Data**, avec les liens externes et les images sources. Cliquer sur une image ouvre sa résolution originale.
 - **Responsive** permet de comparer les formats de 140 à 550 pixels, limités par la largeur disponible. Le thème se règle dans Profil. Le zoom, le retournement et les sélections restent accessibles sans survol.
 
@@ -76,6 +76,24 @@ Les affiches, fonds, marques et films appartiennent à leurs ayants droit. Le lo
 
 Consulter aussi le [cahier de fabrication](DIRECTION.md), le [relevé des liens](LIENS.md) et la [planche des 100 rectos](captures/Planche-100.jpg).
 
+## Économie de démonstration
+
+Le portefeuille démarre à 840 Frames. Chaque jour à minuit UTC, les gratuités reviennent à trois, sans cumul. Les six thèmes partagent ces gratuités. Un lot consomme les gratuités avant de débiter les Frames. Les comptes utilisent une transaction SQLite pour le solde et les cartes. Le mode invité stocke les deux dans `ct.game` sur ce navigateur et reprend l’ancien inventaire `ct.guest` à la première utilisation. La monnaie est virtuelle et les données invité restent modifiables localement.
+
+| Finition | Par carte | Au moins une dans 5 cartes | Frames par double |
+| --- | ---: | ---: | ---: |
+| Standard | 65 % | 99,47 % | 3 |
+| Silver | 23 % | 72,93 % | 8 |
+| Gold | 8 % | 34,09 % | 20 |
+| Holo | 3 % | 14,13 % | 50 |
+| Full Art | 1 % | 4,90 % | 100 |
+
+La chance d’obtenir au moins une carte d’une rareté donnée est `1 − (1 − p)⁵`. Un booster composé uniquement de doubles rapporte en moyenne 39,45 Frames avant toute sélection de rareté. Dans Collection, le recyclage convertit les exemplaires excédentaires des raretés cochées et garde une carte par variante.
+
+Les offres de `data/economy.ts` précisent le prix, les taux et l’accès aux gratuités. Original, Classics et Cinéma français coûtent 100 Frames, Horror et Animation 110, Science Fiction 120. Ces prix permettent de tester plusieurs tarifs à probabilités égales. Les impressions rares sont attribuées en premier pour réserver les films compatibles, puis les cartes sont révélées dans l’ordre inverse. Les cinq films sont distincts.
+
+Dans `data/draw.ts`, `ceilings` permet de limiter un film aux finitions allant de Standard à un plafond inclus (0 à 4). La somme des taux d’une offre doit valoir 100. Prévoir au moins cinq films éligibles par rareté active pour permettre cinq tirages indépendants sans répéter un film. La modale calcule ses taux sur les compositions possibles en tenant compte des films déjà attribués. Un plafond ne change pas la probabilité globale d’une rareté.
+
 ## Simulation d’ouverture
 
 Dans Boosters, activer le sachet animé au clic, au toucher ou au clavier, puis choisir 1, 5 ou 10 boosters. Cliquer sur le sachet ou sur le bouton d’ouverture lance le tirage du lot sélectionné. Révéler les cartes une à une au clic, au toucher ou avec la flèche droite. **Tout révéler** permet de passer au récapitulatif en cours de route. Le bouton du haut-parleur mémorise le réglage sonore sur ce navigateur. Échap ferme la simulation.
@@ -88,11 +106,11 @@ Pour le transfert, passer à `Opening` les propriétés `trigger` (fonction rece
 
 **Profil → Ma vitrine → Personnaliser** permet de choisir jusqu’à trois variantes obtenues. L’accueil les affiche dans l’ordre de sélection avec les mêmes images progressives que le zoom. Les comptes enregistrent leur sélection dans SQLite après vérification de la propriété de chaque carte. La vitrine invitée reste sur le navigateur.
 
-Dans **Collection**, les vues Album et Cartes donnent accès au synopsis, aux données du film et aux liens Letterboxd, IMDb et TMDb. **Identity → Cards** conserve la fiche technique des 20 films du laboratoire.
+Dans **Collection**, les vues Booster et Cartes donnent accès aux liens Letterboxd, IMDb et TMDb. Retourner la carte pour lire le synopsis. **Identity → Cards** conserve la fiche technique des 20 films du laboratoire.
 
-## Album et variantes
+## Booster et variantes
 
-Dans **Collection**, l’album présente 180 films répartis par défaut entre les six boosters. Cliquer sur une vignette de l’accueil limite la vue à un booster. Le tri **Booster** classe les films par booster puis par numéro. Chaque segment de la jauge correspond à une finition, dans l’ordre Standard, Silver, Gold, Holo et Full Art. Les segments pleins signalent les finitions acquises. Cliquer sur un film ouvre la liste complète de ses cinq variantes, y compris les manquantes. Une pastille près de la finition indique le nombre d’exemplaires possédés. Les flèches permettent de parcourir les résultats filtrés. La vue **Cartes** présente les variantes côte à côte, par film et dans l’ordre des finitions. Pour les tris par date d’obtention, quantité ou rareté, la variante la mieux classée parmi celles qui correspondent aux filtres détermine la position du film. Les cartes manquantes restent grisées, même au survol et en grand format. Les cartes obtenues apparaissent en couleur. Les captures de la collection utilisent un inventaire de démonstration.
+Dans **Collection**, la vue Booster présente 180 films répartis par défaut entre les six boosters. Cliquer sur une vignette de l’accueil limite la vue à un booster. Le tri **Booster** classe les films par booster puis par numéro. Chaque segment de la jauge correspond à une finition, dans l’ordre Standard, Silver, Gold, Holo et Full Art. Les segments pleins signalent les finitions acquises. Cliquer sur un film ouvre la liste complète de ses cinq variantes, y compris les manquantes. Une pastille près de la finition indique le nombre d’exemplaires possédés. Les flèches permettent de parcourir les résultats filtrés. La vue **Cartes** présente les variantes côte à côte, par film et dans l’ordre des finitions. Pour les tris par date d’obtention, quantité ou rareté, la variante la mieux classée parmi celles qui correspondent aux filtres détermine la position du film. Les cartes manquantes restent grisées, même au survol et en grand format. Les cartes obtenues apparaissent en couleur. Les captures de la collection utilisent un inventaire de démonstration.
 
 ### Vignettes et voile Full Art
 

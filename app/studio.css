@@ -589,15 +589,7 @@ nav {
   justify-content: space-between;
 }
 .hero {
-  min-height: clamp(410px, 37vw, 615px);
   border-bottom: 1px solid var(--line);
-  padding: 48px 4% 52px 0;
-}
-.hero > div:first-child {
-  width: 53%;
-}
-.hero .stats {
-  margin-top: 30px;
 }
 .stats {
   gap: clamp(25px, 4vw, 82px);
@@ -628,9 +620,7 @@ nav {
 .solid:hover {
   opacity: 0.82;
 }
-.hero .solid {
-  margin: 40px 24px 0 0;
-}
+
 .under {
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -843,9 +833,6 @@ button:disabled {
   }
 }
 @media (max-width: 960px) {
-  .hero {
-    padding-right: 0;
-  }
   .libraryHead {
     flex-wrap: wrap;
     gap: 24px;
@@ -864,18 +851,9 @@ button:disabled {
   }
 }
 @media (max-width: 740px) {
-  .hero {
-    flex-direction: column-reverse;
-    gap: 34px;
-    align-items: start;
-    padding: 32px 0;
-  }
-  .hero > div:first-child {
-    width: 100%;
-  }
   .hero .solid {
     padding: 14px;
-    margin: 24px 14px 0 0;
+
     font-size: 14px;
   }
   .hero .under {
@@ -930,9 +908,6 @@ button:disabled {
 @media (max-width: 380px) {
   .identity .modes button {
     font-size: 11px;
-  }
-  .hero .under {
-    margin-top: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1158,7 +1133,8 @@ nav button {
 .albumEntry small {
   font-size: 11px;
 }
-.filmBook {
+.filmBook,
+.toolWindow {
   width: min(94vw, 1480px);
   max-width: none;
   max-height: 94dvh;
@@ -1167,7 +1143,8 @@ nav button {
   background: white;
   border-radius: 16px;
 }
-.filmBook::backdrop {
+.filmBook::backdrop,
+.toolWindow::backdrop {
   background: #12131477;
   backdrop-filter: blur(8px);
 }
@@ -1772,7 +1749,7 @@ nav button {
   width: 47%;
 }
 .displayCards,
-.choices {
+.caseGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(8px, 1vw, 18px);
@@ -1801,11 +1778,11 @@ nav button {
   border-top: 1px solid var(--line);
   margin-top: 24px;
 }
-.choices {
+.caseGrid {
   grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
   gap: 20px 12px;
 }
-.choices button {
+.caseGrid button {
   position: relative;
   text-align: left;
   align-self: start;
@@ -1813,26 +1790,26 @@ nav button {
   font-weight: 550;
   font-size: 13px;
 }
-.choices button > span {
+.caseGrid button > span {
   display: block;
   aspect-ratio: 2/3;
   margin-bottom: 8px;
   border-radius: 6px;
   overflow: hidden;
 }
-.choices img {
+.caseGrid img {
   width: 100%;
 }
-.choices small {
+.caseGrid small {
   display: block;
   font-size: 10px;
   margin-top: 3px;
 }
-.choices [aria-pressed="true"] > span {
+.caseGrid [aria-pressed="true"] > span {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
-.choices i {
+.caseGrid i {
   position: absolute;
   top: 5px;
   right: 5px;
@@ -1883,4 +1860,284 @@ nav button {
 .displayCards button {
   width: 100%;
   grid-template-columns: minmax(0, 1fr);
+}
+/* Dashboard */
+.studio .hero {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100svh - 84px);
+  padding: clamp(54px, 8svh, 112px) 0;
+  gap: clamp(28px, 5svh, 64px);
+}
+.hero .displayCase:first-child {
+  width: min(100%, 92svh, 920px);
+}
+.hero .displayCards {
+  gap: clamp(12px, 2.4vw, 36px);
+}
+.hero .caseBar {
+  justify-content: end;
+  margin-top: 12px;
+}
+.hero .caseBar button {
+  margin: 0;
+  color: var(--muted);
+  text-decoration: none;
+  padding-block: 6px;
+}
+.hero .caseBar button:hover {
+  color: var(--ink);
+}
+.overview {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  width: 100%;
+}
+.overview .stats {
+  margin: 0;
+  width: min(100%, 510px);
+  justify-content: space-between;
+}
+.overview .solid {
+  margin: 4px 0 0;
+}
+.overview > small {
+  font-size: 10px;
+}
+.currency,
+.walletBar,
+.walletBar > span,
+.tradeBar,
+.recycling,
+.recycleAction,
+.recycleWindow label,
+.offerLine,
+.bill,
+.bill > span,
+.recycleWindow .solid {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.currency {
+  display: inline-flex;
+  font-weight: 600;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.walletBar {
+  justify-content: center;
+  gap: 10px 24px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+}
+.walletBar > span:last-child {
+  color: var(--muted);
+}
+.tradeBar {
+  justify-content: flex-end;
+  gap: 18px;
+  margin: 20px 0;
+}
+.recycling {
+  flex-direction: row-reverse;
+  font-size: 14px;
+}
+.recycleAction {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+.recycleAction:enabled:hover,
+.rateTabs button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.studio .recycleWindow {
+  width: min(92vw, 480px);
+}
+.recycleWindow label {
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.recycleWindow label b {
+  margin-right: auto;
+}
+.recycleWindow label .currency {
+  min-width: 60px;
+  justify-content: end;
+}
+.recycleWindow input {
+  accent-color: var(--ink);
+  width: 18px;
+  height: 18px;
+  margin: 0 6px 0 0;
+}
+.rateTabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin: 12px 0;
+}
+.rateTabs button {
+  border: 1px solid var(--line);
+  padding: 10px 0;
+  border-radius: 8px;
+  font-size: clamp(11px, 3vw, 14px);
+}
+.rateTabs b {
+  display: block;
+  margin-top: 6px;
+}
+.offerLine {
+  font-size: 14px;
+  margin-top: 10px;
+}
+.cardZoom .movieMeta {
+  text-align: center;
+}
+.cardZoom .movieLine {
+  justify-content: center;
+  margin-top: 10px;
+}
+.studio .showcaseWindow {
+  width: min(94vw, 800px);
+  overflow: hidden;
+}
+.showcaseWindow > section {
+  display: flex;
+  flex-direction: column;
+  max-height: 90dvh;
+  padding-bottom: 0;
+}
+.showcaseWindow .bookTop,
+.showcaseWindow footer {
+  position: static;
+  flex-shrink: 0;
+  margin: 0;
+}
+.showcaseWindow footer {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.caseFilters,
+.pinned {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.caseFilters .picker {
+  min-width: 0;
+  justify-content: space-between;
+}
+.pinned {
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 0;
+}
+.pinned button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  border-radius: 18px;
+  background: var(--panel);
+  padding: 8px 10px;
+  font-size: 12px;
+}
+.pinned button span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.pinned button:not(:only-child) {
+  max-width: 31%;
+}
+.pinned svg {
+  flex-shrink: 0;
+}
+.caseScroll {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 8px,
+    #000 calc(100% - 12px),
+    transparent
+  );
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 14px 6px 24px;
+  scroll-padding-block: 12px;
+}
+.caseGrid {
+  gap: 22px 16px;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+}
+.caseGrid button:disabled {
+  opacity: 0.55;
+}
+.caseGrid button:enabled:hover > span {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+@media (max-width: 600px) {
+  .studio .hero {
+    min-height: calc(100svh - 115px);
+    gap: 32px;
+  }
+  .caseFilters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .caseFilters .picker {
+    padding: 0 7px;
+    font-size: 12px;
+    gap: 3px;
+  }
+  .caseFilters .picker > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .caseGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 10px;
+  }
+  .caseGrid button {
+    font-size: 12px;
+  }
+  .walletBar {
+    font-size: 13px;
+    gap: 10px 16px;
+  }
+  .tradeBar {
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .recycling {
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+}
+@media (max-height: 500px) {
+  .showcaseWindow > section {
+    max-height: 94dvh;
+  }
+  .showcaseWindow .bookTop,
+  .showcaseWindow footer {
+    padding: 4px 0;
+  }
+  .pinned {
+    min-height: 0;
+    padding: 4px 0;
+  }
 }

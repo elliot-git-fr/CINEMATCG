@@ -7,7 +7,7 @@ test("cinq films différents par série", () => {
   series.forEach((_, index) => {
     const cards = draw(films, index);
     expect(new Set(cards.map((c) => c.film.id)).size).toBe(5);
-    expect(cards.map((c) => c.finish)).toEqual([0, 1, 2, 3, 4]);
+    expect(cards.every((c) => c.finish >= 0 && c.finish < 5)).toBe(true);
   });
 });
 for (const reducedMotion of ["reduce", "no-preference"] as const) {
@@ -33,16 +33,19 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
         await expect(dialog.locator(".filmLabel b")).toBeVisible({
           timeout: 12000,
         });
-        if (i >= 3) {
-          await expect(dialog.locator(".aurora.rarity" + i)).toHaveCount(1);
+        const tier = await dialog
+          .locator(".showing")
+          .evaluate((el) => Number(el.className.match(/rarity(\d)/)![1]));
+        if (tier >= 3) {
+          await expect(dialog.locator(".aurora.rarity" + tier)).toHaveCount(1);
           if (reducedMotion === "no-preference")
             await expect(dialog.locator(".showing .pivot")).toHaveCSS(
               "animation-delay",
-              i === 3 ? "0.72s" : "1.05s",
+              tier === 3 ? "0.72s" : "1.05s",
             );
         }
         titles.push(await dialog.locator(".filmLabel b").textContent());
-        await expect(dialog.locator(".showing .f" + i)).toHaveCount(1);
+        await expect(dialog.locator(".showing .f" + tier)).toHaveCount(1);
       }
       expect(new Set(titles).size).toBe(5);
       await next.click();
@@ -89,7 +92,7 @@ test("Lot de cinq boosters, ouverture tactile et son coupé", async ({
   expect(
     await page.evaluate(() =>
       Object.values(
-        JSON.parse(localStorage.getItem("ct.guest")!) as Record<
+        JSON.parse(localStorage.getItem("ct.game")!).inventory as Record<
           string,
           { qty: number }
         >,

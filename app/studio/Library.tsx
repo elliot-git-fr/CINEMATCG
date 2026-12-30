@@ -1,3 +1,5 @@
+import { Frame } from "../../art/Frame";
+import { Balance, Recycle } from "./Wallet";
 import { albumPoster, crop, usePosterIntent } from "./AlbumPoster";
 import { Picker } from "./Picker";
 import { hover } from "../../art/hover";
@@ -13,7 +15,7 @@ import {
   type ReactNode,
   type CSSProperties,
 } from "react";
-import { catalogue, keyOf } from "../../data/draw";
+import { catalogue, keyOf, eligible } from "../../data/draw";
 import { series, finishes } from "../../art/tokens";
 
 import { LuArrowLeft, LuArrowRight, LuX } from "react-icons/lu";
@@ -152,19 +154,26 @@ export function Library({
   const movies = useMemo(() => catalogue(films), [films]);
   const rows = useMemo(
     () =>
-      movies.flatMap((row) =>
-        finishes.map((_, finish) => {
-          const key = keyOf({ id: row.film.id, finish });
-          return {
-            ...row,
-            finish,
-            key,
-            ...(a.inventory[key] || { qty: 0, at: 0 }),
-          };
-        }),
-      ),
+      movies
+        .flatMap((row) =>
+          finishes.map((_, finish) => {
+            const key = keyOf({ id: row.film.id, finish });
+            return {
+              ...row,
+              finish,
+              key,
+              ...(a.inventory[key] || { qty: 0, at: 0 }),
+            };
+          }),
+        )
+        .filter((r) => eligible(r.film.id, r.finish)),
     [movies, a.inventory],
   );
+  const byFilm = useMemo(() => {
+    const bins = movies.map(() => [] as typeof rows);
+    for (const row of rows) bins[row.index].push(row);
+    return bins;
+  }, [movies, rows]);
   const owned = rows.filter((r) => r.qty),
     total = owned.length,
     duplicates = owned.reduce((n, r) => n + r.qty - 1, 0);
@@ -194,24 +203,6 @@ export function Library({
     return (
       <>
         <section className="hero">
-          <div>
-            <small>
-              {t("Collection", "Collection")} &nbsp; / &nbsp; Vol. 01
-            </small>
-            {stats}
-            <button className="solid" onClick={() => go(1)}>
-              {t("Ouvrir un booster", "Open a pack")}　↗
-            </button>
-            <button
-              className="under"
-              onClick={() => {
-                setFilter(-1);
-                go(7);
-              }}
-            >
-              {t("Voir la collection", "View collection")}
-            </button>
-          </div>
           <Showcase
             key={a.user?.name}
             account={a}
@@ -219,6 +210,19 @@ export function Library({
             config={config}
             home
           />
+          <div className="overview">
+            {stats}
+            <Balance a={a} />
+            <button className="solid" onClick={() => go(1)}>
+              {t("Ouvrir un booster", "Open a pack")}　↗
+            </button>
+            <small>
+              {t(
+                "Gratuités renouvelées à 00 h UTC",
+                "Free packs reset at 00:00 UTC",
+              )}
+            </small>
+          </div>
         </section>
         <div className="sectionTitle">
           <h2>{t("Par booster", "By pack")}</h2>
@@ -338,8 +342,7 @@ export function Library({
   const results = album
     ? filmsFound
     : ranked.flatMap((group) => group.sort((a, b) => a.finish - b.finish));
-  const variants = (index: number) =>
-    rows.slice(index * finishes.length, (index + 1) * finishes.length);
+  const variants = (index: number) => byFilm[index];
   function dropdown(
     label: string,
     items: string[],
@@ -408,7 +411,7 @@ export function Library({
     const have = set.filter((item) => item.qty > 0);
     const cover = finish >= 0 || ownership === 2 ? row : have.at(-1) || set[0];
     const openBook = () => book.current?.open(row.index);
-    const name = row.film.title + " · " + have.length + " / 5";
+    const name = row.film.title + " · " + have.length + " / " + set.length;
     if (compact)
       return (
         <button
@@ -461,7 +464,9 @@ export function Library({
               aria-label={finishes[item.finish] + " ×" + item.qty}
             />
           ))}
-          <small>{have.length} / 5</small>
+          <small>
+            {have.length} / {set.length}
+          </small>
         </div>
       </button>
     );
@@ -471,7 +476,7 @@ export function Library({
       <div className="libraryHead" ref={head}>
         {stats}
         <Slide
-          items={["Album", t("Cartes", "Cards")]}
+          items={["Booster", t("Cartes", "Cards")]}
           value={view}
           select={setView}
         />
@@ -483,6 +488,10 @@ export function Library({
             select={resize}
           />
         </div>
+      </div>
+      <div className="tradeBar">
+        <Frame amount={a.wallet.balance} />
+        <Recycle a={a} />
       </div>
       <div className="filters">
         <input
@@ -641,7 +650,8 @@ function FilmBook({
           <FilmInfo key={selected.index} film={selected.film} />
           <div className="bookTop">
             <small>
-              {variants(selected.index).filter((v) => v.qty > 0).length} / 5　
+              {variants(selected.index).filter((v) => v.qty > 0).length} /{" "}
+              {variants(selected.index).length}　
               {t("variantes obtenues", "variants collected")}
             </small>
             {filmsFound.length > 1 && (

@@ -739,3 +739,30 @@ dialog.opening {
     display: none;
   }
 }
+.session.pricing {
+  grid-template-rows: 96px minmax(0, 1fr) 165px;
+}
+.pricing .sessionFoot > div:first-child {
+  height: 80px;
+}
+.bill {
+  justify-content: space-between;
+  width: min(92vw, 360px);
+  font-size: 14px;
+  min-height: 26px;
+  margin-bottom: 8px;
+}
+.batchPicker button[data-expensive="true"][aria-pressed="false"] {
+  opacity: 0.64;
+}
+.session .reveal[aria-disabled="true"] {
+  cursor: default;
+}
+@media (max-height: 620px) {
+  .session.pricing {
+    grid-template-rows: 66px minmax(0, 1fr) 130px;
+  }
+  .pricing .sessionFoot > div:first-child {
+    height: 78px;
+  }
+}

@@ -1,4 +1,6 @@
 "use client";
+import { Frame } from "./Frame";
+import { quote, today } from "../data/economy";
 import { DrawContext, useText } from "./context";
 import {
   useContext,
@@ -60,12 +62,14 @@ function Session({
   replay,
 }: Props & { close: () => void; replay: () => void }) {
   const t = useText(),
-    open = useContext(DrawContext);
+    game = useContext(DrawContext);
   const [count, choose] = useState(1);
   const [sound, setSound] = useState(
     () => localStorage.getItem("ct.sound") !== "off",
   );
   useEffect(() => silence, []);
+  const wallet = game?.wallet ?? today();
+  const { free, cost, missing } = quote(wallet, index, count);
   const total = count * packSize;
   const packLabel = (n: number) => n + (n === 1 ? " booster" : " boosters");
   const [failed, fail] = useState(false);
@@ -77,6 +81,7 @@ function Session({
   const s = series[index];
   const sealed = current < 0,
     summary = current === total;
+  const blocked = sealed && !busy && !!missing;
   const card = cards[current];
   const wait =
     current === 0 ? 820 : ([160, 160, 260, 720, 1050][card?.finish] ?? 160);
@@ -104,7 +109,11 @@ function Session({
     };
   }, [cards]);
   async function advance(all = false) {
-    if (busy || !ready) return;
+    if (busy || !ready || blocked) return;
+    if (failed) {
+      fail(false);
+      return;
+    }
     if (summary) return replay();
     if (sound) unlockSound();
     if (all && !sealed) {
@@ -120,7 +129,7 @@ function Session({
           draw(
             films,
             index,
-            open ? await open(index, count) : batch(index, count),
+            game ? await game.open(index, count) : batch(index, count),
           ),
         );
       } catch {
@@ -144,7 +153,7 @@ function Session({
         : t("Carte suivante", "Next card");
   return (
     <div
-      className={"session" + (summary ? " finished" : "")}
+      className={"session" + (summary ? " finished" : sealed ? " pricing" : "")}
       style={
         {
           "--wait": wait + "ms",
@@ -292,7 +301,7 @@ function Session({
           <button
             className="reveal"
             aria-label={action + " · " + s.name}
-            aria-disabled={busy || !ready}
+            aria-disabled={busy || !ready || blocked}
             onClick={() => advance()}
             data-step={current}
           >
@@ -379,7 +388,31 @@ function Session({
       </div>
       <div className="sessionFoot">
         <div aria-live="polite">
-          {sealed && !failed && (
+          {sealed && !busy && !failed && (
+            <div className="bill">
+              <span>
+                {t("Solde", "Balance")} <Frame amount={wallet.balance} />
+              </span>
+              <span>
+                {free > 0 && (
+                  <>
+                    {free} {t(free === 1 ? "offert" : "offerts", "free")}
+                    {cost > 0 ? " + " : ""}
+                  </>
+                )}
+                {cost > 0 && <Frame amount={cost} />}
+              </span>
+            </div>
+          )}
+          {failed && (
+            <div className="bill" role="alert">
+              {t(
+                "Tirage indisponible. Vérifiez le solde.",
+                "Draw unavailable. Check your balance.",
+              )}
+            </div>
+          )}
+          {sealed && (
             <div
               className="batchPicker modes"
               style={
@@ -395,8 +428,13 @@ function Session({
                 <button
                   key={n}
                   disabled={busy}
+                  data-expensive={!!quote(wallet, index, n).missing}
+                  title={quote(wallet, index, n).cost + " Frames"}
                   aria-pressed={count === n}
-                  onClick={() => choose(n)}
+                  onClick={() => {
+                    fail(false);
+                    choose(n);
+                  }}
                 >
                   {packLabel(n)}
                 </button>
@@ -407,14 +445,6 @@ function Session({
                 ))}
               </span>
             </div>
-          )}
-          {failed && (
-            <span role="alert">
-              {t(
-                "Tirage indisponible. Rechargez la page.",
-                "Draw unavailable. Reload the page.",
-              )}
-            </span>
           )}
           {card && !busy && (
             <div className="filmLabel" key={current}>
@@ -429,10 +459,12 @@ function Session({
           <button
             className="nextCard"
             onClick={() => advance()}
-            aria-disabled={busy || !ready}
+            aria-disabled={busy || !ready || blocked}
           >
             {sealed && (busy || !ready) && <Loader inline />}
-            {action}{" "}
+            {blocked
+              ? t("Il manque " + missing + " Frames", missing + " Frames short")
+              : action}{" "}
             <span>
               <LuArrowRight size={17} />
             </span>

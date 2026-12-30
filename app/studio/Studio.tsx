@@ -1,4 +1,5 @@
 "use client";
+import { offers } from "../../data/economy";
 import { LoaderPreview } from "./LoaderPreview";
 import { DrawContext, English, useText } from "../../art/context";
 import { useAccount, Profile } from "./account";
@@ -233,7 +234,7 @@ export default function Studio({
   }
   return (
     <English.Provider value={en}>
-      <DrawContext.Provider value={a.open}>
+      <DrawContext.Provider value={a}>
         <div className={"studio " + a.theme}>
           <header>
             <div className="inner">
@@ -378,9 +379,15 @@ export default function Studio({
                           key={s.name}
                           booster
                           onOpenPack={onOpenPack}
-                          action={pack && <PackInfo films={films} index={i} />}
+                          action={
+                            pack && <PackInfo a={a} films={films} index={i} />
+                          }
                           label={s.name}
-                          caption={t("Série 0", "Series 0") + (i + 1)}
+                          caption={
+                            pack
+                              ? offers[i].price + " Frames"
+                              : t("Série 0", "Series 0") + (i + 1)
+                          }
                           initial={mode === 1}
                           render={(back) => <Booster index={i} back={back} />}
                         />

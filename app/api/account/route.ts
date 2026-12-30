@@ -1,3 +1,10 @@
+import {
+  today,
+  spend,
+  salvage,
+  returns,
+  type Wallet,
+} from "../../../data/economy";
 import { providers } from "../../../server/social";
 import { NextRequest, NextResponse } from "next/server";
 import { randomBytes, randomInt } from "node:crypto";
@@ -36,6 +43,13 @@ type User = {
   pending?: string;
   until?: number;
 };
+function wallet(name: string) {
+  return today(
+    database()
+      .prepare("SELECT day,free,balance FROM wallets WHERE name=?")
+      .get(name) as Wallet | undefined,
+  );
+}
 function state(u?: User) {
   if (!u) return { user: null, inventory: {} };
   const cards = database()
@@ -51,6 +65,7 @@ function state(u?: User) {
       lang: u.lang,
       theme: u.theme,
     },
+    wallet: wallet(u.name),
     showcase: JSON.parse(
       String(
         database()
@@ -141,28 +156,58 @@ export async function POST(req: NextRequest) {
     );
     return response({ ok: true });
   }
-  if (
-    action === "draw" &&
-    Number.isInteger(series) &&
-    series >= 0 &&
-    series < 6
-  ) {
+  if (action === "draw" || action === "recycle") {
     if (!user) return fail("expired", 401);
-    const count = body.count === undefined ? 1 : body.count;
-    if (!packCounts.includes(count)) return fail();
-    const pieces = batch(series, count, () => randomInt(1000000) / 1000000);
-    const add = db.prepare(
-      "INSERT INTO cards VALUES(?,?,1,?) ON CONFLICT(name,code) DO UPDATE SET qty=qty+1,at=excluded.at",
-    );
+    const count = body.count ?? 1;
+    if (
+      action === "draw" &&
+      (!Number.isInteger(series) ||
+        series < 0 ||
+        series >= 6 ||
+        !packCounts.includes(count))
+    )
+      return fail();
+    const tiers = body.tiers;
+    if (
+      action === "recycle" &&
+      (!Array.isArray(tiers) ||
+        !tiers.length ||
+        tiers.length > returns.length ||
+        tiers.some((i) => !Number.isInteger(i) || i < 0 || i >= returns.length))
+    )
+      return fail();
     db.exec("BEGIN IMMEDIATE");
     try {
-      for (const p of pieces) add.run(user.name, keyOf(p), Date.now());
+      let next = wallet(user.name);
+      let pieces;
+      if (action === "draw") {
+        next = spend(next, series, count, body.cost);
+        pieces = batch(series, count, () => randomInt(1000000) / 1000000);
+        const add = db.prepare(
+          "INSERT INTO cards VALUES(?,?,1,?) ON CONFLICT(name,code) DO UPDATE SET qty=qty+1,at=excluded.at",
+        );
+        for (const p of pieces) add.run(user.name, keyOf(p), Date.now());
+      } else {
+        const { credit } = salvage(state(user).inventory, tiers);
+        if (!credit || credit !== body.credit) throw Error("price");
+        const update = db.prepare(
+          "UPDATE cards SET qty=1 WHERE name=? AND qty>1 AND code LIKE ?",
+        );
+        for (const tier of tiers) update.run(user.name, "%-" + tier);
+        next.balance += credit;
+      }
+      db.prepare(
+        "INSERT OR REPLACE INTO wallets(name,day,free,balance) VALUES(?,?,?,?)",
+      ).run(user.name, next.day, next.free, next.balance);
+      const result = { ...state(user), pieces };
       db.exec("COMMIT");
+      return response(result);
     } catch (e) {
       db.exec("ROLLBACK");
+      if (e instanceof Error && e.message === "price")
+        return fail("price", 409);
       throw e;
     }
-    return response({ ...state(user), pieces });
   }
   const slow = () => fail("limit", 429);
   if (

@@ -42,7 +42,7 @@ test("Vitrine de l’invité depuis Profil", async ({ page }) => {
   await page.goto("/studio");
   await page.locator("nav").getByText("Profil").click();
   await page.locator(".caseBar button").click();
-  const picks = page.locator(".choices button");
+  const picks = page.locator(".caseGrid button");
   for (const n of [0, 2, 3]) await picks.nth(n).click();
   await expect(picks.nth(1)).toBeDisabled();
   await page.getByText("Enregistrer", { exact: true }).click();
@@ -85,7 +85,7 @@ test("Taux des six boosters et ouverture au clic", async ({ page }) => {
     await b.click();
     const modal = page.locator(".toolWindow[open]");
     await expect(modal.locator("tbody tr")).toHaveCount(30);
-    await expect(modal.locator("tbody tr").first()).toContainText("16,67");
+    await expect(modal.locator("tbody tr").first()).toContainText("16,667");
     expect(await modal.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
     await page.keyboard.press("Escape");
   }
