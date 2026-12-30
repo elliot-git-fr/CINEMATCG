@@ -56,3 +56,9 @@ Au changement d’onglet, `usePageReady` attend la mesure de la grille, les poli
 Le témoin de chargement reprend les trois tracés de `Mark`. Chaque tracé pivote autour du même centre avec 210 ms de décalage. Le C inversé marque une pause avant le mouvement retour. Le témoin se dévoile après 250 ms, et reste fixe si la réduction des animations est activée. L’icône du navigateur se trouve dans `app/icon.svg`.
 
 À l’accueil, le cadre des vignettes reste fixe. Le motif se déplace légèrement selon la position du pointeur et la flèche accompagne le mouvement. Les cartes Full Art manquantes conservent leur silhouette sous un voile flou jusque dans la vue agrandie.
+
+## Contrôle du mouvement et des affiches
+
+La vue Identity → Loader reprend les tracés de Mark et les mêmes animations CSS que le chargement courant. Le contrôle Pause / Lecture suspend les trois tracés à leur position actuelle. L’aperçu est décoratif et la commande de lecture est accessible au clavier.
+
+Dans Collection, la fiche du film conserve son propre état afin de pouvoir changer de film sans recalculer la mosaïque. Le zoom affiche la meilleure image déjà disponible pendant que l’original arrive. Les Full Art manquantes restent limitées à la vignette floutée.

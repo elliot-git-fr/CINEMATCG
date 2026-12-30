@@ -1,10 +1,12 @@
-import atlas from "../../data/previews.json";
+import { albumPoster, crop, usePosterIntent } from "./AlbumPoster";
 import { Picker } from "./Picker";
 import { hover } from "../../art/hover";
 import {
   memo,
   useMemo,
   useRef,
+  useImperativeHandle,
+  type Ref,
   useLayoutEffect,
   useState,
   useEffect,
@@ -43,7 +45,6 @@ export function Slide({
     </div>
   );
 }
-const cells = new Map(atlas.paths.map((path, i) => [path, i]));
 const densities = [1, 3, 6, 12, 24];
 type RenderRange = (start: number, end: number) => ReactNode;
 // Preserve already rendered cards when extending the wall.
@@ -128,9 +129,9 @@ export function Library({
     [ownership, own] = useState(0),
     [q, search] = useState(""),
     [finish, select] = useState(-1);
-  const [view, setView] = useState(0),
-    [chosen, pick] = useState<number | null>(null);
-  const book = useRef<HTMLDialogElement>(null);
+  const [view, setView] = useState(0);
+  const book = useRef<BookHandle>(null);
+  const intent = usePosterIntent();
   const album = view === 0;
   const head = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -343,8 +344,6 @@ export function Library({
     : ranked.flatMap((group) => group.sort((a, b) => a.finish - b.finish));
   const variants = (index: number) =>
     rows.slice(index * finishes.length, (index + 1) * finishes.length);
-  const focus = filmsFound.findIndex((r) => r.index === chosen);
-  const selected = filmsFound[focus];
   function dropdown(
     label: string,
     items: string[],
@@ -354,38 +353,24 @@ export function Library({
     return <Picker label={label} items={items} value={value} change={update} />;
   }
   type Row = (typeof rows)[number];
-  function preview(r: Row) {
-    const path = (r.finish === 4 && r.film.posters[1]) || r.film.posters[0];
-    const i = cells.get(path);
-    if (i === undefined) return null;
-    return (
-      <span
-        aria-hidden="true"
-        className="albumCrop"
-        style={{
-          backgroundSize: atlas.columns * 100 + "% " + atlas.rows * 100 + "%",
-          backgroundPosition:
-            ((i % atlas.columns) * 100) / (atlas.columns - 1) +
-            "% " +
-            (Math.floor(i / atlas.columns) * 100) / (atlas.rows - 1) +
-            "%",
-        }}
-      />
-    );
-  }
   function miniature(r: Row) {
-    const crop = preview(r);
-    return crop ? (
-      <span className={"tinyArt f" + r.finish}>{crop}</span>
+    const thumb = crop(r);
+    return thumb ? (
+      <span className={"tinyArt f" + r.finish}>{thumb}</span>
     ) : (
       <Card {...r} compact poster={-1} config={config} back={false} />
     );
   }
   function card(r: Row, detail = false) {
     return (
-      <div key={r.key} className={r.qty ? "collected" : "missingCard"}>
+      <div
+        key={r.key}
+        className={r.qty ? "collected" : "missingCard"}
+        {...(!detail && per >= 6 ? intent(r) : {})}
+      >
         <Inspect
           quantity={r.qty}
+          filmTitle={r.film.title}
           thumbnail={compact && !detail ? miniature(r) : undefined}
           label={finishes[r.finish]}
           caption={
@@ -400,9 +385,20 @@ export function Library({
               poster={-1}
               back={back}
               large={large || (!detail && per === 1)}
-              preview={preview(r)}
-              previewOnly={
-                (!r.qty && r.finish === 4) || (!detail && !large && per >= 6)
+              preview={
+                back
+                  ? undefined
+                  : albumPoster(
+                      r,
+                      large
+                        ? "zoom"
+                        : detail
+                          ? "book"
+                          : per >= 6
+                            ? "grid"
+                            : "reading",
+                      config,
+                    )
               }
             />
           )}
@@ -414,10 +410,7 @@ export function Library({
     const set = variants(row.index);
     const have = set.filter((item) => item.qty > 0);
     const cover = finish >= 0 || ownership === 2 ? row : have.at(-1) || set[0];
-    const openBook = () => {
-      pick(row.index);
-      book.current?.showModal();
-    };
+    const openBook = () => book.current?.open(row.index);
     const name = row.film.title + " · " + have.length + " / 5";
     if (compact)
       return (
@@ -425,6 +418,7 @@ export function Library({
           key={row.index}
           aria-label={name}
           onClick={openBook}
+          {...intent(cover)}
           className={
             "albumEntry tile " + (cover.qty ? "collected" : "missingCard")
           }
@@ -438,6 +432,7 @@ export function Library({
         key={row.index}
         aria-label={name}
         onClick={openBook}
+        {...intent(cover)}
       >
         <div className="object" {...hover}>
           <div className="physical">
@@ -447,8 +442,11 @@ export function Library({
               poster={-1}
               back={false}
               large={per === 1}
-              preview={preview(cover)}
-              previewOnly={(!cover.qty && cover.finish === 4) || per >= 6}
+              preview={albumPoster(
+                cover,
+                per >= 6 ? "grid" : "reading",
+                config,
+              )}
             />
           </div>
         </div>
@@ -470,12 +468,6 @@ export function Library({
         </div>
       </button>
     );
-  }
-  function turn(step: number) {
-    const pos = (focus + step + filmsFound.length) % filmsFound.length;
-    pick(filmsFound[pos].index);
-
-    book.current?.scrollTo(0, 0);
   }
   return (
     <>
@@ -571,69 +563,114 @@ export function Library({
           }
         />
       )}
-      <dialog
+      <FilmBook
         ref={book}
-        className="filmBook"
-        aria-label={selected?.film.title}
-        onClose={(e) => {
-          if (e.currentTarget === e.target) pick(null);
-        }}
-        onClick={(e) => {
-          if (e.target === book.current) book.current.close();
-        }}
-        onKeyDown={(e) => {
-          if (book.current?.querySelector("dialog[open]")) return;
-          if (e.key === "ArrowLeft") turn(-1);
-          if (e.key === "ArrowRight") turn(1);
-        }}
-      >
-        {selected && (
-          <div className="bookContent">
-            <div className="bookTop">
-              <small>
-                {series[selected.series].name}　/　
-                {selected.film.date.slice(0, 4)}
-              </small>
-              <button
-                className="icon"
-                aria-label={t("Fermer", "Close")}
-                onClick={() => book.current?.close()}
-              >
-                <LuX size={20} strokeWidth={1.65} />
-              </button>
-            </div>
-            <h2>{selected.film.title}</h2>
-            <div className="bookTop">
-              <small>
-                {variants(selected.index).filter((v) => v.qty > 0).length} / 5　
-                {t("variantes obtenues", "variants collected")}
-              </small>
-              {filmsFound.length > 1 && (
-                <div className="pages">
-                  <button
-                    aria-label={t("Film précédent", "Previous film")}
-                    onClick={() => turn(-1)}
-                  >
-                    <LuArrowLeft size={20} strokeWidth={1.65} />
-                  </button>
-                  <small>
-                    {focus + 1} / {filmsFound.length}
-                  </small>
-                  <button
-                    aria-label={t("Film suivant", "Next film")}
-                    onClick={() => turn(1)}
-                  >
-                    <LuArrowRight size={20} strokeWidth={1.65} />
-                  </button>
-                </div>
-              )}
-            </div>
-            <div className="shelf variants" key={selected.index}>
-              {variants(selected.index).map((row) => card(row, true))}
-            </div>
-          </div>
-        )}
-      </dialog>
+        filmsFound={filmsFound}
+        variants={variants}
+        card={card}
+      />
     </>
+  );
+}
+
+type BookHandle = { open: (index: number) => void };
+type BookRow = ReturnType<typeof catalogue>[number] & {
+  key: string;
+  finish: number;
+  qty: number;
+  at: number;
+};
+// Keep the wall mounted and untouched while navigating between films.
+function FilmBook({
+  ref,
+  filmsFound,
+  variants,
+  card,
+}: {
+  ref: Ref<BookHandle>;
+  filmsFound: BookRow[];
+  variants: (index: number) => BookRow[];
+  card: (row: BookRow, detail: boolean) => ReactNode;
+}) {
+  const t = useText();
+  const [chosen, pick] = useState<number | null>(null);
+  const book = useRef<HTMLDialogElement>(null);
+  const focus = filmsFound.findIndex((r) => r.index === chosen);
+  const selected = filmsFound[focus];
+  useImperativeHandle(ref, () => ({ open: pick }), []);
+  useLayoutEffect(() => {
+    const el = book.current;
+    if (selected && el && !el.open) el.showModal();
+  }, [selected]);
+  function turn(step: number) {
+    const pos = (focus + step + filmsFound.length) % filmsFound.length;
+    pick(filmsFound[pos].index);
+
+    book.current?.scrollTo(0, 0);
+  }
+  return (
+    <dialog
+      ref={book}
+      className="filmBook"
+      aria-label={selected?.film.title}
+      onClose={(e) => {
+        if (e.currentTarget === e.target) pick(null);
+      }}
+      onClick={(e) => {
+        if (e.target === book.current) book.current.close();
+      }}
+      onKeyDown={(e) => {
+        if (book.current?.querySelector("dialog[open]")) return;
+        if (e.key === "ArrowLeft") turn(-1);
+        if (e.key === "ArrowRight") turn(1);
+      }}
+    >
+      {selected && (
+        <div className="bookContent">
+          <div className="bookTop">
+            <small>
+              {series[selected.series].name}　/　
+              {selected.film.date.slice(0, 4)}
+            </small>
+            <button
+              className="icon"
+              aria-label={t("Fermer", "Close")}
+              onClick={() => book.current?.close()}
+            >
+              <LuX size={20} strokeWidth={1.65} />
+            </button>
+          </div>
+          <h2>{selected.film.title}</h2>
+          <div className="bookTop">
+            <small>
+              {variants(selected.index).filter((v) => v.qty > 0).length} / 5　
+              {t("variantes obtenues", "variants collected")}
+            </small>
+            {filmsFound.length > 1 && (
+              <div className="pages">
+                <button
+                  aria-label={t("Film précédent", "Previous film")}
+                  onClick={() => turn(-1)}
+                >
+                  <LuArrowLeft size={20} strokeWidth={1.65} />
+                </button>
+                <small>
+                  {focus + 1} / {filmsFound.length}
+                </small>
+                <button
+                  aria-label={t("Film suivant", "Next film")}
+                  onClick={() => turn(1)}
+                >
+                  <LuArrowRight size={20} strokeWidth={1.65} />
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="shelf variants" key={selected.index}>
+            {variants(selected.index).map((row) => card(row, true))}
+          </div>
+        </div>
+      )}
+    </dialog>
   );
 }

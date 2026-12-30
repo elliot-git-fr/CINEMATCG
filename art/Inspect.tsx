@@ -12,6 +12,7 @@ import { hover } from "./hover";
 export function Inspect({
   action,
   quantity,
+  filmTitle,
   thumbnail,
   label,
   caption,
@@ -20,6 +21,7 @@ export function Inspect({
   booster = false,
 }: {
   quantity?: number;
+  filmTitle?: string;
   thumbnail?: ReactNode;
   action?: ReactNode;
   label: string;
@@ -29,6 +31,13 @@ export function Inspect({
   booster?: boolean;
 }) {
   const t = useText();
+  const accessibleName = filmTitle
+    ? [
+        filmTitle,
+        label,
+        quantity ? t("Obtenue", "Collected") : t("Manquante", "Missing"),
+      ].join(" · ")
+    : label;
   const [back, flip] = useState(initial);
   useEffect(() => flip(initial), [initial]);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -64,7 +73,7 @@ export function Inspect({
         <div
           className="object wrapper"
           role="img"
-          aria-label={label}
+          aria-label={accessibleName}
           {...hover}
         >
           {piece}
@@ -75,7 +84,7 @@ export function Inspect({
         className="object"
         aria-label={
           (large ? t("Retourner ", "Flip ") : t("Agrandir ", "Enlarge ")) +
-          label
+          accessibleName
         }
         onClick={large ? turn : open}
         {...hover}
@@ -91,7 +100,7 @@ export function Inspect({
     <button
       className="tile"
       onClick={open}
-      aria-label={t("Agrandir ", "Enlarge ") + caption + " · " + label}
+      aria-label={t("Agrandir ", "Enlarge ") + accessibleName}
     >
       {thumbnail}
     </button>
@@ -119,6 +128,7 @@ export function Inspect({
     <button
       className="icon"
       title={t("Retourner ", "Flip ") + label}
+      aria-label={t("Retourner ", "Flip ") + accessibleName}
       onClick={turn}
     >
       <LuRefreshCw size={17} strokeWidth={1.7} />
@@ -135,7 +145,12 @@ export function Inspect({
               {heading}
             </div>
             {toggle}
-            <button className="icon" title={"Zoom " + label} onClick={open}>
+            <button
+              className="icon"
+              title={"Zoom " + label}
+              aria-label={t("Agrandir ", "Enlarge ") + accessibleName}
+              onClick={open}
+            >
               <LuMaximize size={17} strokeWidth={1.7} />
             </button>
           </div>
@@ -144,7 +159,7 @@ export function Inspect({
       )}
       <dialog
         ref={dialog}
-        aria-label={label}
+        aria-label={accessibleName}
         onClose={() => zoom(false)}
         onClick={(e) => {
           if (e.target === dialog.current) dialog.current.close();

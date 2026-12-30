@@ -51,6 +51,41 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ctLoader svg > g > g {
-    animation: none;
+    animation-name: none;
   }
+}
+.loaderStage {
+  display: grid;
+  place-items: center;
+  min-height: clamp(220px, 42svh, 510px);
+  border-block: 1px solid var(--line);
+}
+.loaderStage .ctLoader {
+  position: static;
+  animation: none;
+}
+.loaderStage .ctLoader svg {
+  width: clamp(96px, 12vw, 166px);
+}
+.loaderStage .ctLoader svg > g > g {
+  animation-name: turnStroke;
+  animation-play-state: paused;
+}
+.loaderStage [data-playing="true"] svg > g > g {
+  animation-play-state: running;
+}
+.loaderControls,
+.loaderControls button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.loaderControls {
+  justify-content: space-between;
+  margin-top: 20px;
+}
+.loaderControls button {
+  min-width: 122px;
+  justify-content: center;
+  min-height: 44px;
 }

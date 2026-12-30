@@ -7,7 +7,6 @@ import { image, type Film, type Config } from "../data/model";
 export function Poster({
   config,
   path,
-  progressive = false,
   eager = false,
   wide = false,
   alt,
@@ -15,7 +14,6 @@ export function Poster({
 }: {
   config: Config;
   path: string;
-  progressive?: boolean;
   eager?: boolean;
   wide?: boolean;
   alt: string;
@@ -24,7 +22,6 @@ export function Poster({
   const [failed, setFailed] = useState(false);
   const [retry, again] = useState("");
   const t = useText();
-  if (failed && progressive) return null;
   if (failed)
     return (
       <span role="img" aria-label={alt} className="posterFallback">
@@ -35,12 +32,6 @@ export function Poster({
     );
   return (
     <img
-      className={progressive ? "progressive" : undefined}
-      onLoad={
-        progressive
-          ? (e) => e.currentTarget.setAttribute("data-ready", "")
-          : undefined
-      }
       loading={eager ? "eager" : "lazy"}
       alt={alt}
       sizes={size}
@@ -94,7 +85,6 @@ export function Card({
   config,
   poster,
   preview,
-  previewOnly = false,
   compact = false,
   large = false,
 }: {
@@ -115,7 +105,6 @@ export function Card({
   config: Config;
   poster: number;
   preview?: ReactNode;
-  previewOnly?: boolean;
   compact?: boolean;
   large?: boolean;
 }) {
@@ -166,11 +155,9 @@ export function Card({
         </div>
       ) : (
         <div className="poster" style={{ objectPosition: layout?.focus }}>
-          {preview}
-          {(!previewOnly || !preview) && (
+          {preview ?? (
             <Poster
-              progressive={!!preview}
-              eager={large && !preview}
+              eager={large}
               key={path}
               config={config}
               path={path}

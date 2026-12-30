@@ -1,4 +1,5 @@
 "use client";
+import { LoaderPreview } from "./LoaderPreview";
 import { DrawContext, English, useText } from "../../art/context";
 import { useAccount, Profile } from "./account";
 import { Library, Slide } from "./Library";
@@ -24,6 +25,7 @@ function titles(en: boolean) {
     en ? "Home" : "Accueil",
     "Collection",
     en ? "Profile" : "Profil",
+    "Loader",
   ];
 }
 function Brand() {
@@ -223,7 +225,7 @@ export default function Studio({
     pack = tab === 1,
     res = tab === 5;
   const { main, ready } = usePageReady(tab, a.ready || a.issue);
-  const identity = [0, 2, 3, 5];
+  const identity = [0, 2, 3, 5, 9];
   function change(i: number) {
     go(i);
     set(0);
@@ -343,6 +345,7 @@ export default function Studio({
               />
             )}
             {tab === 8 && <Profile a={a} />}
+            {tab === 9 && <LoaderPreview />}
             {tab === 0 && <Brand />}
             {(pack || card || res) && (
               <>

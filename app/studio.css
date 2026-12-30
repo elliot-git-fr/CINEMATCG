@@ -53,6 +53,7 @@ a:focus-visible {
   margin: auto;
 }
 header {
+  overflow-x: clip;
   border-bottom: 1px solid var(--line);
 }
 header .inner,
@@ -935,7 +936,7 @@ button:disabled {
   }
   .identity .modes {
     width: 100%;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   }
   .shelf .caption {
     flex-wrap: wrap;
@@ -1625,4 +1626,27 @@ nav button {
 }
 .poster:has(.progressive[data-ready]) .albumCrop {
   visibility: hidden;
+}
+@media (max-width: 540px) {
+  .identity {
+    margin-inline: -2.5vw;
+  }
+  .identity .modes button {
+    min-height: 44px;
+    font-size: clamp(10px, 3.2vw, 13px);
+    padding-inline: 0;
+    letter-spacing: -0.03em;
+  }
+}
+.poster .albumCrop.unavailable {
+  background: var(--prism);
+}
+.poster:has(.originalPoster[data-ready]) .progressive:not(.originalPoster) {
+  visibility: hidden;
+}
+.studio .shelf button:focus-visible,
+.studio .identity button:focus-visible,
+.loaderControls button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }

@@ -35,7 +35,9 @@ Les mots de passe sont dérivés avec scrypt et un sel individuel. Le serveur st
 
 ## Examiner les créations
 
-**Identity** réunit Brand, Cards, Materials et Responsive.
+**Identity** réunit Brand, Cards, Materials, Responsive et Loader.
+
+- **Loader** présente le monogramme en boucle à grande échelle. Le bouton permet de suspendre et reprendre la lecture avec Entrée ou Espace. Si la réduction des animations est activée, la démonstration démarre en pause.
 
 - **Brand** présente les trois signatures, les couleurs, les caractères et les motifs. Les textures se comparent aussi dans **Materials**.
 - **Boosters** montre les six séries. Le sélecteur Recto / Verso fait pivoter les six sachets ensemble. Les commandes sous chaque pièce permettent de la retourner ou de l’agrandir. Le sachet lui-même ne prend pas le focus. Utiliser la flèche pour retourner la pièce agrandie. Échap ferme la vue.
@@ -90,7 +92,9 @@ Dans **Collection**, l’album présente 180 films répartis par défaut entre l
 
 La planche locale `public/album.webp` rassemble les 183 visuels du catalogue de démonstration. `data/previews.json` associe chaque chemin TMDB à une case de 112 × 168 pixels. Transférer les deux fichiers ensemble. Les grilles à 6, 12 et 24 colonnes les utilisent directement. À 1 ou 3 colonnes, l’aperçu reste en place pendant le chargement de l’affiche détaillée. Un visuel absent de la planche utilise le chargement TMDB habituel.
 
-Pour régénérer la planche après modification du catalogue, exécuter `node scripts/previews.mjs` depuis la racine avec curl et sharp disponibles. Cette opération facultative contacte le serveur d’images de TMDB. Respecter les conditions de diffusion indiquées plus haut.
+Le dossier `public/details/` contient 183 affiches WebP de 780 pixels de large pour le catalogue fourni. Chaque fichier porte le nom de l’affiche TMDB et peut être mis en cache pendant sept jours. Le navigateur prépare uniquement le visuel ciblé au survol prolongé, au toucher ou au focus, sauf si le navigateur signale une connexion 2G ou une préférence d’économie de données. À l’ouverture de la fiche, les visuels détaillés sont prioritaires. Le zoom demande aussi l’original à TMDB. La vignette puis la version locale restent affichées jusqu’au décodage de la couche suivante. Si le réseau est indisponible, la version locale reste en place.
+
+Pour régénérer la planche et les fichiers détaillés après modification du catalogue, exécuter `node scripts/previews.mjs` puis `node scripts/details.mjs` depuis la racine avec curl et sharp disponibles. Cette opération facultative contacte le serveur d’images de TMDB. Respecter les conditions de diffusion indiquées plus haut.
 
 Les Full Art manquantes gardent un voile flou dans la collection, y compris au zoom. Cette présentation conserve la surprise dans l’interface. Les fichiers de démonstration restent accessibles localement.
 
