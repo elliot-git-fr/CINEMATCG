@@ -498,3 +498,20 @@ footer {
     gap: 32px;
   }
 }
+@media (min-width: 961px) {
+  .objects.cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: min(2.2vw, 42px);
+  }
+  .cards article > .object {
+    width: 98%;
+  }
+}
+@media (min-width: 961px) and (max-width: 1180px) {
+  .cards .caption .icon {
+    width: 30px;
+  }
+  .cards .caption strong {
+    font-size: 16px;
+  }
+}

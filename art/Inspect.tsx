@@ -1,22 +1,6 @@
 "use client";
 import { useRef, useState, type ReactNode } from "react";
-function reset(e: React.PointerEvent<HTMLElement>) {
-  e.currentTarget.removeAttribute("style");
-}
-function move(e: React.PointerEvent<HTMLElement>) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const el = e.currentTarget,
-    r = el.getBoundingClientRect();
-  const clamp = (n: number) => Math.max(0, Math.min(1, n));
-  const x = clamp((e.clientX - r.left) / r.width),
-    y = clamp((e.clientY - r.top) / r.height);
-  el.style.setProperty("--x", 100 * x + "%");
-  el.style.setProperty("--y", 100 * y + "%");
-  el.style.setProperty(
-    "--tilt",
-    `rotateX(${(0.5 - y) * 9}deg) rotateY(${(x - 0.5) * 12}deg)`,
-  );
-}
+import { hover } from "./hover";
 export function Inspect({
   label,
   caption,
@@ -33,13 +17,15 @@ export function Inspect({
   const [back, flip] = useState(initial);
   const dialog = useRef<HTMLDialogElement>(null);
   const [big, zoom] = useState(false);
+  const [turned, setTurned] = useState(false);
   function turn() {
+    setTurned(true);
     flip(!back);
   }
   function surface(large: boolean) {
     const piece = (
       <div className="physical">
-        <div className="turn" key={String(back)}>
+        <div className={turned ? "turn flip" : "turn"} key={String(back)}>
           {render(back, large)}
         </div>
       </div>
@@ -50,12 +36,7 @@ export function Inspect({
           className="object wrapper"
           role="img"
           aria-label={label}
-          onPointerMove={move}
-          onPointerLeave={reset}
-          onPointerCancel={reset}
-          onPointerUp={(e) => {
-            if (e.pointerType === "touch") reset(e);
-          }}
+          {...hover}
         >
           {piece}
         </div>
@@ -65,9 +46,7 @@ export function Inspect({
         className="object"
         aria-label={(large ? "Retourner " : "Agrandir ") + label}
         onClick={large ? turn : open}
-        onPointerMove={move}
-        onPointerLeave={reset}
-        onPointerCancel={reset}
+        {...hover}
       >
         {piece}
       </button>

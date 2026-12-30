@@ -27,11 +27,11 @@ Les plaques `public/foil0.webp` à `foil3.webp` représentent les variations de 
 
 ## Cartes et finitions
 
-`art/Card.tsx` conserve le rapport 63/88. Les trois premières finitions conservent l’affiche entière. Silver et Gold utilisent une bordure métallique de 2 % et des inscriptions assorties. En Full Art, le visuel remplit la surface sans déformation avec un léger grain. Le cadrage rogne les marges selon les proportions du tirage. Les exceptions de placement et de contraste du monogramme et du numéro sont indexées par chemin TMDB dans fullArt. Contrôler les nouvelles affiches dans Film Data. Le numéro correspond à la position stable dans l’échantillon. Garder cet ordre lors du transfert.
+`art/Card.tsx` conserve le rapport 63/88. Les quatre premières finitions conservent l’affiche entière. Silver, Gold et Holo réservent les reflets métalliques ou irisés au liseré extérieur de 2 % de la largeur. Le texte et le monogramme restent ivoire sur carbone. En Full Art, le visuel remplit la surface sans déformation avec un léger grain. Le cadrage rogne les marges selon les proportions du tirage. Les exceptions de placement et de contraste du monogramme et du numéro sont indexées par chemin TMDB dans fullArt. Contrôler les nouvelles affiches dans Film Data. Le numéro correspond à la position stable dans l’échantillon. Garder cet ordre lors du transfert.
 
-Dans `art/materials.css`, .poster, .frame, .cardHead, .cardFoot, .grain, .varnish, .holo et .glare permettent de régler les couches séparément. Les encres argent et or utilisent les variables --silver et --gold. Le vernis suit la position horizontale du pointeur sur les bandes imprimées. La lumière simulée reste faible sur le papier mat. Les suppléments de densité du verso sont limités en miniature. La fiche numérique conserve le synopsis complet.
+Dans `art/materials.css`, .poster, .frame, .cardHead, .cardFoot, .grain, .diffraction, .holo et .glare permettent de régler les couches séparément. Les encres argent et or utilisent les variables --silver et --gold. Sur Holo, le spectre tourne sous le cadre opaque selon les deux axes du pointeur. La lumière simulée reste faible sur le papier mat. Les suppléments de densité du verso sont limités en miniature. La fiche numérique conserve le synopsis complet.
 
-Le changement d’angle, l’ombre portée et le retournement sont indépendants du contenu imprimé. Aucun cycle d’animation permanent. Les effets respectent la préférence de réduction des mouvements.
+Chaque sachet attend le décodage de ses images et le chargement des polices avant de devenir visible. Le mouvement dans `art/hover.ts` est calculé avec requestAnimationFrame et un lissage adapté au temps écoulé. La boucle s’arrête quand la position cible est atteinte. Le changement d’angle, l’ombre portée et le retournement sont indépendants du contenu imprimé. Aucun cycle d’animation permanent. Les effets respectent la préférence de réduction des mouvements.
 
 ## Limites de fabrication
 

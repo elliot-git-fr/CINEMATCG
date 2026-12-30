@@ -59,7 +59,7 @@ test("grilles et interactions", async ({ page }, info) => {
           );
         });
         if (name === "Cards")
-          await expect(page.locator(".poster img")).toHaveCount(4);
+          await expect(page.locator(".poster img")).toHaveCount(5);
         await page.screenshot({
           path: "captures/" + name + "-" + w + ".png",
           fullPage: true,
@@ -80,26 +80,26 @@ test("grilles et interactions", async ({ page }, info) => {
   await button("Matière").tap();
   await expect(page.locator(".print")).toHaveCount(0);
 });
-test("80 cartes", async ({ page }) => {
+test("100 cartes", async ({ page }) => {
   await page.goto("/studio");
   await page.waitForLoadState("networkidle");
   await page.locator("nav").getByText("Cards").click();
   await expect(
     page.locator(".cardHead").filter({ hasText: "Cinétype" }),
   ).toHaveCount(0);
-  await expect(page.locator(".f3 .cardFoot")).toHaveCount(0);
-  await expect(page.locator(".f3 .poster img")).toHaveCSS(
+  await expect(page.locator(".f4 .cardFoot")).toHaveCount(0);
+  await expect(page.locator(".f4 .poster img")).toHaveCSS(
     "object-fit",
     "cover",
   );
   for (let i = 0; i < 20; i++) {
     await page.locator("select").first().selectOption(String(i));
     await expect(page.locator(".cardFoot b")).toHaveText(
-      Array(3).fill(films[i].title),
+      Array(4).fill(films[i].title),
     );
     await page.locator(".modes button").last().click();
     await expect(page.locator(".synopsis b")).toHaveText(
-      Array(4).fill(films[i].director),
+      Array(5).fill(films[i].director),
     );
     expect(
       await page
@@ -118,9 +118,46 @@ test("survol sans sélection et retour au repos", async ({ page }) => {
   const pack = page.locator(".wrapper").first();
   await expect(pack).toHaveJSProperty("tabIndex", -1);
   await pack.hover({ position: { x: 40, y: 80 } });
-  await expect(pack.locator(".glare")).toHaveCSS("opacity", "0.37");
+  await expect(pack.locator(".glare")).toHaveCSS("opacity", "1");
   await expect(pack.locator(".physical")).not.toHaveCSS("transform", "none");
   await page.mouse.move(0, 0);
   await expect(pack.locator(".glare")).toHaveCSS("opacity", "0");
   await expect(pack.locator(".physical")).toHaveCSS("transform", "none");
+  await page.locator("nav").getByText("Cards").click();
+  const card = page.locator("article").nth(3).locator(".object").first();
+  await card.hover({ position: { x: 30, y: 55 } });
+  await expect(card.locator(".glare")).toHaveCSS("opacity", "1");
+  await expect(card.locator(".diffraction")).not.toHaveCSS("transform", "none");
+  const before = await card
+    .locator(".physical")
+    .evaluate((el) => getComputedStyle(el).transform);
+  await card.hover({ position: { x: 160, y: 180 } });
+  await expect(card.locator(".physical")).not.toHaveCSS("transform", before);
+  await page.mouse.move(0, 0);
+  await expect(card.locator(".physical")).toHaveCSS("transform", "none");
+});
+test("le sachet reste invisible tant que la texture manque", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/foil0.webp", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto("/studio", { waitUntil: "domcontentloaded" });
+  const first = page.locator(".pack.p0");
+  try {
+    await expect(page.locator(".pack.p1")).toHaveAttribute(
+      "aria-busy",
+      "false",
+    );
+    await expect(first).toHaveCSS("visibility", "hidden");
+  } finally {
+    release();
+  }
+  await expect(first).toHaveCSS("opacity", "1");
+  await expect(first.locator("img")).toHaveCount(3);
 });

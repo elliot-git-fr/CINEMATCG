@@ -19,7 +19,7 @@ Pour activer l’API officielle, copier `.env.example` dans `.env.local` avec l�
 
 - **Brand** présente les trois signatures, les couleurs, les caractères et les motifs. Les textures se comparent aussi dans **Materials**.
 - **Boosters** montre les quatre séries. Utiliser Matière pour isoler le film métallisé. Les commandes sous chaque pièce permettent de la retourner ou de l’agrandir. Le sachet lui-même ne prend pas le focus. Utiliser la flèche pour retourner la pièce agrandie. Échap ferme la vue.
-- **Cards** compare les quatre traitements du film choisi. En mode automatique, Full Art utilise la seconde affiche si elle existe. Sélectionner une affiche impose le même visuel aux quatre cartes. Le bouton de fiche ouvre **Film Data**, avec les liens externes et les images sources. Cliquer sur une image ouvre sa résolution originale.
+- **Cards** compare les cinq traitements du film choisi. En mode automatique, Full Art utilise la seconde affiche si elle existe. Sélectionner une affiche impose le même visuel aux cinq cartes. Le bouton de fiche ouvre **Film Data**, avec les liens externes et les images sources. Cliquer sur une image ouvre sa résolution originale.
 - **Responsive** permet de comparer les formats de 140 à 550 pixels, limités par la largeur disponible. Le bouton bicolore change le fond. Le zoom, le retournement et les sélections restent accessibles sans survol.
 
 ## Transférer les composants
@@ -36,7 +36,7 @@ npx playwright install chromium webkit
 npm test
 ```
 
-Les tests démarrent le serveur de production sur le port 3210 avec l’échantillon local. Sous Linux, les bibliothèques WebKit peuvent nécessiter `npx playwright install --with-deps webkit`. Les captures aux largeurs 390 et 1440 sont réécrites dans `captures/`. Les tests couvrent les six vues à 320, 375, 390, 430, 768, 1024, 1440, 1920 et 2560 pixels, les proportions, le défilement horizontal, des gestes tactiles, les versos et les 80 combinaisons. WebKit sous Linux donne une indication pour Safari. Une validation sur Mac et iPhone physiques reste utile. Le test du serveur simule TMDB. Une vérification authentifiée reste à effectuer avec un jeton valide.
+Les tests démarrent le serveur de production sur le port 3210 avec l’échantillon local. Sous Linux, les bibliothèques WebKit peuvent nécessiter `npx playwright install --with-deps webkit`. Les captures aux largeurs 390 et 1440 sont réécrites dans `captures/`. Les tests couvrent les six vues à 320, 375, 390, 430, 768, 1024, 1440, 1920 et 2560 pixels, les proportions, le défilement horizontal, des gestes tactiles, les versos et les 100 combinaisons. WebKit sous Linux donne une indication pour Safari. Une validation sur Mac et iPhone physiques reste utile. Le test du serveur simule TMDB. Une vérification authentifiée reste à effectuer avec un jeton valide.
 
 ## Reprendre avec Git
 
@@ -59,4 +59,4 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 Les affiches, fonds, marques et films appartiennent à leurs ayants droit. Le logo officiel figure dans Film Data. Les captures servent à la revue interne. Vérifier les [conditions TMDB](https://www.themoviedb.org/api-terms-of-use) et obtenir les licences nécessaires avant diffusion publique, impression ou exploitation commerciale. Aucune affiche n’est générée ou retouchée par IA.
 
-Consulter aussi le [cahier de fabrication](DIRECTION.md), le [relevé des liens](LIENS.md) et la [planche des 80 rectos](captures/Planche-80.jpg).
+Consulter aussi le [cahier de fabrication](DIRECTION.md), le [relevé des liens](LIENS.md) et la [planche des 100 rectos](captures/Planche-100.jpg).

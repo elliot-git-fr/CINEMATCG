@@ -277,7 +277,9 @@ export default function Studio({
         {(pack || card || res) && (
           <>
             <div
-              className={res ? "sizes" : "grid objects"}
+              className={
+                res ? "sizes" : card ? "grid objects cards" : "grid objects"
+              }
               key={tab + "-" + mode + "-" + index}
               style={
                 res

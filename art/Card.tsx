@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { finishes } from "./tokens";
 import { Mark } from "./Print";
 
 import { image, type Film, type Config } from "../data/model";
@@ -68,12 +69,13 @@ export function Card({
   poster: number;
   large?: boolean;
 }) {
-  const path =
-    f.posters[poster < 0 && finish === 3 ? 1 : poster] || f.posters[0];
-  const layout = finish === 3 && !back ? fullArt[path] : undefined;
+  const full = finishes[finish] === "Full Art";
+  const path = f.posters[poster < 0 && full ? 1 : poster] || f.posters[0];
+  const layout = full && !back ? fullArt[path] : undefined;
   const code = "CT / " + String(index + 1).padStart(3, "0");
   return (
     <div className={"card f" + finish + (back ? " back" : "")}>
+      {finishes[finish] === "Holo" && <div className="diffraction" />}
       <div className="frame" />
       <div className="cardHead" data-low={layout?.low} data-dark={layout?.dark}>
         <span>
@@ -108,7 +110,7 @@ export function Card({
           />
         </div>
       )}
-      {(finish !== 3 || back) && (
+      {(!full || back) && (
         <div className="cardFoot">
           <b style={{ fontSize: f.title.length > 20 ? "4cqw" : undefined }}>
             {f.title}
@@ -117,7 +119,7 @@ export function Card({
         </div>
       )}
       <div className="grain" />
-      <div className="varnish" />
+
       <div className="holo" />
       <div className="glare" />
     </div>

@@ -22,7 +22,7 @@ export const series = [
   { name: "Horror", base: "#210609", ink: "#f0362e", motif: "Persistance" },
   { name: "Classics", base: palette.Ivoire, ink: "#986b28", motif: "Palais" },
 ];
-export const finishes = ["Standard", "Silver", "Gold", "Full Art"];
+export const finishes = ["Standard", "Silver", "Gold", "Holo", "Full Art"] as const;
 export const materials = [
   "Papier mat",
   "Argenture",
