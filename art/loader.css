@@ -1,0 +1,56 @@
+.ctLoader {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  color: inherit;
+  z-index: 5;
+  animation: showMark 0.16s 0.25s backwards;
+}
+.ctLoader.inlineLoader {
+  position: relative;
+  inset: auto;
+  display: inline-grid;
+  vertical-align: middle;
+}
+.ctLoader svg {
+  width: 44px;
+  height: auto;
+}
+.ctLoader.inlineLoader svg {
+  width: 1.35em;
+}
+.ctLoader svg > g > g {
+  transform-origin: 24px 22px;
+  transform-box: view-box;
+  animation: turnStroke 2.45s cubic-bezier(0.58, 0.04, 0.32, 0.99) infinite;
+}
+.ctLoader svg > g > g:nth-child(2) {
+  animation-delay: 0.21s;
+}
+.ctLoader svg > g > g:nth-child(3) {
+  animation-delay: 0.42s;
+}
+@keyframes showMark {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes turnStroke {
+  0%,
+  10%,
+  80%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30%,
+  60% {
+    transform: rotate(180deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ctLoader svg > g > g {
+    animation: none;
+  }
+}

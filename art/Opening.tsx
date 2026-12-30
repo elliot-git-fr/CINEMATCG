@@ -13,6 +13,7 @@ import { draw, packSize, packCounts, batch } from "../data/draw";
 import type { Film, Config } from "../data/model";
 import { Booster } from "./Booster";
 import { Card } from "./Card";
+import { Loader } from "./Loader";
 import { Mark } from "./Print";
 import { hover } from "./hover";
 import { series, finishes } from "./tokens";
@@ -433,6 +434,7 @@ function Session({
             onClick={() => advance()}
             aria-disabled={busy || !ready}
           >
+            {sealed && (busy || !ready) && <Loader inline />}
             {action}{" "}
             <span>
               <LuArrowRight size={17} />

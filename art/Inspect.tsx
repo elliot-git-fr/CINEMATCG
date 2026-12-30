@@ -1,11 +1,18 @@
 "use client";
 import { LuMaximize, LuRefreshCw, LuX } from "react-icons/lu";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useText } from "./context";
 import { hover } from "./hover";
 export function Inspect({
   action,
   quantity,
+  thumbnail,
   label,
   caption,
   render,
@@ -13,6 +20,7 @@ export function Inspect({
   booster = false,
 }: {
   quantity?: number;
+  thumbnail?: ReactNode;
   action?: ReactNode;
   label: string;
   caption: string;
@@ -25,8 +33,13 @@ export function Inspect({
   useEffect(() => flip(initial), [initial]);
   const dialog = useRef<HTMLDialogElement>(null);
   const [big, zoom] = useState(false);
+  const [hasBack, prepare] = useState(false);
+  useLayoutEffect(() => {
+    if (big) dialog.current?.showModal();
+  }, [big]);
 
   function turn() {
+    prepare(true);
     flip(!back);
   }
   function surface(large: boolean) {
@@ -39,7 +52,8 @@ export function Inspect({
               className={booster ? "packSide" : "cardSide"}
               aria-hidden={side !== back}
             >
-              {render(side, large)}
+              {(!side || quantity === undefined || hasBack || back || large) &&
+                render(side, large)}
             </div>
           ))}
         </div>
@@ -72,8 +86,17 @@ export function Inspect({
   }
   function open() {
     zoom(true);
-    dialog.current?.showModal();
   }
+  const tile = thumbnail && (
+    <button
+      className="tile"
+      onClick={open}
+      aria-label={t("Agrandir ", "Enlarge ") + caption + " · " + label}
+    >
+      {thumbnail}
+    </button>
+  );
+  if (tile && !big) return <article>{tile}</article>;
   const heading = (
     <strong>
       {label}
@@ -103,18 +126,22 @@ export function Inspect({
   );
   return (
     <article>
-      {surface(false)}
-      <div className="caption">
-        <div>
-          <small>{caption}</small>
-          {heading}
-        </div>
-        {toggle}
-        <button className="icon" title={"Zoom " + label} onClick={open}>
-          <LuMaximize size={17} strokeWidth={1.7} />
-        </button>
-      </div>
-      {action}
+      {tile || (
+        <>
+          {surface(false)}
+          <div className="caption">
+            <div>
+              <small>{caption}</small>
+              {heading}
+            </div>
+            {toggle}
+            <button className="icon" title={"Zoom " + label} onClick={open}>
+              <LuMaximize size={17} strokeWidth={1.7} />
+            </button>
+          </div>
+          {action}
+        </>
+      )}
       <dialog
         ref={dialog}
         aria-label={label}

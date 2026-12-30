@@ -18,6 +18,7 @@ type Result = {
   pieces?: Piece[];
   providers?: string[];
 };
+import { Loader } from "../../art/Loader";
 import { Picker } from "./Picker";
 import { SiApple, SiDiscord } from "react-icons/si";
 import { FcGoogle } from "react-icons/fc";
@@ -43,6 +44,7 @@ async function request(data?: object): Promise<Result> {
   return json;
 }
 export function useAccount() {
+  const [saving, setSaving] = useState(false);
   const [providers, enable] = useState<string[]>([]);
   const [user, setUser] = useState<User | null>(null),
     [inventory, setInventory] = useState<Inventory>({}),
@@ -71,8 +73,14 @@ export function useAccount() {
     document.documentElement.lang = lang;
   }, [lang]);
   async function preferences(l: string, t: string) {
-    if (user) await request({ action: "preferences", lang: l, theme: t });
-    else {
+    if (user) {
+      setSaving(true);
+      try {
+        await request({ action: "preferences", lang: l, theme: t });
+      } finally {
+        setSaving(false);
+      }
+    } else {
       localStorage.setItem("ct.lang", l);
       localStorage.setItem("ct.theme", t);
     }
@@ -102,6 +110,7 @@ export function useAccount() {
     open,
     ready,
     providers,
+    saving,
     issue,
   };
 }
@@ -197,7 +206,7 @@ export function Profile({ a }: { a: Account }) {
     }
   }
   return (
-    <div className="settings">
+    <div className="settings" aria-busy={busy || a.saving}>
       <section>
         {u && (
           <>
@@ -378,6 +387,7 @@ export function Profile({ a }: { a: Account }) {
               </p>
             )}
             <button disabled={busy || !a.ready} className="solid">
+              {busy && <Loader inline />}
               {actions[mode]}
             </button>
             {mode === "login" ? (
@@ -406,7 +416,9 @@ export function Profile({ a }: { a: Account }) {
         {message && <p role="alert">{message}</p>}
       </section>
       <section>
-        <h2>{t("Préférences", "Preferences")}</h2>
+        <h2>
+          {t("Préférences", "Preferences")} {a.saving && <Loader inline />}
+        </h2>
         <div className="prefRow">
           {t("Langue", "Language")}
           <Picker

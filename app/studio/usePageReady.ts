@@ -18,6 +18,8 @@ export function usePageReady(tab: number, accountReady: boolean) {
     };
     // Slow external posters or an offline account service must never block navigation.
     const timeout = window.setTimeout(reveal, 2500);
+    const sheet = new Image();
+    if (tab === 7) sheet.src = "/album.webp";
     const inspect = () => {
       if (cancelled) return;
       const visible = (el: Element) => {
@@ -42,6 +44,7 @@ export function usePageReady(tab: number, accountReady: boolean) {
       const images = [...root.querySelectorAll("img")].filter(visible);
       Promise.allSettled([
         document.fonts.ready,
+        ...(tab === 7 ? [sheet.decode()] : []),
         ...images.map((img) => img.decode()),
       ]).then(() => {
         if (cancelled) return;

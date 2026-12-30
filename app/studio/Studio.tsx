@@ -6,6 +6,7 @@ import { usePageReady } from "./usePageReady";
 import { Nav } from "./Nav";
 import { useState, useEffect } from "react";
 import { brand, finishes, materials, palette, series } from "../../art/tokens";
+import { Loader } from "../../art/Loader";
 import { Mark, Motif } from "../../art/Print";
 import { Opening } from "../../art/Opening";
 import { Inspect } from "../../art/Inspect";
@@ -253,6 +254,7 @@ export default function Studio({
               </Nav>
             </div>
           </header>
+          {!ready && <Loader />}
           <main ref={main} className="inner" aria-busy={!ready}>
             {a.issue && (
               <p role="alert">
@@ -271,7 +273,7 @@ export default function Studio({
                 />
               </div>
             )}
-            {tab !== 6 && (
+            {tab !== 6 && tab !== 8 && (
               <div className="toolbar">
                 <h1>{tabs[tab]}</h1>
                 {(card || res || tab === 4) && (

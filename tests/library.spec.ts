@@ -32,7 +32,8 @@ test("Compte, double facteur et récupération", async ({ page, request }) => {
     .innerText({ timeout: 15000 });
   await page.getByText("Code sauvegardé").click();
   await choose(page, "Langue", "English");
-  await expect(page.locator("h1")).toHaveText("Profile");
+  await expect(page.locator(".settings h2").last()).toHaveText("Preferences");
+  await expect(page.locator("main h1")).toHaveCount(0);
   await choose(page, "Theme", "Carbon");
   await expect(page.locator(".studio")).toHaveClass(/dark/);
   await page.locator(".security button").first().click();
@@ -193,4 +194,81 @@ test("Les variantes restent ensemble et pivotent en collection", async ({
     "data-back",
     "false",
   );
+});
+
+test("Mosaïque locale et voile réservé aux Full Art manquantes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 950 });
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "ct.guest",
+      JSON.stringify({ "680-4": { qty: 1, at: 1 } }),
+    ),
+  );
+  await page.goto("/studio");
+  await page.locator("nav").getByText("Collection").click();
+  await page
+    .locator(".libraryHead")
+    .getByRole("button", { name: "Cartes", exact: true })
+    .click();
+  await expect(page.locator(".stream.per6 img")).toHaveCount(0);
+  await page.locator(".density").getByText("24", { exact: true }).click();
+  await expect(page.locator(".stream.per24 .tile").first()).toBeVisible();
+  await expect(page.locator(".stream img,.stream .cardRotor")).toHaveCount(0);
+  await expect(
+    page.locator(".stream .collected .f4 .albumCrop").first(),
+  ).toHaveCSS("filter", "none");
+  const masked = page.locator(".stream .missingCard .f4 .albumCrop").first();
+  await expect(masked).toHaveCSS("filter", /blur/);
+  await page
+    .locator(".stream .missingCard .tile")
+    .filter({ has: page.locator(".f4") })
+    .first()
+    .click();
+  await expect(page.locator("dialog[open] .albumCrop")).toHaveCSS(
+    "filter",
+    /blur/,
+  );
+  await expect(page.locator("dialog[open] img")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(
+    page.locator(".stream .missingCard .f0 .albumCrop").first(),
+  ).toHaveCSS("filter", "none");
+});
+
+test("Logo animé, icône de page et cadre immobile à l’accueil", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  let resume!: () => void;
+  const gate = new Promise<void>((r) => (resume = r));
+  await page.route("**/api/account", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto("/studio", { waitUntil: "domcontentloaded" });
+  try {
+    await expect(page.locator('link[rel="icon"]').first()).toHaveAttribute(
+      "href",
+      /icon.svg/,
+    );
+    const lines = page.locator(".ctLoader svg > g > g");
+    await expect(lines).toHaveCount(3);
+    await expect(lines.first()).toHaveCSS("animation-name", "turnStroke");
+    expect(
+      new Set(
+        await lines.evaluateAll((els) =>
+          els.map((el) => getComputedStyle(el).animationDelay),
+        ),
+      ).size,
+    ).toBe(3);
+  } finally {
+    resume();
+  }
+  const frame = page.locator(".editions button > span").first();
+  await frame.hover();
+  await expect(frame).toHaveCSS("transform", "none");
+  await expect(frame).toHaveCSS("box-shadow", "none");
+  await expect(page.locator(".ctLoader")).toHaveCount(0);
 });

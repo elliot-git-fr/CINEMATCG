@@ -1,7 +1,9 @@
+import atlas from "../../data/previews.json";
 import { Picker } from "./Picker";
 import { hover } from "../../art/hover";
 import {
   memo,
+  useMemo,
   useRef,
   useLayoutEffect,
   useState,
@@ -41,6 +43,7 @@ export function Slide({
     </div>
   );
 }
+const cells = new Map(atlas.paths.map((path, i) => [path, i]));
 const densities = [1, 3, 6, 12, 24];
 type RenderRange = (start: number, end: number) => ReactNode;
 // Preserve already rendered cards when extending the wall.
@@ -67,7 +70,7 @@ function Continuous({
   total: number;
   render: RenderRange;
 }) {
-  const increment = Math.max(12, columns * 6);
+  const increment = columns === 1 ? 3 : columns === 6 ? 12 : columns * 6;
   const [limit, extend] = useState(increment);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -77,11 +80,11 @@ function Continuous({
       ([entry]) => {
         if (entry.isIntersecting) extend(limit + increment);
       },
-      { rootMargin: "850px 0px" },
+      { rootMargin: columns === 6 ? "220px 0px" : "850px 0px" },
     );
     observer.observe(target);
     return () => observer.disconnect();
-  }, [limit, total, increment]);
+  }, [limit, total, increment, columns]);
   return (
     <>
       <div
@@ -142,18 +145,23 @@ export function Library({
   const options = densities.slice(0, width >= 1000 ? 5 : width >= 650 ? 4 : 3);
   const selectedSize = Math.min(size, options.length - 1);
   const per = options[selectedSize];
+
   const compact = per >= 12 || (per === 6 && width < 850);
-  const movies = catalogue(films);
-  const rows = movies.flatMap((row) =>
-    finishes.map((_, finish) => {
-      const key = keyOf({ id: row.film.id, finish });
-      return {
-        ...row,
-        finish,
-        key,
-        ...(a.inventory[key] || { qty: 0, at: 0 }),
-      };
-    }),
+  const movies = useMemo(() => catalogue(films), [films]);
+  const rows = useMemo(
+    () =>
+      movies.flatMap((row) =>
+        finishes.map((_, finish) => {
+          const key = keyOf({ id: row.film.id, finish });
+          return {
+            ...row,
+            finish,
+            key,
+            ...(a.inventory[key] || { qty: 0, at: 0 }),
+          };
+        }),
+      ),
+    [movies, a.inventory],
   );
   const owned = rows.filter((r) => r.qty),
     total = owned.length,
@@ -232,8 +240,7 @@ export function Library({
                   const x = (e.clientX - r.left) / r.width - 0.5,
                     y = (e.clientY - r.top) / r.height - 0.5;
                   el.style.setProperty("--pan", x * 14 + "%");
-                  el.style.setProperty("--tilt", x * 12 + "deg");
-                  el.style.setProperty("--pitch", -y * 10 + "deg");
+                  el.style.setProperty("--rise", y * 12 + "%");
                 }}
                 onClick={() => {
                   setFilter(i);
@@ -288,32 +295,40 @@ export function Library({
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase();
+  const term = norm(q.trim());
   const found = rows
     .filter(
       (r) =>
         (filter < 0 || filter === r.series) &&
         (finish < 0 || finish === r.finish) &&
         (!ownership || [true, r.qty > 0, !r.qty, r.qty > 1][ownership]) &&
-        norm(
-          r.film.title +
-            " " +
-            r.film.original +
-            " " +
-            String(r.index + 1).padStart(3, "0"),
-        ).includes(norm(q.trim())),
+        (!term ||
+          norm(
+            r.film.title +
+              " " +
+              r.film.original +
+              " " +
+              String(r.index + 1).padStart(3, "0"),
+          ).includes(term)),
     )
-    .sort(
-      (a, b) =>
-        [
-          a.series - b.series || a.index - b.index,
-          b.at - a.at,
-          a.index - b.index,
-          a.film.title.localeCompare(b.film.title),
-          b.film.date.localeCompare(a.film.date),
-          b.finish - a.finish,
-          b.qty - a.qty,
-        ][sort],
-    );
+    .sort((a, b) => {
+      switch (sort) {
+        case 1:
+          return b.at - a.at;
+        case 2:
+          return a.index - b.index;
+        case 3:
+          return a.film.title.localeCompare(b.film.title);
+        case 4:
+          return b.film.date.localeCompare(a.film.date);
+        case 5:
+          return b.finish - a.finish;
+        case 6:
+          return b.qty - a.qty;
+        default:
+          return a.series - b.series || a.index - b.index;
+      }
+    });
   // Group in rank order so the best matching variant sets the film's position.
   const groups = new Map<number, typeof found>();
   for (const row of found) {
@@ -338,11 +353,40 @@ export function Library({
   ) {
     return <Picker label={label} items={items} value={value} change={update} />;
   }
-  function card(r: (typeof rows)[number], detail = false) {
+  type Row = (typeof rows)[number];
+  function preview(r: Row) {
+    const path = (r.finish === 4 && r.film.posters[1]) || r.film.posters[0];
+    const i = cells.get(path);
+    if (i === undefined) return null;
+    return (
+      <span
+        aria-hidden="true"
+        className="albumCrop"
+        style={{
+          backgroundSize: atlas.columns * 100 + "% " + atlas.rows * 100 + "%",
+          backgroundPosition:
+            ((i % atlas.columns) * 100) / (atlas.columns - 1) +
+            "% " +
+            (Math.floor(i / atlas.columns) * 100) / (atlas.rows - 1) +
+            "%",
+        }}
+      />
+    );
+  }
+  function miniature(r: Row) {
+    const crop = preview(r);
+    return crop ? (
+      <span className={"tinyArt f" + r.finish}>{crop}</span>
+    ) : (
+      <Card {...r} compact poster={-1} config={config} back={false} />
+    );
+  }
+  function card(r: Row, detail = false) {
     return (
       <div key={r.key} className={r.qty ? "collected" : "missingCard"}>
         <Inspect
           quantity={r.qty}
+          thumbnail={compact && !detail ? miniature(r) : undefined}
           label={finishes[r.finish]}
           caption={
             detail
@@ -356,7 +400,10 @@ export function Library({
               poster={-1}
               back={back}
               large={large || (!detail && per === 1)}
-              compact={compact && !large && !detail}
+              preview={preview(r)}
+              previewOnly={
+                (!r.qty && r.finish === 4) || (!detail && !large && per >= 6)
+              }
             />
           )}
         />
@@ -367,15 +414,30 @@ export function Library({
     const set = variants(row.index);
     const have = set.filter((item) => item.qty > 0);
     const cover = finish >= 0 || ownership === 2 ? row : have.at(-1) || set[0];
+    const openBook = () => {
+      pick(row.index);
+      book.current?.showModal();
+    };
+    const name = row.film.title + " · " + have.length + " / 5";
+    if (compact)
+      return (
+        <button
+          key={row.index}
+          aria-label={name}
+          onClick={openBook}
+          className={
+            "albumEntry tile " + (cover.qty ? "collected" : "missingCard")
+          }
+        >
+          {miniature(cover)}
+        </button>
+      );
     return (
       <button
         className={"albumEntry " + (cover.qty ? "collected" : "missingCard")}
         key={row.index}
-        aria-label={row.film.title + " · " + have.length + " / 5"}
-        onClick={() => {
-          pick(row.index);
-          book.current?.showModal();
-        }}
+        aria-label={name}
+        onClick={openBook}
       >
         <div className="object" {...hover}>
           <div className="physical">
@@ -385,7 +447,8 @@ export function Library({
               poster={-1}
               back={false}
               large={per === 1}
-              compact={compact}
+              preview={preview(cover)}
+              previewOnly={(!cover.qty && cover.finish === 4) || per >= 6}
             />
           </div>
         </div>
@@ -492,6 +555,7 @@ export function Library({
           )}
         </small>
       </div>
+
       {!found.length ? (
         <p>{t("Aucune carte pour ces critères.", "No matching cards.")}</p>
       ) : (

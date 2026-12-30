@@ -80,11 +80,19 @@ Dans Boosters, sélectionner **Ouvrir**, puis 1, 5 ou 10 boosters. Cliquer sur l
 
 Le lot est tiré une seule fois. La collection reçoit 5, 25 ou 50 cartes. Un film ne peut apparaître qu’une fois dans un même booster. Les doublons sont possibles entre boosters. Le serveur valide la quantité et enregistre le lot entier dans une transaction SQLite.
 
-Pour le transfert, passer à `Opening` les propriétés `index` (série à partir de zéro), `films` et `config` (résultat de `catalogue()`). Le composant importe sa feuille de style. Conserver les variables de thème de `.studio` et les styles du dialogue et du sélecteur `.modes` de `app/studio.css`. Les 160 références supplémentaires de `data/opening.json` proviennent de l’export TMDB Asaniczka et complètent la collection et les tirages. Film Data et le laboratoire Identity conservent les 20 fiches enrichies. Les affiches nécessitent un accès réseau à TMDB. La composition des séries se règle dans `data/series.json`.
+Pour le transfert, passer à `Opening` les propriétés `index` (série à partir de zéro), `films` et `config` (résultat de `catalogue()`). Le composant importe sa feuille de style. Conserver les variables de thème de `.studio` et les styles du dialogue et du sélecteur `.modes` de `app/studio.css`. Les 160 références supplémentaires de `data/opening.json` proviennent de l’export TMDB Asaniczka et complètent la collection et les tirages. Film Data et le laboratoire Identity conservent les 20 fiches enrichies. Les affiches en haute définition nécessitent un accès réseau à TMDB. La composition des séries se règle dans `data/series.json`.
 
 ## Album et variantes
 
 Dans **Collection**, l’album présente 180 films répartis par défaut entre les six boosters. Cliquer sur une vignette de l’accueil limite la vue à un booster. Le tri **Booster** classe les films par booster puis par numéro. Chaque segment de la jauge correspond à une finition, dans l’ordre Standard, Silver, Gold, Holo et Full Art. Les segments pleins signalent les finitions acquises. Cliquer sur un film ouvre la liste complète de ses cinq variantes, y compris les manquantes. Une pastille près de la finition indique le nombre d’exemplaires possédés. Les flèches permettent de parcourir les résultats filtrés. La vue **Cartes** présente les variantes côte à côte, par film et dans l’ordre des finitions. Pour les tris par date d’obtention, quantité ou rareté, la variante la mieux classée parmi celles qui correspondent aux filtres détermine la position du film. Les cartes manquantes restent grisées, même au survol et en grand format. Les cartes obtenues apparaissent en couleur. Les captures de la collection utilisent un inventaire de démonstration.
+
+### Vignettes et voile Full Art
+
+La planche locale `public/album.webp` rassemble les 183 visuels du catalogue de démonstration. `data/previews.json` associe chaque chemin TMDB à une case de 112 × 168 pixels. Transférer les deux fichiers ensemble. Les grilles à 6, 12 et 24 colonnes les utilisent directement. À 1 ou 3 colonnes, l’aperçu reste en place pendant le chargement de l’affiche détaillée. Un visuel absent de la planche utilise le chargement TMDB habituel.
+
+Pour régénérer la planche après modification du catalogue, exécuter `node scripts/previews.mjs` depuis la racine avec curl et sharp disponibles. Cette opération facultative contacte le serveur d’images de TMDB. Respecter les conditions de diffusion indiquées plus haut.
+
+Les Full Art manquantes gardent un voile flou dans la collection, y compris au zoom. Cette présentation conserve la surprise dans l’interface. Les fichiers de démonstration restent accessibles localement.
 
 ## Connexions externes
 

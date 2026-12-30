@@ -50,3 +50,9 @@ Les composants de présentation sont dans `art/Opening.tsx` et `art/opening.css`
 Le composant `Inspect` conserve le recto et le verso pendant la rotation à 180° de 580 ms. Le survol incline le support indépendamment de la rotation. La simulation d’ouverture garde son propre rythme. Dans le sélecteur de lot, un masque déplace le fond et le texte inversé ensemble pour préserver le contraste.
 
 Au changement d’onglet, `usePageReady` attend la mesure de la grille, les polices et le décodage des visuels de la fenêtre. La navigation reste disponible. Au bout de 2,5 secondes, la page s’affiche même si un service tarde à répondre. La suite de l’album se charge au défilement.
+
+## Attente et accueil
+
+Le témoin de chargement reprend les trois tracés de `Mark`. Chaque tracé pivote autour du même centre avec 210 ms de décalage. Le C inversé marque une pause avant le mouvement retour. Le témoin se dévoile après 250 ms, et reste fixe si la réduction des animations est activée. L’icône du navigateur se trouve dans `app/icon.svg`.
+
+À l’accueil, le cadre des vignettes reste fixe. Le motif se déplace légèrement selon la position du pointeur et la flèche accompagne le mouvement. Les cartes Full Art manquantes conservent leur silhouette sous un voile flou jusque dans la vue agrandie.
