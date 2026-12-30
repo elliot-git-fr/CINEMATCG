@@ -136,15 +136,18 @@
   mix-blend-mode: screen;
 }
 .pack .glare {
+  inset: -8%;
   background:
     radial-gradient(
-      ellipse 8% 30% at center,
-      #fff5,
-      #fffffe13 54%,
-      transparent 84%
+      ellipse 20% 85% at 21% 30%,
+      rgb(255 249 228 / 0.075),
+      transparent 82%
     ),
-    radial-gradient(ellipse 22% 30% at 48% 49%, #def2ff28, transparent 74%),
-    radial-gradient(ellipse 3% 18% at 63% 53%, #fff2, transparent);
+    radial-gradient(
+      ellipse 13% 70% at 87% 68%,
+      rgb(215 230 255 / 0.05),
+      transparent 90%
+    );
 }
 .f0 .glare {
   background: radial-gradient(
@@ -542,4 +545,21 @@
 }
 .f4:not(.back) .cardHead[data-dark] span {
   filter: drop-shadow(0 0 0.4cqw #fff);
+}
+
+.p4 .packTitle {
+  font-size: 12cqw;
+  letter-spacing: -0.055em;
+  font-weight: 850;
+  transform: skew(-7deg);
+  top: 71.5%;
+}
+.p5 .packTitle {
+  font-size: 9.6cqw;
+  letter-spacing: -0.05em;
+  top: 72.4%;
+  font-weight: 620;
+}
+.p5 .reverse h3 {
+  font-size: 7.3cqw;
 }

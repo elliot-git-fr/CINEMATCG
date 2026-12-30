@@ -18,7 +18,7 @@ Pour activer l’API officielle, copier `.env.example` dans `.env.local` avec l�
 ## Examiner les créations
 
 - **Brand** présente les trois signatures, les couleurs, les caractères et les motifs. Les textures se comparent aussi dans **Materials**.
-- **Boosters** montre les quatre séries. Utiliser Matière pour isoler le film métallisé. Les commandes sous chaque pièce permettent de la retourner ou de l’agrandir. Le sachet lui-même ne prend pas le focus. Utiliser la flèche pour retourner la pièce agrandie. Échap ferme la vue.
+- **Boosters** montre les six séries. Utiliser Matière pour isoler le film métallisé. Les commandes sous chaque pièce permettent de la retourner ou de l’agrandir. Le sachet lui-même ne prend pas le focus. Utiliser la flèche pour retourner la pièce agrandie. Échap ferme la vue.
 - **Cards** compare les cinq traitements du film choisi. En mode automatique, Full Art utilise la seconde affiche si elle existe. Sélectionner une affiche impose le même visuel aux cinq cartes. Le bouton de fiche ouvre **Film Data**, avec les liens externes et les images sources. Cliquer sur une image ouvre sa résolution originale.
 - **Responsive** permet de comparer les formats de 140 à 550 pixels, limités par la largeur disponible. Le bouton bicolore change le fond. Le zoom, le retournement et les sélections restent accessibles sans survol.
 

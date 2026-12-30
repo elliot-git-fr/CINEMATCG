@@ -69,8 +69,11 @@ test("grilles et interactions", async ({ page }, info) => {
   }
   await page.setViewportSize({ width: 375, height: 812 });
   await button("Boosters").tap();
+  await expect(page.locator('.pack[aria-busy="false"]')).toHaveCount(6);
+  await expect(page.locator(".packTitle").nth(4)).toHaveText("Animation");
+  await expect(page.locator(".packTitle").nth(5)).toHaveText("Cinéma français");
   await button("Verso").tap();
-  await expect(page.locator(".reverse")).toHaveCount(4);
+  await expect(page.locator(".reverse")).toHaveCount(6);
   await page.locator(".wrapper").first().tap();
   await expect(page.locator("dialog[open]")).toHaveCount(0);
   await page.getByTitle("Zoom Original").tap();
@@ -119,6 +122,14 @@ test("survol sans sélection et retour au repos", async ({ page }) => {
   await expect(pack).toHaveJSProperty("tabIndex", -1);
   await pack.hover({ position: { x: 40, y: 80 } });
   await expect(pack.locator(".glare")).toHaveCSS("opacity", "1");
+  const travel = await pack
+    .locator(".glare")
+    .evaluate(
+      (el) =>
+        Math.abs(new DOMMatrix(getComputedStyle(el).transform).m41) /
+        el.clientWidth,
+    );
+  expect(travel).toBeLessThan(0.03);
   await expect(pack.locator(".physical")).not.toHaveCSS("transform", "none");
   await page.mouse.move(0, 0);
   await expect(pack.locator(".glare")).toHaveCSS("opacity", "0");

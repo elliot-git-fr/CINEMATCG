@@ -47,6 +47,182 @@ function Eye() {
     </>
   );
 }
+function ShootingStar() {
+  const night = "#24123f";
+  return (
+    <g stroke="none">
+      {repeat(98, (j) => (
+        <circle
+          cx={random(j) * 350 - 175}
+          cy={random(j + 122) * 290 - 145}
+          r={random(j + 17) * 1.6 + 0.5}
+          fill="#fff5db"
+          opacity={random(j + 11) * 0.8}
+        />
+      ))}
+      {["#63d5da", "#fff2b0", "#ffa64f", "#ff636a", "#d174d9"].map(
+        (color, j) => (
+          <path
+            key={color}
+            fill={color}
+            d={`M-163 ${116 + j * 5} Q-108 ${-93 + j * 26} 30 ${-90 + j * 23} L30 ${-65 + j * 23} Q-108 ${-65 + j * 26} -163 ${122 + j * 5}`}
+          />
+        ),
+      )}
+      <g
+        transform="translate(38 -25) rotate(12)"
+        stroke={night}
+        strokeWidth="6"
+        strokeLinejoin="round"
+      >
+        <path
+          fill="#ffd061"
+          d="M-10 -106 Q0 -128 12 -105 L43 -52 L106 -45 Q131 -42 112 -22 L68 22 L77 83 Q80 107 57 96 L0 68 L-57 96 Q-80 107 -77 83 L-68 22 L-112 -22 Q-131 -42 -106 -45 L-43 -52Z"
+        />
+        <path
+          fill="#fff6c1"
+          stroke="none"
+          d="M-100 -34L-37 -45L0 -103L-29 -36Z"
+        />
+        <path
+          fill="#f69745"
+          stroke="none"
+          d="M-68 87L0 48L65 82L58 17L111 -33L64 22L74 85Q76 101 60 93L0 64Z"
+        />
+        {[-20, 31].map((x) => (
+          <g key={x} transform={`translate(${x} -19)`} stroke="none">
+            <ellipse rx="10" ry="20" fill={night} />
+            <path d="M11 -12L-1 -5L11 -1Z" fill="#ffd061" />
+          </g>
+        ))}
+        <path
+          d="M-24 19Q3 35 36 11Q12 65 -24 19Z"
+          fill={night}
+          strokeWidth="3"
+        />
+        <path d="M-8 30Q3 24 17 31Q5 40 -8 30Z" stroke="none" fill="#ff7566" />
+        <path
+          d="M-30 20l9 -5M30 8l10 5"
+          strokeLinecap="round"
+          strokeWidth="4"
+        />
+        <g fill="#ff825c" stroke="none">
+          <ellipse cx="-43" cy="9" rx="12" ry="6" />
+          <ellipse cx="53" cy="4" rx="11" ry="6" />
+        </g>
+      </g>
+      {[
+        [-125, -74, 15],
+        [-61, -126, 9],
+        [121, -109, 12],
+        [144, 72, 16],
+        [-16, 119, 14],
+        [-80, 88, 9],
+        [66, 133, 6],
+        [-160, 0, 6],
+      ].map(([x, y, r], j) => (
+        <path
+          key={j}
+          transform={`translate(${x} ${y}) scale(${r / 10})`}
+          fill={j % 3 === 0 ? "#ffe17b" : "#fff7e2"}
+          d="M0 -16Q1 -1 11 0Q1 1 0 16Q-1 1 -11 0Q-1 -1 0 -16"
+        />
+      ))}
+    </g>
+  );
+}
+function Paris() {
+  const blue = "#112e62",
+    paper = "#fff1d5",
+    red = "#ee493e";
+  return (
+    <g stroke="none">
+      <defs>
+        <clipPath id="medallion">
+          <circle r="144" />
+        </clipPath>
+      </defs>
+      <circle r="151" stroke={paper} strokeWidth="1.5" />
+      <g clipPath="url(#medallion)">
+        <circle r="144" fill={paper} />
+        <circle r="102" cy="-16" cx="30" fill={red} />
+        {repeat(24, (j) => (
+          <path
+            d={`M-160 ${-53 + j * 6}h320`}
+            stroke={paper}
+            strokeWidth={j * 0.16}
+          />
+        ))}
+        {repeat(25, (j) => {
+          const h = 48 + random(j + 28) * 41;
+          return (
+            <g transform={`translate(${-160 + j * 13} ${h})`} fill={blue}>
+              <path d="M0 0L3 -9H11L14 0V120H0ZM8 -14h2v8H8Z" />
+              {repeat(4, (k) => (
+                <path
+                  d={`M3 ${k * 8 + 3}h2v4H3ZM9 ${k * 8 + 3}h2v4H9Z`}
+                  fill={paper}
+                />
+              ))}
+            </g>
+          );
+        })}
+        <g fill={blue} transform="translate(-18 -8)">
+          <path d="M-3 -124H3Q7 -8 75 110H49C30 62 -30 62 -49 110H-75Q-7 -8 -3 -124Z" />
+          <path d="M-2 -151H2V-122H-2ZM-7 -125H7V-120H-7ZM-25 -14H25V-9H-25ZM-48 48H48V55H-48Z" />
+          <path d="M0 -65L-10 -16H10ZM-11 -7H11L27 45H-27Z" fill={paper} />
+          <path
+            d="M-12 -7L19 19L-27 46M12 -7L-19 19L27 46M-21 19H21"
+            stroke={blue}
+            strokeWidth="3"
+          />
+          {[-1, 1].map((s) => (
+            <path
+              key={s}
+              transform={`scale(${s} 1)`}
+              d="M42 57L33 66L49 69L42 77L56 80L48 88"
+              stroke={paper}
+              strokeWidth="2"
+            />
+          ))}
+        </g>
+        <path d="M-160 105Q0 68 160 110V155H-160Z" fill={blue} />
+        <path
+          d="M-150 120Q-40 116 156 37L160 120Q-40 148 -150 130Z"
+          fill={paper}
+        />
+        <path
+          d="M-140 123Q-40 119 156 49L160 104Q-40 143 -140 128Z"
+          fill={blue}
+        />
+        {repeat(22, (j) => (
+          <g
+            transform={`translate(${137 - 15 * j} ${63 + j * 5.25 - j * j * 0.091}) rotate(-17) scale(${1 - j * 0.038})`}
+            fill={paper}
+          >
+            <rect width="8" height="5" />
+            <rect y="36" width="8" height="5" />
+            <rect y="9" width="13" height="23" fill={red} />
+          </g>
+        ))}
+      </g>
+      <g fill={blue}>
+        {[
+          [-93, -58, 1],
+          [-69, -80, 0.68],
+          [77, -99, 0.78],
+        ].map(([x, y, r]) => (
+          <path
+            key={x}
+            transform={`translate(${x} ${y}) scale(${r})`}
+            d="M-18 -5Q-4 -5 0 1Q7 -7 20 -8Q6 -4 0 7Q-5 -2 -18 -5"
+          />
+        ))}
+      </g>
+    </g>
+  );
+}
+
 export function Motif({ index: i }: { index: number }) {
   const id = "eclipse";
   return (
@@ -58,7 +234,11 @@ export function Motif({ index: i }: { index: number }) {
       className="motif"
       aria-hidden
     >
-      {i === 0 ? (
+      {i === 4 ? (
+        <ShootingStar />
+      ) : i === 5 ? (
+        <Paris />
+      ) : i === 0 ? (
         repeat(48, (j) => (
           <g transform={`rotate(${j * 7.5})`}>
             <path

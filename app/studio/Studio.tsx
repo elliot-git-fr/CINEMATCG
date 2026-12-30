@@ -55,7 +55,7 @@ function Brand() {
         motif le centre et la série le pied. Sur les cartes, les marges
         protègent l’affiche entière.
       </p>
-      <div className="grid">
+      <div className="grid series">
         {series.map((s, i) => (
           <div
             className="proof"
@@ -278,7 +278,11 @@ export default function Studio({
           <>
             <div
               className={
-                res ? "sizes" : card ? "grid objects cards" : "grid objects"
+                res
+                  ? "sizes"
+                  : card
+                    ? "grid objects cards"
+                    : "grid objects series"
               }
               key={tab + "-" + mode + "-" + index}
               style={

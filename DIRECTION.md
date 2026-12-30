@@ -20,10 +20,12 @@ Le format expérimental 5/8 réserve environ 6 % de la hauteur à chaque soudure
 | Science Fiction | Bleu nuit et argent froid | Une planète éclairée sur le bord traverse le champ orbital. |
 | Horror | Noir bordeaux et rouge | Des rayures et des traits discontinus s’accumulent autour de l’iris. |
 | Classics | Ivoire et champagne foncé | Le soleil, l’arche et le sol en perspective reprennent le foyer d’un cinéma Art déco. |
+| Animation | Violet, jaune et tons pastel | Une étoile souriante traverse le ciel avec une traîne en cinq couleurs. |
+| Cinéma français | Bleu, ivoire et vermillon | La tour Eiffel et les toits parisiens se détachent devant un soleil tramé. Une pellicule traverse le premier plan. |
 
 Le contour dentelé est construit dans `art/Booster.tsx`. Le tirage du recto et du verso vit dans `art/Print.tsx`. Pour rééditer les formes, modifier `scripts/motifs.tsx` et exécuter `npm run motifs`. Les SVG de sortie sont autonomes. Le changement de nom ne nécessite aucune régénération.
 
-Les plaques `public/foil0.webp` à `foil3.webp` représentent les variations de lumière dues à la pente d’un film métallisé. Chaque plaque contient une variation de plis, des stries de compression et des lignes de pression en haut et en bas. Le gris moyen est neutre en mode lumière crue. Le grain est indépendant. Pour régénérer les plaques, utiliser Python avec NumPy et Pillow puis exécuter `python scripts/foil.py`. Ces outils sont facultatifs au lancement du studio.
+Les plaques `public/foil0.webp` à `foil5.webp` représentent les variations de lumière dues à la pente d’un film métallisé. Chaque plaque contient une variation de plis, des stries de compression et des lignes de pression en haut et en bas. Le gris moyen est neutre en mode lumière crue. Le grain est indépendant. Pour régénérer les plaques, utiliser Python avec NumPy et Pillow puis exécuter `python scripts/foil.py`. Ces outils sont facultatifs au lancement du studio.
 
 ## Cartes et finitions
 
@@ -31,7 +33,7 @@ Les plaques `public/foil0.webp` à `foil3.webp` représentent les variations de 
 
 Dans `art/materials.css`, .poster, .frame, .cardHead, .cardFoot, .grain, .diffraction, .holo et .glare permettent de régler les couches séparément. Les encres argent et or utilisent les variables --silver et --gold. Sur Holo, le spectre tourne sous le cadre opaque selon les deux axes du pointeur. La lumière simulée reste faible sur le papier mat. Les suppléments de densité du verso sont limités en miniature. La fiche numérique conserve le synopsis complet.
 
-Chaque sachet attend le décodage de ses images et le chargement des polices avant de devenir visible. Le mouvement dans `art/hover.ts` est calculé avec requestAnimationFrame et un lissage adapté au temps écoulé. La boucle s’arrête quand la position cible est atteinte. Le changement d’angle, l’ombre portée et le retournement sont indépendants du contenu imprimé. Aucun cycle d’animation permanent. Les effets respectent la préférence de réduction des mouvements.
+Sur les sachets, la lumière reste sur les bords. Son déplacement horizontal est limité à 2,6 % de la couche de reflet et varie en sens inverse de l’inclinaison. Chaque sachet attend le décodage de ses images et le chargement des polices avant de devenir visible. Le mouvement dans `art/hover.ts` est calculé avec requestAnimationFrame et un lissage adapté au temps écoulé. La boucle s’arrête quand la position cible est atteinte. Le changement d’angle, l’ombre portée et le retournement sont indépendants du contenu imprimé. Aucun cycle d’animation permanent. Les effets respectent la préférence de réduction des mouvements.
 
 ## Limites de fabrication
 

@@ -47,7 +47,10 @@ function follow(root: HTMLElement) {
     const angle = pack ? 6 : 8;
     body.style.transform = `translate3d(${x * 1.35}%,${y * 1.1 - lift * 1.6}%,0) rotateX(${-y * angle * 0.82}deg) rotateY(${x * angle}deg) scale(${1 + lift * 0.024})`;
     if (shine) {
-      shine.style.transform = `translate3d(${x * 20}%,${y * 21}%,0) rotate(${-24 + x * 18 - y * 9}deg)`;
+      // Soft studio light stays fixed relative to the foil, away from the cursor.
+      shine.style.transform = pack
+        ? `translateX(${-x * 2.6}%) rotate(${y * 1.25}deg)`
+        : `translate3d(${x * 20}%,${y * 21}%,0) rotate(${-24 + x * 18 - y * 9}deg)`;
       shine.style.opacity = String(lift);
     }
     if (!settled) frame = requestAnimationFrame(tick);

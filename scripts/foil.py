@@ -9,7 +9,7 @@ y,x=np.mgrid[0:1440,0:900].astype('f')
 e=np.minimum(y,1439-y)
 s=np.minimum(x,899-x)
 def g(u):return np.exp(-u*u)
-for i in range(4):
+for i in range(6):
  # Side rolls, buckling near crimp, and directional creases
  h=10*np.log1p(x/8)+10*np.log1p((899-x)/8)+2*np.sin(x/39+y/320+i)+1.2*np.sin(x/105-y/122)
  for j in range(40):
