@@ -21,6 +21,7 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
           : { width: 1240, height: 840 },
       );
       await page.goto("/studio");
+      await page.locator("nav").getByText("Boosters").click();
       await page.getByLabel("Ouvrir Animation").tap();
       const dialog = page.locator(".opening[open]");
       const next = dialog.locator(".nextCard");

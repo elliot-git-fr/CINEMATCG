@@ -1,4 +1,7 @@
 "use client";
+import { DrawContext, English, useText } from "../../art/context";
+import { useAccount, Profile } from "./account";
+import { Library, Slide } from "./Library";
 import { useState } from "react";
 import { brand, finishes, materials, palette, series } from "../../art/tokens";
 import { Mark, Motif } from "../../art/Print";
@@ -7,19 +10,29 @@ import { Inspect } from "../../art/Inspect";
 import { Booster } from "../../art/Booster";
 import { Card, Poster } from "../../art/Card";
 import { links, image, type Film, type Config } from "../../data/model";
-const tabs = [
-  "Brand",
-  "Boosters",
-  "Cards",
-  "Materials",
-  "Film Data",
-  "Responsive",
-];
+function titles(en: boolean) {
+  return [
+    "Brand",
+    "Boosters",
+    "Cards",
+    "Materials",
+    "Film Data",
+    "Responsive",
+    en ? "Home" : "Accueil",
+    "Collection",
+    en ? "Profile" : "Profil",
+  ];
+}
 function Brand() {
+  const t = useText();
   return (
     <>
       <section className="logos">
-        {["Projection", "Photogrammes", "Obturateur"].map((name, i) => (
+        {[
+          "Projection",
+          t("Photogrammes", "Frames"),
+          t("Obturateur", "Shutter"),
+        ].map((name, i) => (
           <div key={name}>
             <div>
               <Mark variant={i} />
@@ -35,7 +48,18 @@ function Brand() {
         {Object.entries(palette).map(([name, color]) => (
           <div key={color}>
             <div style={{ background: color }} />
-            {name} <small>{color}</small>
+            {t(
+              name,
+              (
+                {
+                  Carbone: "Carbon",
+                  Ivoire: "Ivory",
+                  Argent: "Silver",
+                  Ardoise: "Slate",
+                } as Record<string, string>
+              )[name] || name,
+            )}{" "}
+            <small>{color}</small>
           </div>
         ))}
       </section>
@@ -50,11 +74,12 @@ function Brand() {
           IBM Plex Mono<b>Aa 03</b>
         </div>
       </section>
-      <h2>Grille et motifs</h2>
+      <h2>{t("Grille et motifs", "Grid and patterns")}</h2>
       <p>
-        Six colonnes, un axe central. La marque occupe le haut du sachet, le
-        motif le centre et la série le pied. Sur les cartes, les marges
-        protègent l’affiche entière.
+        {t(
+          "Six colonnes, un axe central. La marque occupe le haut du sachet, le motif le centre et la série le pied. Sur les cartes, les marges protègent l’affiche entière.",
+          "Six columns on a central axis. The brand sits at the top, the pattern in the middle and the series at the bottom. Card margins preserve the full poster.",
+        )}
       </p>
       <div className="grid series">
         {series.map((s, i) => (
@@ -65,7 +90,17 @@ function Brand() {
           >
             <Motif index={i} />
             <div className="grain" />
-            {s.motif}
+            {t(
+              s.motif,
+              [
+                "Aperture",
+                "Event horizon",
+                "Persistence",
+                "Palace",
+                "Flight study",
+                "New Wave",
+              ][i],
+            )}
           </div>
         ))}
       </div>
@@ -81,29 +116,36 @@ function Data({
   config: Config;
   choose: (i: number) => void;
 }) {
+  const t = useText();
   return (
     <section className="data">
       <div>
         <h2>{f.title}</h2>
-        <small>{f.live ? "API TMDB · fr-FR" : "Extrait TMDB · anglais"}</small>
+        <small>
+          {f.live
+            ? "API TMDB · fr-FR"
+            : t("Extrait TMDB · anglais", "TMDB sample · English")}
+        </small>
         <p>{f.overview}</p>
         <dl>
           {Object.entries({
-            "Titre original": f.original,
-            "Titre français": f.french,
-            Réalisation: f.director,
-            Sortie: f.date,
-            Durée: f.runtime + " min",
-            Pays: f.countries,
-            Langue: f.language,
+            [t("Titre original", "Original title")]: f.original,
+            [t("Titre français", "French title")]: f.french,
+            [t("Réalisation", "Director")]: f.director,
+            [t("Sortie", "Released")]: f.date,
+            [t("Durée", "Runtime")]: f.runtime + " min",
+            [t("Pays", "Country")]: f.countries,
+            [t("Langue", "Language")]: f.language,
             Genres: f.genres,
             TMDB: f.id,
             IMDb: f.imdb,
-            Letterboxd: f.letterboxd ? "Redirection vérifiée" : "Non vérifié",
+            Letterboxd: f.letterboxd
+              ? t("Redirection vérifiée", "Verified redirect")
+              : t("Non vérifié", "Unverified"),
           }).map(([k, v]) => (
             <div key={k}>
               <dt>{k}</dt>
-              <dd>{v || "Indisponible"}</dd>
+              <dd>{v || t("Indisponible", "Unavailable")}</dd>
             </div>
           ))}
         </dl>
@@ -119,7 +161,7 @@ function Data({
         {[f.posters, f.backdrops].map((paths, j) => (
           <section key={j}>
             <h3>
-              {j ? "Backdrops" : "Affiches"} ({paths.length})
+              {j ? "Backdrops" : t("Affiches", "Posters")} ({paths.length})
             </h3>
             <div className={"images row" + j}>
               {paths.map((path, i) => (
@@ -139,7 +181,7 @@ function Data({
                   </a>
                   {!j && (
                     <button onClick={() => choose(i)}>
-                      Voir sur la carte ↗
+                      {t("Voir sur la carte", "View on card")} ↗
                     </button>
                   )}
                 </div>
@@ -160,239 +202,280 @@ export default function Studio({
   config: Config;
   error: boolean;
 }) {
-  const [tab, go] = useState(1),
+  const a = useAccount(),
+    en = a.lang === "en",
+    t = (fr: string, eng: string) => (en ? eng : fr),
+    tabs = titles(en);
+  const [filter, setFilter] = useState(-1);
+  const [tab, go] = useState(6),
     [mode, set] = useState(0),
     [index, pick] = useState(0),
     [poster, select] = useState(-1),
-    [dark, theme] = useState(false),
     [size, resize] = useState(300);
   const f = films[index],
     card = tab === 2,
     pack = tab === 1,
     res = tab === 5;
+  const identity = [0, 2, 3, 5];
   function change(i: number) {
     go(i);
     set(0);
   }
   return (
-    <div className={dark ? "studio dark" : "studio"}>
-      <header>
-        <div className="inner">
-          <button className="logo" onClick={() => change(1)}>
-            <Mark />
-            {brand}
-          </button>
-          <nav>
-            {tabs.map((t, i) => (
-              <button
-                key={t}
-                aria-pressed={i === tab}
-                onClick={() => change(i)}
-              >
-                {t}
+    <English.Provider value={en}>
+      <DrawContext.Provider value={a.open}>
+        <div className={"studio " + a.theme}>
+          <header>
+            <div className="inner">
+              <button className="logo" onClick={() => change(6)}>
+                <Mark />
+                {brand}
               </button>
-            ))}
-          </nav>
-          <button
-            className="theme icon"
-            title="Changer le fond du studio"
-            onClick={() => theme(!dark)}
-          >
-            <svg width="20" height="20" viewBox="0 0 20 20">
-              <circle
-                cx="10"
-                cy="10"
-                r="8"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-              <path d="M10 2a8 8 0 0 1 0 16Z" fill="currentColor" />
-            </svg>
-          </button>
-        </div>
-      </header>
-      <main className="inner">
-        <div className="toolbar">
-          <h1>{tabs[tab]}</h1>
-          {(card || res || tab === 4) && (
-            <select
-              aria-label="Film"
-              value={index}
-              onChange={(e) => {
-                pick(+e.target.value);
-                select(-1);
-              }}
-            >
-              {films.map((film, i) => (
-                <option key={film.id} value={i}>
-                  {film.title} ({film.date.slice(0, 4)})
-                </option>
-              ))}
-            </select>
-          )}
-          {card && (
-            <select
-              aria-label="Affiche"
-              value={poster}
-              onChange={(e) => select(+e.target.value)}
-            >
-              <option value="-1">Affiche auto</option>
-              {f.posters.map((p, i) => (
-                <option key={p} value={i}>
-                  Affiche {i + 1}
-                </option>
-              ))}
-            </select>
-          )}
-          {res && (
-            <label>
-              {size} px{" "}
-              <input
-                aria-label="Largeur"
-                type="range"
-                min="140"
-                max="550"
-                value={size}
-                onChange={(e) => resize(+e.target.value)}
-              />
-            </label>
-          )}
-          {(pack || card) && (
-            <div className="modes">
-              {(pack ? ["Recto", "Verso", "Matière"] : ["Recto", "Verso"]).map(
-                (m, i) => (
+              <nav>
+                {[6, 1, 7, 4, 0, 8].map((i) => (
                   <button
-                    key={m}
-                    aria-pressed={mode === i}
-                    onClick={() => set(i)}
+                    key={i}
+                    aria-pressed={i === 0 ? identity.includes(tab) : tab === i}
+                    onClick={() => {
+                      if (i === 7) setFilter(-1);
+                      change(i);
+                    }}
                   >
-                    {m}
+                    {i === 0 ? "Identity" : tabs[i]}
                   </button>
-                ),
-              )}
-            </div>
-          )}
-        </div>
-        {tab === 0 && <Brand />}
-        {(pack || card || res) && (
-          <>
-            <div
-              className={
-                res
-                  ? "sizes"
-                  : card
-                    ? "grid objects cards"
-                    : "grid objects series"
-              }
-              key={tab + "-" + mode + "-" + index}
-              style={
-                res
-                  ? ({ "--width": size + "px" } as React.CSSProperties)
-                  : undefined
-              }
-            >
-              {(pack || res) &&
-                series.map((s, i) => (
-                  <Inspect
-                    key={s.name}
-                    booster
-                    action={
-                      pack && (
-                        <Opening index={i} films={films} config={config} />
-                      )
-                    }
-                    label={s.name}
-                    caption={"Série 0" + (i + 1)}
-                    initial={mode === 1}
-                    render={(back) => (
-                      <Booster index={i} back={back} bare={mode === 2} />
-                    )}
-                  />
                 ))}
-              {(card || res) &&
-                finishes.map((name, i) => (
-                  <Inspect
-                    key={name}
-                    label={name}
-                    caption={"CT / " + String(index + 1).padStart(3, "0")}
-                    initial={mode === 1}
-                    render={(back, big) => (
-                      <Card
-                        film={f}
-                        index={index}
-                        config={config}
-                        finish={i}
-                        back={back}
-                        poster={poster}
-                        large={big}
-                      />
-                    )}
-                  />
-                ))}
+              </nav>
             </div>
-            <div className="note">
-              <svg
-                width="16"
-                height="18"
-                viewBox="0 0 16 18"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-              >
-                <path d="M2 2L13 10L8 10L11 16L9 17L6 11L2 15Z" />
-              </svg>
-              {card
-                ? "Touchez ou cliquez sur une carte pour l’agrandir."
-                : "Utilisez les commandes sous chaque pièce pour la retourner ou l’agrandir."}
-            </div>
-            {card && (
-              <button className="detail" onClick={() => change(4)}>
-                Fiche du film · {f.title} ↗
-              </button>
-            )}
-          </>
-        )}
-        {tab === 3 && (
-          <section className="materials">
-            {materials.map((m, i) => (
-              <div key={m}>
-                <div className={"swatch m" + i}>
-                  <Mark />
-                  <div className="grain" />
-                  <div className="varnish" />
-                  <div className="holo" />
-                </div>
-                {m}
-              </div>
-            ))}
-          </section>
-        )}
-        {tab === 4 && (
-          <>
-            <Data
-              key={index}
-              f={f}
-              config={config}
-              choose={(i) => {
-                select(i);
-                change(2);
-              }}
-            />
-            {error && (
-              <p>
-                Réponse TMDB incomplète. Les fiches indisponibles utilisent
-                l’extrait local.
+          </header>
+          <main className="inner">
+            {a.issue && (
+              <p role="alert">
+                {t(
+                  "Serveur indisponible. Rechargez la page.",
+                  "Server unavailable. Reload the page.",
+                )}
               </p>
             )}
-            <footer>
-              <img src="/tmdb.svg" width="94" alt="TMDB" />
-              This product uses the TMDB API but is not endorsed or certified by
-              TMDB.
-            </footer>
-          </>
-        )}
-      </main>
-    </div>
+            {identity.includes(tab) && (
+              <div className="identity">
+                <Slide
+                  items={identity.map((i) => tabs[i])}
+                  value={identity.indexOf(tab)}
+                  select={(i) => change(identity[i])}
+                />
+              </div>
+            )}
+            {tab !== 6 && (
+              <div className="toolbar">
+                <h1>{tabs[tab]}</h1>
+                {(card || res || tab === 4) && (
+                  <select
+                    aria-label="Film"
+                    value={index}
+                    onChange={(e) => {
+                      pick(+e.target.value);
+                      select(-1);
+                    }}
+                  >
+                    {films.map((film, i) => (
+                      <option key={film.id} value={i}>
+                        {film.title} ({film.date.slice(0, 4)})
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {card && (
+                  <select
+                    aria-label={t("Affiche", "Poster")}
+                    value={poster}
+                    onChange={(e) => select(+e.target.value)}
+                  >
+                    <option value="-1">
+                      {t("Affiche auto", "Auto poster")}
+                    </option>
+                    {f.posters.map((p, i) => (
+                      <option key={p} value={i}>
+                        {t("Affiche", "Poster")} {i + 1}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {res && (
+                  <label>
+                    {size} px{" "}
+                    <input
+                      aria-label={t("Largeur", "Width")}
+                      type="range"
+                      min="140"
+                      max="550"
+                      value={size}
+                      onChange={(e) => resize(+e.target.value)}
+                    />
+                  </label>
+                )}
+                {(pack || card) && (
+                  <Slide
+                    items={(en
+                      ? ["Front", "Back", "Material"]
+                      : ["Recto", "Verso", "Matière"]
+                    ).slice(0, pack ? 3 : 2)}
+                    value={mode}
+                    select={set}
+                  />
+                )}
+              </div>
+            )}
+            {(tab === 6 || tab === 7) && (
+              <Library
+                key={tab}
+                home={tab === 6}
+                films={films}
+                config={config}
+                account={a}
+                go={change}
+                filter={filter}
+                setFilter={setFilter}
+              />
+            )}
+            {tab === 8 && <Profile a={a} />}
+            {tab === 0 && <Brand />}
+            {(pack || card || res) && (
+              <>
+                <div
+                  className={
+                    res
+                      ? "sizes"
+                      : card
+                        ? "grid objects cards"
+                        : "grid objects series"
+                  }
+                  key={tab + "-" + mode + "-" + index}
+                  style={
+                    res
+                      ? ({ "--width": size + "px" } as React.CSSProperties)
+                      : undefined
+                  }
+                >
+                  {(pack || res) &&
+                    series.map((s, i) => (
+                      <Inspect
+                        key={s.name}
+                        booster
+                        action={
+                          pack && (
+                            <Opening index={i} films={films} config={config} />
+                          )
+                        }
+                        label={s.name}
+                        caption={t("Série 0", "Series 0") + (i + 1)}
+                        initial={mode === 1}
+                        render={(back) => (
+                          <Booster index={i} back={back} bare={mode === 2} />
+                        )}
+                      />
+                    ))}
+                  {(card || res) &&
+                    finishes.map((name, i) => (
+                      <Inspect
+                        key={name}
+                        label={name}
+                        caption={"CT / " + String(index + 1).padStart(3, "0")}
+                        initial={mode === 1}
+                        render={(back, big) => (
+                          <Card
+                            film={f}
+                            index={index}
+                            config={config}
+                            finish={i}
+                            back={back}
+                            poster={poster}
+                            large={big}
+                          />
+                        )}
+                      />
+                    ))}
+                </div>
+                <div className="note">
+                  <svg
+                    width="16"
+                    height="18"
+                    viewBox="0 0 16 18"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                  >
+                    <path d="M2 2L13 10L8 10L11 16L9 17L6 11L2 15Z" />
+                  </svg>
+                  {card
+                    ? t(
+                        "Touchez ou cliquez sur une carte pour l’agrandir.",
+                        "Tap or click a card to enlarge it.",
+                      )
+                    : t(
+                        "Utilisez les commandes sous chaque pièce pour la retourner ou l’agrandir.",
+                        "Use the controls below each item to flip or enlarge it.",
+                      )}
+                </div>
+                {card && (
+                  <button className="detail" onClick={() => change(4)}>
+                    {t("Fiche du film", "Film details")} · {f.title} ↗
+                  </button>
+                )}
+              </>
+            )}
+            {tab === 3 && (
+              <section className="materials">
+                {materials.map((m, i) => (
+                  <div key={m}>
+                    <div className={"swatch m" + i}>
+                      <Mark />
+                      <div className="grain" />
+                      <div className="varnish" />
+                      <div className="holo" />
+                    </div>
+                    {en
+                      ? [
+                          "Matte paper",
+                          "Silver",
+                          "Gold",
+                          "Holography",
+                          "Spot varnish",
+                          "Foil",
+                        ][i]
+                      : m}
+                  </div>
+                ))}
+              </section>
+            )}
+            {tab === 4 && (
+              <>
+                <Data
+                  key={index}
+                  f={f}
+                  config={config}
+                  choose={(i) => {
+                    select(i);
+                    change(2);
+                  }}
+                />
+                {error && (
+                  <p>
+                    {t(
+                      "Réponse TMDB incomplète. Les fiches indisponibles utilisent l’extrait local.",
+                      "Incomplete TMDB response. Missing entries use local data.",
+                    )}
+                  </p>
+                )}
+                <footer>
+                  <img src="/tmdb.svg" width="94" alt="TMDB" />
+                  This product uses the TMDB API but is not endorsed or
+                  certified by TMDB.
+                </footer>
+              </>
+            )}
+          </main>
+        </div>
+      </DrawContext.Provider>
+    </English.Provider>
   );
 }

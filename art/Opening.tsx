@@ -1,5 +1,12 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { DrawContext, useText } from "./context";
+import {
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { draw, packSize } from "../data/draw";
 import type { Film, Config } from "../data/model";
 import { Booster } from "./Booster";
@@ -11,23 +18,24 @@ import "./opening.css";
 
 type Props = { index: number; films: Film[]; config: Config };
 export function Opening(props: Props) {
+  const t = useText();
   const dialog = useRef<HTMLDialogElement>(null);
   const [round, setRound] = useState(0);
   return (
     <>
       <button
         className="openPack"
-        aria-label={"Ouvrir " + series[props.index].name}
+        aria-label={t("Ouvrir ", "Open ") + series[props.index].name}
         onClick={() => {
           setRound(1);
           dialog.current?.showModal();
         }}
       >
-        Ouvrir <span>↗</span>
+        {t("Ouvrir", "Open")} <span>↗</span>
       </button>
       <dialog
         className="opening"
-        aria-label={"Ouverture · " + series[props.index].name}
+        aria-label={t("Ouverture · ", "Opening · ") + series[props.index].name}
         ref={dialog}
         onClose={() => setRound(0)}
       >
@@ -51,7 +59,10 @@ function Session({
   close,
   replay,
 }: Props & { close: () => void; replay: () => void }) {
-  const [cards] = useState(() => draw(films, index));
+  const t = useText(),
+    open = useContext(DrawContext);
+  const [failed, fail] = useState(false);
+  const [cards, setCards] = useState<ReturnType<typeof draw>>([]);
   const [current, show] = useState(-1);
   const [busy, lock] = useState(false);
   const [ready, setReady] = useState(false);
@@ -62,36 +73,52 @@ function Session({
   const card = cards[current];
   useEffect(() => {
     let stale = false;
+    function reveal() {
+      if (stale) return;
+      stale = true;
+      setReady(true);
+      if (cards.length) show(0);
+    }
     const images = [...stage.current!.querySelectorAll("img")];
     const timer = setTimeout(() => {
-      if (!stale) setReady(true);
+      reveal();
     }, 6500);
     Promise.allSettled(images.map((img) => img.decode())).then(() => {
       if (!stale) {
         clearTimeout(timer);
-        setReady(true);
+        reveal();
       }
     });
     return () => {
       stale = true;
       clearTimeout(timer);
     };
-  }, []);
-  function advance() {
+  }, [cards]);
+  async function advance() {
     if (busy || !ready) return;
     if (summary) return replay();
     lock(current < packSize - 1);
+    if (sealed) {
+      fail(false);
+      try {
+        setCards(draw(films, index, await open?.(index)));
+      } catch {
+        lock(false);
+        fail(true);
+      }
+      return;
+    }
     show(current + 1);
   }
   const action = summary
-    ? "Ouvrir un autre booster"
+    ? t("Ouvrir un autre booster", "Open another pack")
     : sealed
-      ? ready
-        ? "Ouvrir le booster"
-        : "Préparation…"
+      ? ready && !busy
+        ? t("Ouvrir le booster", "Open pack")
+        : t("Préparation…", "Preparing…")
       : current === packSize - 1
-        ? "Voir les 5 cartes"
-        : "Carte suivante";
+        ? t("Voir les 5 cartes", "View all 5 cards")
+        : t("Carte suivante", "Next card");
   return (
     <div
       className="session"
@@ -104,18 +131,21 @@ function Session({
         <span>
           <Mark /> Cinétype
         </span>
-        <button aria-label="Fermer l’ouverture" onClick={close}>
+        <button
+          aria-label={t("Fermer l’ouverture", "Close opening")}
+          onClick={close}
+        >
           ×
         </button>
       </div>
       <div className="sessionHeading">
         <small>
-          Série 0{index + 1} ·{" "}
+          {t("Série", "Series")} 0{index + 1} ·{" "}
           {summary
-            ? "Tirage complet"
+            ? t("Tirage complet", "All cards")
             : sealed
-              ? "5 cartes"
-              : `Carte 0${current + 1} / 05`}
+              ? t("5 cartes", "5 cards")
+              : `${t("Carte", "Card")} 0${current + 1} / 05`}
         </small>
         <h2>{s.name}</h2>
       </div>
@@ -218,6 +248,14 @@ function Session({
       </div>
       <div className="sessionFoot">
         <div aria-live="polite">
+          {failed && (
+            <span role="alert">
+              {t(
+                "Tirage indisponible. Rechargez la page.",
+                "Draw unavailable. Reload the page.",
+              )}
+            </span>
+          )}
           {card && !busy && (
             <div className="filmLabel" key={current}>
               <small>

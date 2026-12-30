@@ -1,27 +1,37 @@
 import extras from "./opening.json";
+import groups from "./series.json";
 import type { Film } from "./model";
 
 export const packSize = 5;
-// TMDB ids stay stable when the catalogue switches language.
-const pools = [
-  [],
-  [157336, 693134, 335984, 62, 348, 419704, 10681, 76341, 329],
-  [348, 694, 4488, 539, 9552, 274],
-  [62, 238, 539, 567, 426, 346, 147, 269],
-  [129, 10681, 862, 2062, 4935, 2011],
-  [194, 406, 531428, 147, 269, 77338, 2011],
-];
-
-export function draw(films: Film[], series: number) {
-  const pool = [...films, ...extras];
-  const options = pool
-    .map((film, index) => ({ film, index }))
-    .filter(({ film }) => !series || pools[series].includes(film.id));
-  return Array.from({ length: packSize }, (_, finish) => {
-    const [pick] = options.splice(
-      Math.floor(Math.random() * options.length),
-      1,
-    );
-    return { ...pick, finish };
-  });
+export type Piece = { id: number; finish: number };
+export type Inventory = Record<string, { qty: number; at: number }>;
+export const keyOf = ({ id, finish }: Piece) => id + "-" + finish;
+export function collect(old: Inventory, pieces: Piece[]) {
+  const copy = { ...old };
+  for (const item of pieces) {
+    const key = keyOf(item);
+    copy[key] = { qty: (copy[key]?.qty || 0) + 1, at: Date.now() };
+  }
+  return copy;
+}
+export function catalogue(films: Film[]) {
+  return [...films, ...extras].map((film, index) => ({
+    film,
+    index,
+    series: groups.findIndex((ids) => ids.includes(film.id)),
+  }));
+}
+export function deal(series: number, random = Math.random): Piece[] {
+  const pool = [...groups[series]];
+  return Array.from({ length: packSize }, (_, finish) => ({
+    id: pool.splice(Math.floor(random() * pool.length), 1)[0],
+    finish,
+  }));
+}
+export function draw(films: Film[], series: number, pieces = deal(series)) {
+  const all = catalogue(films);
+  return pieces.map(({ id, finish }) => ({
+    ...all.find((row) => row.film.id === id)!,
+    finish,
+  }));
 }

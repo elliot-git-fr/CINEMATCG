@@ -63,7 +63,17 @@ export function Card({
   poster,
   large = false,
 }: {
-  film: Film | Pick<Film, "title" | "posters" | "date">;
+  film: Pick<
+    Film,
+    | "title"
+    | "posters"
+    | "date"
+    | "language"
+    | "countries"
+    | "runtime"
+    | "genres"
+    | "overview"
+  > & { director?: string };
   index: number;
   finish: number;
   back: boolean;
@@ -85,9 +95,9 @@ export function Card({
         </span>
         {code}
       </div>
-      {back && "director" in f ? (
+      {back ? (
         <div className="synopsis">
-          <b>{f.director}</b>
+          <b>{f.director || f.title}</b>
           <p>
             {f.runtime} min · {f.language.toUpperCase()}
             <br />
@@ -115,7 +125,18 @@ export function Card({
       )}
       {(!full || back) && (
         <div className="cardFoot">
-          <b style={{ fontSize: f.title.length > 20 ? "4cqw" : undefined }}>
+          <b
+            style={{
+              fontSize:
+                f.title.length > 50
+                  ? "3.05cqw"
+                  : f.title.length > 32
+                    ? "3.5cqw"
+                    : f.title.length > 20
+                      ? "4cqw"
+                      : undefined,
+            }}
+          >
             {f.title}
           </b>
           {f.date.slice(0, 4)}

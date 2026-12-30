@@ -12,7 +12,11 @@ export default defineConfig({
   webServer: process.env.STUDIO_URL
     ? undefined
     : {
-        env: { TMDB_API_TOKEN: "" },
+        env: {
+          TMDB_API_TOKEN: "",
+          CINETYPE_DATA_DIR:
+            process.env.CINETYPE_DATA_DIR_TEST || ".cinetype/tests",
+        },
         command: "npm run start -- -p 3210",
         url: baseURL + "/studio",
       },

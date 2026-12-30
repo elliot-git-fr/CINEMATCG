@@ -27,6 +27,8 @@ test("grilles et interactions", async ({ page }, info) => {
       "Film Data",
       "Responsive",
     ]) {
+      if (["Cards", "Brand", "Materials", "Responsive"].includes(name))
+        await button("Identity").click();
       await button(name).click();
       await expect(page.locator("h1")).toHaveText(name);
       expect(
@@ -86,7 +88,8 @@ test("grilles et interactions", async ({ page }, info) => {
 test("100 cartes", async ({ page }) => {
   await page.goto("/studio");
   await page.waitForLoadState("networkidle");
-  await page.locator("nav").getByText("Cards").click();
+  await page.getByText("Identity", { exact: true }).click();
+  await page.locator(".identity").getByText("Cards").click();
   await expect(
     page.locator(".cardHead").filter({ hasText: "Cinétype" }),
   ).toHaveCount(0);
@@ -100,7 +103,7 @@ test("100 cartes", async ({ page }) => {
     await expect(page.locator(".cardFoot b")).toHaveText(
       Array(4).fill(films[i].title),
     );
-    await page.locator(".modes button").last().click();
+    await page.locator(".toolbar .modes button").last().click();
     await expect(page.locator(".synopsis b")).toHaveText(
       Array(5).fill(films[i].director),
     );
@@ -111,13 +114,14 @@ test("100 cartes", async ({ page }) => {
         .evaluate((e) => e.scrollHeight - e.clientHeight),
       films[i].title,
     ).toBeLessThan(2);
-    await page.locator(".modes button").first().click();
+    await page.locator(".toolbar .modes button").first().click();
   }
 });
 test("survol sans sélection et retour au repos", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/studio");
   await page.waitForLoadState("networkidle");
+  await page.locator("nav").getByText("Boosters").click();
   const pack = page.locator(".wrapper").first();
   await expect(pack).toHaveJSProperty("tabIndex", -1);
   await pack.hover({ position: { x: 40, y: 80 } });
@@ -134,7 +138,8 @@ test("survol sans sélection et retour au repos", async ({ page }) => {
   await page.mouse.move(0, 0);
   await expect(pack.locator(".glare")).toHaveCSS("opacity", "0");
   await expect(pack.locator(".physical")).toHaveCSS("transform", "none");
-  await page.locator("nav").getByText("Cards").click();
+  await page.getByText("Identity", { exact: true }).click();
+  await page.locator(".identity").getByText("Cards").click();
   const card = page.locator("article").nth(3).locator(".object").first();
   await card.hover({ position: { x: 30, y: 55 } });
   await expect(card.locator(".glare")).toHaveCSS("opacity", "1");
@@ -159,6 +164,7 @@ test("le sachet reste invisible tant que la texture manque", async ({
     await route.continue();
   });
   await page.goto("/studio", { waitUntil: "domcontentloaded" });
+  await page.locator("nav").getByText("Boosters").click();
   const first = page.locator(".pack.p0");
   try {
     await expect(page.locator(".pack.p1")).toHaveAttribute(

@@ -1,10 +1,10 @@
 # CinemaTCG-Studio
 
-Laboratoire autonome de direction artistique, phase 01. Le nom de travail **Cinétype** est défini dans `art/tokens.ts`. Le projet ne dépend ni du dépôt Windows, ni d’une base de données, ni d’un hébergeur.
+Laboratoire autonome de direction artistique, phase 01. Le nom de travail **Cinétype** est défini dans `art/tokens.ts`. Le serveur Node utilise SQLite pour les comptes et les collections. Aucun service de base de données externe n’est nécessaire.
 
 ## Démarrer sur macOS ou Windows
 
-Installer Node.js 22.13+ ou 24 LTS et Git. Dans le dossier du projet, exécuter les commandes suivantes.
+Installer Node.js 24 LTS et Git. Dans le dossier du projet, exécuter les commandes suivantes.
 
 ```sh
 npm ci
@@ -15,12 +15,32 @@ Ouvrir [/studio](http://localhost:3000/studio). Les polices et les textures sont
 
 Pour activer l’API officielle, copier `.env.example` dans `.env.local` avec l’éditeur, renseigner `TMDB_API_TOKEN` avec le jeton de lecture API TMDB sans le préfixe Bearer, puis redémarrer. Ne jamais utiliser un nom de variable commençant par NEXT_PUBLIC. Dans **Film Data**, vérifier la mention « API TMDB · fr-FR ». Les erreurs de configuration ou de film déclenchent un retour explicite aux données locales.
 
+## Profil et collection
+
+**Accueil** présente la progression des six séries. **Collection** affiche 1, 3, 6, 12 ou 24 cartes par page. Les filtres combinent film ou numéro, série, rareté et possession. Les doublons sont comptés par film et finition. Chaque ouverture ajoute cinq cartes dès la validation du tirage, même si on ferme ensuite la scène.
+
+En mode invité, la collection et les préférences restent dans le stockage local du navigateur. Les comptes ont une collection distincte sur le serveur. Dans **Profil**, choisir la langue de l’interface et le thème. Les noms imprimés des séries et les données de films conservent leur langue d’origine.
+
+### Compte et récupération
+
+- Utiliser un identifiant de 3 à 30 caractères et un mot de passe de 12 à 128 caractères. Conserver le code de secours dans un gestionnaire de mots de passe. Il est affiché une seule fois.
+- Pour la double authentification, confirmer le mot de passe, scanner le QR code avec une application TOTP et valider un code à six chiffres. Chaque code ne sert qu’une fois. Attendre la prochaine période de 30 secondes si nécessaire.
+- **Mot de passe oublié** demande le nom, le code de secours, le nouveau mot de passe et le code TOTP si activé. **Téléphone perdu** demande le mot de passe et le code de secours, puis désactive le deuxième facteur. Reconfigurer ensuite le nouveau téléphone. Ces opérations révoquent les sessions précédentes et émettent un nouveau code de secours. Aucun e-mail n’est envoyé. La perte simultanée du mot de passe et du deuxième facteur ne permet pas de récupération autonome.
+
+### Données privées
+
+Le dossier local `.cinetype/` est exclu de Git. Pour le déplacer, arrêter le serveur et transférer de manière sécurisée le dossier complet, avec la base et la clé qui chiffre les secrets TOTP, ou définir `CINETYPE_DATA_DIR` sur un répertoire privé persistant. Une copie de Git seule démarre une nouvelle base. Pour partager un compte entre ordinateurs, les deux appareils doivent accéder à la même instance du serveur. Garder la clé et les sauvegardes hors du dépôt et du dossier public.
+
+Les mots de passe sont dérivés avec scrypt et un sel individuel. Le serveur stocke les empreintes des codes de secours et des jetons de session. Les cookies HttpOnly expirent après sept jours. Le serveur limite les tentatives de connexion. Cette version vise un seul serveur de développement. Avant déploiement public, prévoir HTTPS, stockage séparé des clés, quotas d’ouverture et revue de sécurité.
+
 ## Examiner les créations
+
+**Identity** réunit Brand, Cards, Materials et Responsive.
 
 - **Brand** présente les trois signatures, les couleurs, les caractères et les motifs. Les textures se comparent aussi dans **Materials**.
 - **Boosters** montre les six séries. Utiliser Matière pour isoler le film métallisé. Les commandes sous chaque pièce permettent de la retourner ou de l’agrandir. Le sachet lui-même ne prend pas le focus. Utiliser la flèche pour retourner la pièce agrandie. Échap ferme la vue.
 - **Cards** compare les cinq traitements du film choisi. En mode automatique, Full Art utilise la seconde affiche si elle existe. Sélectionner une affiche impose le même visuel aux cinq cartes. Le bouton de fiche ouvre **Film Data**, avec les liens externes et les images sources. Cliquer sur une image ouvre sa résolution originale.
-- **Responsive** permet de comparer les formats de 140 à 550 pixels, limités par la largeur disponible. Le bouton bicolore change le fond. Le zoom, le retournement et les sélections restent accessibles sans survol.
+- **Responsive** permet de comparer les formats de 140 à 550 pixels, limités par la largeur disponible. Le thème se règle dans Profil. Le zoom, le retournement et les sélections restent accessibles sans survol.
 
 ## Transférer les composants
 
@@ -40,14 +60,7 @@ Les tests démarrent le serveur de production sur le port 3210 avec l’échanti
 
 ## Reprendre avec Git
 
-L’archive contient un dépôt Git local sur main. Après extraction, vérifier avec `git status`. Pour créer un dépôt privé depuis une machine dont GitHub CLI possède les droits, exécuter les commandes suivantes dans ce dossier.
-
-```sh
-gh auth login
-gh repo create CinemaTCG-Studio --private --source=. --remote=origin --push
-```
-
-Sauter la connexion si le bon compte est déjà actif. Sur l’autre machine, cloner l’URL renvoyée, lancer `npm ci` et recréer le fichier local du jeton. Les secrets ne sont pas suivis dans Git.
+La V6 avant ajout des comptes correspond au commit `9e07065` du [dépôt GitHub](https://github.com/elliot-git-fr/CINEMATCG). Pour reprendre une version, ouvrir son dossier, lancer `npm ci` et recréer le fichier local du jeton si nécessaire.
 
 ## Sources et limites
 
@@ -65,4 +78,4 @@ Consulter aussi le [cahier de fabrication](DIRECTION.md), le [relevé des liens]
 
 Dans Boosters, sélectionner **Ouvrir** sous une série, puis **Ouvrir le booster**. Cliquer sur la carte ou utiliser le bouton suivant pour avancer. Échap ferme la simulation. Les cinq cartes restent consultables ensemble à la fin du tirage.
 
-Pour le transfert, passer à `Opening` les propriétés `index` (série à partir de zéro), `films` et `config` (résultat de `catalogue()`). Le composant importe sa feuille de style. Conserver les variables de thème de `.studio` et les styles de base du dialogue. Les 16 références supplémentaires de `data/opening.json` fournissent les rectos réservés au simulateur. Les affiches nécessitent un accès réseau à TMDB. La composition des séries se règle dans `data/draw.ts`.
+Pour le transfert, passer à `Opening` les propriétés `index` (série à partir de zéro), `films` et `config` (résultat de `catalogue()`). Le composant importe sa feuille de style. Conserver les variables de thème de `.studio` et les styles de base du dialogue. Les 160 références supplémentaires de `data/opening.json` proviennent de l’export TMDB Asaniczka et complètent la collection et les tirages. Film Data et le laboratoire Identity conservent les 20 fiches enrichies. Les affiches nécessitent un accès réseau à TMDB. La composition des séries se règle dans `data/series.json`.

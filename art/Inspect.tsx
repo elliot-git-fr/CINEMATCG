@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState, type ReactNode } from "react";
+import { useText } from "./context";
 import { hover } from "./hover";
 export function Inspect({
   action,
@@ -16,6 +17,7 @@ export function Inspect({
   initial?: boolean;
   booster?: boolean;
 }) {
+  const t = useText();
   const [back, flip] = useState(initial);
   const dialog = useRef<HTMLDialogElement>(null);
   const [big, zoom] = useState(false);
@@ -46,7 +48,10 @@ export function Inspect({
     return (
       <button
         className="object"
-        aria-label={(large ? "Retourner " : "Agrandir ") + label}
+        aria-label={
+          (large ? t("Retourner ", "Flip ") : t("Agrandir ", "Enlarge ")) +
+          label
+        }
         onClick={large ? turn : open}
         {...hover}
       >
@@ -59,7 +64,11 @@ export function Inspect({
     dialog.current?.showModal();
   }
   const toggle = (
-    <button className="icon" title={"Retourner " + label} onClick={turn}>
+    <button
+      className="icon"
+      title={t("Retourner ", "Flip ") + label}
+      onClick={turn}
+    >
       <svg
         width="20"
         height="20"
@@ -109,7 +118,7 @@ export function Inspect({
               {toggle}
               <button
                 className="icon"
-                aria-label="Fermer"
+                aria-label={t("Fermer", "Close")}
                 onClick={() => dialog.current?.close()}
               >
                 ×
