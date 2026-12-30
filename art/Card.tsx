@@ -1,3 +1,4 @@
+import { useText } from "./context";
 import { useState } from "react";
 import { finishes } from "./tokens";
 import { Mark } from "./Print";
@@ -19,10 +20,14 @@ export function Poster({
   size: string;
 }) {
   const [failed, setFailed] = useState(false);
+  const [retry, again] = useState("");
+  const t = useText();
   if (failed)
     return (
-      <span role="img" aria-label={alt}>
-        Visuel indisponible
+      <span role="img" aria-label={alt} className="posterFallback">
+        {alt}
+        <br />
+        {t("Affiche indisponible", "Poster unavailable")}
       </span>
     );
   return (
@@ -30,13 +35,31 @@ export function Poster({
       loading={eager ? "eager" : "lazy"}
       alt={alt}
       sizes={size}
-      src={image(config, path, 500, wide)}
-      srcSet={(wide ? config.backdrop_sizes : config.poster_sizes)
-        .filter((s) => s.startsWith("w"))
-        .map((s) => config.secure_base_url + s + path + " " + s.slice(1) + "w")
-        .concat(image(config, path, 9999, wide) + " 1800w")
-        .join(", ")}
-      onError={() => setFailed(true)}
+      src={retry || image(config, path, 500, wide)}
+      srcSet={
+        retry
+          ? undefined
+          : (wide ? config.backdrop_sizes : config.poster_sizes)
+              .filter((s) => s.startsWith("w"))
+              .map(
+                (s) =>
+                  config.secure_base_url + s + path + " " + s.slice(1) + "w",
+              )
+              .concat(image(config, path, 9999, wide) + " 1800w")
+              .join(", ")
+      }
+      onError={(e) => {
+        if (retry) setFailed(true);
+        else
+          again(
+            image(
+              config,
+              path,
+              e.currentTarget.currentSrc.includes("/w500/") ? 342 : 500,
+              wide,
+            ),
+          );
+      }}
     />
   );
 }

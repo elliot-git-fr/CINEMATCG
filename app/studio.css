@@ -94,15 +94,6 @@ nav button[aria-pressed="true"],
 nav button:hover {
   color: var(--ink);
 }
-nav button[aria-pressed="true"]:after {
-  content: "";
-  position: absolute;
-  bottom: -1px;
-  height: 3px;
-  background: var(--ink);
-  left: 0;
-  right: 0;
-}
 .icon {
   display: grid;
   place-items: center;
@@ -872,17 +863,6 @@ button:disabled {
   display: block;
   margin-top: 10px;
 }
-.missingCard article > .object {
-  opacity: 0.68;
-  filter: grayscale(0.8);
-  transition:
-    opacity 0.3s,
-    filter 0.3s;
-}
-.missingCard article > .object:hover {
-  opacity: 1;
-  filter: none;
-}
 @media (max-width: 1150px) {
   .editions,
   .shelf {
@@ -1015,4 +995,346 @@ button:disabled {
 .studio .filmLabel small {
   display: block;
   margin-bottom: 3px;
+}
+nav {
+  position: relative;
+}
+nav > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 3px;
+  pointer-events: none;
+  background: var(--ink);
+  border-radius: 1px;
+  transition:
+    transform 0.43s cubic-bezier(0.22, 0.78, 0.2, 1),
+    width 0.36s cubic-bezier(0.22, 0.78, 0.2, 1);
+}
+nav button {
+  transition: color 0.22s;
+}
+.prefRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  max-width: 340px;
+}
+.prefRow .picker {
+  width: 136px;
+}
+.picker,
+.choice,
+.socials button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+}
+.picker,
+.socials button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  transition:
+    border-color 0.22s,
+    background 0.22s;
+}
+.picker svg {
+  flex-shrink: 0;
+  transition: transform 0.28s;
+}
+.picker[data-state="open"] svg {
+  transform: rotate(180deg);
+}
+.picker:hover,
+.picker[data-state="open"],
+.socials button:hover {
+  border-color: var(--muted);
+}
+.picker span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.choices {
+  z-index: 90;
+  min-width: max(var(--radix-select-trigger-width), 145px);
+  max-width: var(--radix-select-content-available-width);
+  max-height: var(--radix-select-content-available-height);
+  padding: 5px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow:
+    0 12px 35px #0f10151a,
+    0 2px 6px #10111409;
+  border-radius: 11px;
+  animation: pickerIn 0.18s ease-out;
+  transform-origin: var(--radix-select-content-transform-origin);
+}
+@keyframes pickerIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(-4px);
+  }
+}
+.choice {
+  padding: 11px 12px;
+  border-radius: 6px;
+  outline: none;
+  cursor: pointer;
+  min-height: 40px;
+}
+.choice[data-highlighted] {
+  background: var(--panel);
+}
+.choice[data-state="checked"] {
+  font-weight: 620;
+}
+.socials {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.socials button {
+  justify-content: center;
+  gap: 9px;
+  font-weight: 550;
+  padding: 0 4px;
+}
+.socials button[aria-disabled="true"] {
+  cursor: help;
+  color: var(--muted);
+}
+.offline {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 12px;
+  margin-top: -9px;
+}
+.or {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--muted);
+  font: 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.or:before,
+.or:after {
+  content: "";
+  flex: 1;
+  background: var(--line);
+  height: 1px;
+}
+.libraryHead {
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.libraryHead .stats {
+  margin-right: auto;
+}
+.filters {
+  grid-template-columns: minmax(160px, 1fr) repeat(4, auto);
+}
+.filters input {
+  border-radius: 8px;
+}
+.filters .picker {
+  min-width: 120px;
+}
+.albumEntry {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  min-width: 0;
+}
+.albumEntry .object {
+  width: 94%;
+  margin: 0 auto 24px;
+  cursor: pointer;
+}
+.albumEntry .physical {
+  pointer-events: none;
+}
+.albumEntry strong {
+  font-size: clamp(16px, 1.3vw, 22px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 6px 0 12px;
+}
+.albumMeta,
+.track,
+.bookTop {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+}
+.track {
+  margin-top: auto;
+  gap: 4px;
+}
+.track span {
+  background: var(--line);
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+}
+.track span[data-owned="true"] {
+  background: var(--ink);
+}
+.track small {
+  margin-left: 7px;
+  color: var(--ink);
+}
+.albumEntry small {
+  font-size: 11px;
+}
+.ownership {
+  margin-top: 11px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.collected .ownership {
+  color: var(--ink);
+  font-weight: 550;
+}
+.filmBook {
+  width: min(94vw, 1480px);
+  max-width: none;
+  max-height: 94dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.filmBook::backdrop {
+  background: #12131477;
+  backdrop-filter: blur(8px);
+}
+.bookContent {
+  padding: clamp(16px, 3vw, 54px);
+}
+.bookTop .icon {
+  border: 1px solid var(--line);
+}
+.bookContent h2 {
+  font-size: clamp(30px, 3.8vw, 60px);
+  letter-spacing: -0.06em;
+  margin: 10px 0;
+}
+.shelf.variants {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 28px 0 0;
+  padding-top: 34px;
+  border-top: 1px solid var(--line);
+  animation: pickerIn 0.24s ease-out;
+}
+.filmBook .shelf .caption strong {
+  font-size: clamp(14px, 1.2vw, 21px);
+}
+.posterFallback {
+  text-align: center;
+  font-size: 5cqw;
+  line-height: 1.35;
+  padding: 9%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 980px) {
+  .filters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .filters input {
+    grid-column: span 4;
+  }
+  .shelf.variants {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .socials button {
+    font-size: 13px;
+    gap: 5px;
+  }
+}
+@media (max-width: 740px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filters input {
+    grid-column: span 2;
+    font-size: 16px;
+  }
+  .picker {
+    padding: 0 10px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .shelf.variants:not(.per1) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bookTop {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .bookTop small {
+    font-size: 10px;
+  }
+  .bookTop .pages {
+    gap: 7px;
+  }
+  .bookTop .pages button {
+    width: 32px;
+    height: 32px;
+  }
+  .libraryHead .modes {
+    flex: 1;
+    min-width: 135px;
+  }
+  .libraryHead .modes:last-child {
+    flex: 1.35;
+    min-width: 165px;
+  }
+  .libraryHead {
+    gap: 14px;
+  }
+  .prefRow {
+    max-width: none;
+  }
+  nav > i {
+    height: 2px;
+  }
+}
+@media (max-width: 420px) {
+  .socials button {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 59px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  nav > i,
+  .picker svg {
+    transition: none;
+  }
+  .choices,
+  .shelf.variants {
+    animation: none;
+  }
 }

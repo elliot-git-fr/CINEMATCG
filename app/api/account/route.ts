@@ -1,10 +1,12 @@
+import { providers } from "../../../server/social";
 import { NextRequest, NextResponse } from "next/server";
 import { randomBytes, randomInt } from "node:crypto";
 import QRCode from "qrcode";
 import {
   database,
   limited,
-  token,
+  cookie,
+  issueSession,
   digest,
   hash,
   equal,
@@ -13,8 +15,7 @@ import {
 } from "../../../server/accounts";
 import { deal, keyOf } from "../../../data/draw";
 export const runtime = "nodejs";
-const cookie = "cinetype_session";
-const ttl = 604800;
+
 function response(body: object, status = 200) {
   return NextResponse.json(body, {
     status,
@@ -41,7 +42,15 @@ function state(u?: User) {
     .prepare("SELECT * FROM cards WHERE name=?")
     .all(u.name);
   return {
-    user: { name: u.name, mfa: !!u.otp, lang: u.lang, theme: u.theme },
+    user: {
+      provider: database()
+        .prepare("SELECT provider FROM identities WHERE name=?")
+        .get(u.name)?.provider,
+      name: u.name,
+      mfa: !!u.otp,
+      lang: u.lang,
+      theme: u.theme,
+    },
     inventory: Object.fromEntries(
       cards.map((c) => [c.code, { qty: c.qty, at: c.at }]),
     ),
@@ -57,7 +66,7 @@ function session(req: NextRequest) {
   return { id, user };
 }
 export function GET(req: NextRequest) {
-  return response(state(session(req).user));
+  return response({ ...state(session(req).user), providers: providers() });
 }
 let hashing = 0;
 export async function POST(req: NextRequest) {
@@ -87,25 +96,13 @@ export async function POST(req: NextRequest) {
   const validPrefs =
     ["light", "dark", "auto"].includes(theme) && ["en", "fr"].includes(lang);
   function signed(u?: User, rescue?: string) {
-    const raw = token();
-    db.prepare("DELETE FROM sessions WHERE token=? OR expires<=?").run(
-      id,
-      Date.now(),
-    );
-    if (u)
-      db.prepare("INSERT INTO sessions(token,name,expires) VALUES (?,?,?)").run(
-        digest(raw),
-        u.name,
-        Date.now() + ttl * 1000,
-      );
     const res = response({ ...state(u), rescue });
-    res.cookies.set(cookie, u ? raw : "", {
-      httpOnly: true,
-      secure: origin?.startsWith("https:") || req.nextUrl.protocol === "https:",
-      sameSite: "lax",
-      path: "/",
-      maxAge: u ? ttl : 0,
-    });
+    issueSession(
+      res,
+      req,
+      u?.name,
+      origin?.startsWith("https:") || req.nextUrl.protocol === "https:",
+    );
     return res;
   }
   if (action === "logout") return signed();

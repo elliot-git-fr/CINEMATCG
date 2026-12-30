@@ -1,8 +1,12 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { TOTP, Secret } from "otpauth";
 import { randomUUID } from "node:crypto";
 import films from "../data/sample.json";
 import { catalogue } from "../data/draw";
+async function choose(page: Page, name: string, option: string) {
+  await page.getByRole("combobox", { name, exact: true }).click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+}
 test("180 films uniques, 30 par série", () => {
   const all = catalogue(films);
   expect(new Set(all.map((r) => r.film.id)).size).toBe(180);
@@ -27,9 +31,9 @@ test("Compte, double facteur et récupération", async ({ page, request }) => {
     .locator(".rescue code")
     .innerText({ timeout: 15000 });
   await page.getByText("Code sauvegardé").click();
-  await page.locator(".settings select").first().selectOption("en");
+  await choose(page, "Langue", "English");
   await expect(page.locator("h1")).toHaveText("Profile");
-  await page.locator(".settings select").last().selectOption("dark");
+  await choose(page, "Theme", "Carbon");
   await expect(page.locator(".studio")).toHaveClass(/dark/);
   await page.locator(".security button").first().click();
   await page.locator("[name=password]").fill(password);
@@ -74,13 +78,18 @@ test("Collection invité et filtres", async ({ page }) => {
   await page.keyboard.press("Escape");
   await page.reload();
   await page.locator("nav").getByText("Collection").click();
-  await page.getByLabel("Statut").selectOption("1");
+  await page
+    .locator(".libraryHead")
+    .getByText("Cartes", { exact: true })
+    .last()
+    .click();
+  await choose(page, "Statut", "Obtenues");
   await expect(page.locator(".shelf article")).toHaveCount(5);
-  await page.getByLabel("Série", { exact: true }).selectOption("2");
+  await choose(page, "Série", "Science Fiction");
   await expect(page.locator(".shelf article")).toHaveCount(5);
-  await page.getByLabel("Rareté", { exact: true }).selectOption("5");
+  await choose(page, "Rareté", "Full Art");
   await expect(page.locator(".shelf article")).toHaveCount(1);
-  await page.getByLabel("Statut").selectOption("0");
+  await choose(page, "Statut", "Toutes");
   for (const n of [1, 3, 6, 12, 24]) {
     await page
       .locator(".libraryHead")
@@ -91,4 +100,31 @@ test("Collection invité et filtres", async ({ page }) => {
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(375);
   }
+});
+
+test("Album, état des variantes et retour du zoom", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "ct.guest",
+      JSON.stringify({ "37165-2": { qty: 2, at: 1 } }),
+    ),
+  );
+  await page.goto("/studio");
+  await page.locator("nav").getByText("Collection").click();
+  await page.getByRole("searchbox").fill("Truman");
+  await expect(page.locator(".albumEntry")).toHaveCount(1);
+  await page.locator(".albumEntry").click();
+  await expect(page.locator(".variants article")).toHaveCount(5);
+  await expect(page.locator(".variants .collected")).toContainText("Gold");
+  await expect(page.locator(".variants .missingCard")).toHaveCount(4);
+  const face = page.locator(".variants .missingCard article > .object").first();
+  await expect(face).toHaveCSS("filter", "none");
+  await expect(face).toHaveCSS("opacity", "1");
+  await face.click();
+  await page.locator(".variants dialog[open] [aria-label=Fermer]").click();
+  await expect(page.locator(".filmBook[open] h2")).toHaveText(
+    "The Truman Show",
+  );
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".filmBook")).not.toBeVisible();
 });

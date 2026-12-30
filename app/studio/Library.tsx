@@ -1,4 +1,6 @@
-import { useState, type CSSProperties } from "react";
+import { Picker } from "./Picker";
+import { hover } from "../../art/hover";
+import { useRef, useState, type CSSProperties } from "react";
 import { catalogue, keyOf } from "../../data/draw";
 import { series, finishes } from "../../art/tokens";
 import { Booster } from "../../art/Booster";
@@ -54,6 +56,10 @@ export function Library({
     [ownership, own] = useState(0),
     [q, search] = useState(""),
     [finish, select] = useState(-1);
+  const [view, setView] = useState(0),
+    [chosen, pick] = useState<number | null>(null);
+  const book = useRef<HTMLDialogElement>(null);
+  const album = view === 0;
   const per = [1, 3, 6, 12, 24][size];
   const rows = catalogue(films).flatMap((row) =>
     finishes.map((_, finish) => {
@@ -208,7 +214,18 @@ export function Library({
           b.qty - a.qty,
         ][sort],
     );
-  const pages = Math.max(1, Math.ceil(found.length / per)),
+  const unique = new Set<number>();
+  const filmsFound = found.filter((row) => {
+    if (unique.has(row.index)) return false;
+    unique.add(row.index);
+    return true;
+  });
+  const results = album ? filmsFound : found;
+  const variants = (index: number) =>
+    rows.slice(index * finishes.length, (index + 1) * finishes.length);
+  const focus = filmsFound.findIndex((r) => r.index === chosen);
+  const selected = filmsFound[focus];
+  const pages = Math.max(1, Math.ceil(results.length / per)),
     p = Math.min(page, pages - 1);
   function dropdown(
     label: string,
@@ -217,21 +234,95 @@ export function Library({
     update: (n: number) => void,
   ) {
     return (
-      <select
-        aria-label={label}
+      <Picker
+        label={label}
+        items={items}
         value={value}
-        onChange={(e) => {
+        change={(i) => {
           move(0);
-          update(+e.target.value);
+          update(i);
+        }}
+      />
+    );
+  }
+  function card(r: (typeof rows)[number], detail = false) {
+    return (
+      <div key={r.key} className={r.qty ? "collected" : "missingCard"}>
+        <Inspect
+          label={finishes[r.finish]}
+          caption={
+            detail
+              ? "CT / " + String(r.index + 1).padStart(3, "0")
+              : r.film.title
+          }
+          render={(back, large) => (
+            <Card
+              {...r}
+              config={config}
+              poster={-1}
+              back={back}
+              large={large || per === 1}
+            />
+          )}
+        />
+        <div className="ownership">
+          <span aria-hidden>{r.qty ? "✓" : "○"}</span>
+          {r.qty
+            ? t("Obtenue", "Collected") + " ×" + r.qty
+            : t("Manquante", "Missing")}
+        </div>
+      </div>
+    );
+  }
+  function entry(row: (typeof rows)[number]) {
+    const set = variants(row.index);
+    const have = set.filter((item) => item.qty > 0);
+    const cover = finish >= 0 ? row : have.at(-1) || set[0];
+    return (
+      <button
+        className="albumEntry"
+        key={row.index}
+        aria-label={row.film.title + " · " + have.length + " / 5"}
+        onClick={() => {
+          pick(row.index);
+          book.current?.showModal();
         }}
       >
-        {items.map((item, i) => (
-          <option value={i} key={i}>
-            {item}
-          </option>
-        ))}
-      </select>
+        <div className="object" {...hover}>
+          <div className="physical">
+            <Card
+              {...cover}
+              config={config}
+              poster={-1}
+              back={false}
+              large={per === 1}
+            />
+          </div>
+        </div>
+        <div className="albumMeta">
+          <small>CT / {String(row.index + 1).padStart(3, "0")}</small>
+          <small>{row.film.date.slice(0, 4)}</small>
+        </div>
+        <strong>{row.film.title}</strong>
+        <div className="track">
+          {set.map((item) => (
+            <span
+              key={item.key}
+              data-owned={item.qty > 0}
+              title={finishes[item.finish] + " · " + item.qty}
+              aria-label={finishes[item.finish] + " ×" + item.qty}
+            />
+          ))}
+          <small>{have.length} / 5</small>
+        </div>
+      </button>
     );
+  }
+  function turn(step: number) {
+    const pos = (focus + step + filmsFound.length) % filmsFound.length;
+    pick(filmsFound[pos].index);
+    move(Math.floor(pos / per));
+    book.current?.scrollTo(0, 0);
   }
   const pagination = (
     <div className="pages">
@@ -258,6 +349,14 @@ export function Library({
     <>
       <div className="libraryHead">
         {stats}
+        <Slide
+          items={["Album", t("Cartes", "Cards")]}
+          value={view}
+          select={(n) => {
+            setView(n);
+            move(0);
+          }}
+        />
         <Slide
           items={["1", "3", "6", "12", "24"]}
           value={size}
@@ -317,37 +416,82 @@ export function Library({
       </div>
       <div className="sectionTitle">
         <small>
-          {found.length} {t("cartes", "cards")}
+          {results.length} {album ? t("films", "films") : t("cartes", "cards")}
         </small>
         {pagination}
       </div>
       {!found.length ? (
         <p>{t("Aucune carte pour ces critères.", "No matching cards.")}</p>
       ) : (
-        <div className={"shelf per" + per}>
-          {found.slice(p * per, p * per + per).map((r) => (
-            <div className={r.qty ? "collected" : "missingCard"} key={r.key}>
-              <Inspect
-                label={finishes[r.finish] + (r.qty ? " ×" + r.qty : "")}
-                caption={r.film.title}
-                render={(back, large) => (
-                  <Card
-                    {...r}
-                    config={config}
-                    poster={-1}
-                    back={back}
-                    large={large || per === 1}
-                  />
-                )}
-              />
-              <small>
-                {series[r.series].name} ·{" "}
-                {r.qty ? t("Obtenue", "Collected") : t("Manquante", "Missing")}
-              </small>
-            </div>
-          ))}
+        <div className={"shelf per" + per + (album ? " album" : "")}>
+          {results
+            .slice(p * per, p * per + per)
+            .map((row) => (album ? entry(row) : card(row)))}
         </div>
       )}
+      <dialog
+        ref={book}
+        className="filmBook"
+        aria-label={selected?.film.title}
+        onClose={(e) => {
+          if (e.currentTarget === e.target) pick(null);
+        }}
+        onClick={(e) => {
+          if (e.target === book.current) book.current.close();
+        }}
+        onKeyDown={(e) => {
+          if (book.current?.querySelector("dialog[open]")) return;
+          if (e.key === "ArrowLeft") turn(-1);
+          if (e.key === "ArrowRight") turn(1);
+        }}
+      >
+        {selected && (
+          <div className="bookContent">
+            <div className="bookTop">
+              <small>
+                {series[selected.series].name}　/　
+                {selected.film.date.slice(0, 4)}
+              </small>
+              <button
+                className="icon"
+                aria-label={t("Fermer", "Close")}
+                onClick={() => book.current?.close()}
+              >
+                ×
+              </button>
+            </div>
+            <h2>{selected.film.title}</h2>
+            <div className="bookTop">
+              <small>
+                {variants(selected.index).filter((v) => v.qty > 0).length} / 5　
+                {t("variantes obtenues", "variants collected")}
+              </small>
+              {filmsFound.length > 1 && (
+                <div className="pages">
+                  <button
+                    aria-label={t("Film précédent", "Previous film")}
+                    onClick={() => turn(-1)}
+                  >
+                    ←
+                  </button>
+                  <small>
+                    {focus + 1} / {filmsFound.length}
+                  </small>
+                  <button
+                    aria-label={t("Film suivant", "Next film")}
+                    onClick={() => turn(1)}
+                  >
+                    →
+                  </button>
+                </div>
+              )}
+            </div>
+            <div className="shelf variants" key={selected.index}>
+              {variants(selected.index).map((row) => card(row, true))}
+            </div>
+          </div>
+        )}
+      </dialog>
       {pages > 1 && pagination}
     </>
   );

@@ -1,3 +1,4 @@
+import type { NextRequest, NextResponse } from "next/server";
 import { DatabaseSync } from "node:sqlite";
 import {
   createHash,
@@ -23,6 +24,8 @@ export function database() {
   key = readFileSync(path);
   db = new DatabaseSync(join(dir, "studio.sqlite"));
   db.exec(`PRAGMA busy_timeout=5000;
+ CREATE TABLE IF NOT EXISTS identities(provider TEXT,subject TEXT,name TEXT UNIQUE,PRIMARY KEY(provider,subject));
+ CREATE TABLE IF NOT EXISTS flows(state TEXT PRIMARY KEY,binding TEXT,provider TEXT,nonce TEXT,verifier TEXT,expiry INTEGER);
  CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY,pass TEXT NOT NULL,rescue TEXT NOT NULL,otp TEXT,last INTEGER DEFAULT 0,lang TEXT,theme TEXT);
  CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,name TEXT,expires INTEGER,pending TEXT,until INTEGER);
  CREATE TABLE IF NOT EXISTS cards(name TEXT,code TEXT,qty INTEGER,at INTEGER,PRIMARY KEY(name,code));
@@ -104,4 +107,33 @@ export function verify(
   if (delta === null) return 0;
   const step = Math.floor(timestamp / 30000) + delta;
   return step > last ? step : 0;
+}
+
+export const cookie = "cinetype_session";
+export function issueSession(
+  res: NextResponse,
+  req: NextRequest,
+  name: string | undefined,
+  secure: boolean,
+) {
+  const ttl = 604800,
+    raw = token(),
+    db = database();
+  db.prepare("DELETE FROM sessions WHERE token=? OR expires<=?").run(
+    digest(req.cookies.get(cookie)?.value || ""),
+    Date.now(),
+  );
+  if (name)
+    db.prepare("INSERT INTO sessions(token,name,expires) VALUES (?,?,?)").run(
+      digest(raw),
+      name,
+      Date.now() + ttl * 1000,
+    );
+  res.cookies.set(cookie, name ? raw : "", {
+    httpOnly: true,
+    secure,
+    sameSite: "lax",
+    path: "/",
+    maxAge: name ? ttl : 0,
+  });
 }

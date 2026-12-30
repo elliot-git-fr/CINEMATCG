@@ -1,7 +1,13 @@
 "use client";
 import { useState, useEffect, type FormEvent } from "react";
 import { collect, deal, type Piece, type Inventory } from "../../data/draw";
-type User = { name: string; mfa: boolean; lang: string; theme: string };
+type User = {
+  provider?: string;
+  name: string;
+  mfa: boolean;
+  lang: string;
+  theme: string;
+};
 type Result = {
   user: User | null;
   inventory: Inventory;
@@ -10,7 +16,16 @@ type Result = {
   qr?: string;
   error?: string;
   pieces?: Piece[];
+  providers?: string[];
 };
+import { Picker } from "./Picker";
+import { SiApple, SiDiscord } from "react-icons/si";
+import { FcGoogle } from "react-icons/fc";
+const socials = [
+  ["google", "Google", FcGoogle],
+  ["apple", "Apple", SiApple],
+  ["discord", "Discord", SiDiscord],
+] as const;
 import { useText } from "../../art/context";
 async function request(data?: object): Promise<Result> {
   const res = await fetch(
@@ -28,6 +43,7 @@ async function request(data?: object): Promise<Result> {
   return json;
 }
 export function useAccount() {
+  const [providers, enable] = useState<string[]>([]);
   const [user, setUser] = useState<User | null>(null),
     [inventory, setInventory] = useState<Inventory>({}),
     [lang, setLang] = useState("fr"),
@@ -35,6 +51,7 @@ export function useAccount() {
     [ready, setReady] = useState(false),
     [issue, warn] = useState(false);
   function apply(data: Result) {
+    if (data.providers) enable(data.providers);
     setUser(data.user);
     setInventory(
       data.user
@@ -84,6 +101,7 @@ export function useAccount() {
     apply,
     open,
     ready,
+    providers,
     issue,
   };
 }
@@ -95,6 +113,17 @@ export function Profile({ a }: { a: Account }) {
     [message, msg] = useState(""),
     [busy, lock] = useState(false),
     [result, setResult] = useState<Partial<Result>>({});
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("auth") === "failed") {
+      msg(
+        t(
+          "Connexion interrompue. Réessayez depuis votre profil.",
+          "Sign-in interrupted. Try again from your profile.",
+        ),
+      );
+      history.replaceState(null, "", location.pathname);
+    }
+  }, []);
   const actions: Record<string, string> = {
     lost: t("Remplacer le téléphone", "Replace phone"),
     login: t("Connexion", "Sign in"),
@@ -174,10 +203,20 @@ export function Profile({ a }: { a: Account }) {
         {u && (
           <>
             <h2>{u.name}</h2>
-            <p>
-              {t("Double authentification", "Two-factor authentication")} ·{" "}
-              {u.mfa ? t("Activée", "On") : t("Désactivée", "Off")}
-            </p>
+            {u.provider ? (
+              <p>
+                {t(
+                  "Connexion et sécurité gérées par",
+                  "Sign-in and security managed by",
+                )}{" "}
+                {socials.find((s) => s[0] === u.provider)?.[1]}
+              </p>
+            ) : (
+              <p>
+                {t("Double authentification", "Two-factor authentication")} ·{" "}
+                {u.mfa ? t("Activée", "On") : t("Désactivée", "Off")}
+              </p>
+            )}
           </>
         )}
         {result.rescue ? (
@@ -201,7 +240,10 @@ export function Profile({ a }: { a: Account }) {
           </div>
         ) : u && mode === "login" ? (
           <div className="security">
-            {[u.mfa ? "disable" : "setup", "renew", "logout"].map((m) => (
+            {(u.provider
+              ? ["logout"]
+              : [u.mfa ? "disable" : "setup", "renew", "logout"]
+            ).map((m) => (
               <button key={m} onClick={() => change(m)}>
                 {actions[m]} ↗
               </button>
@@ -210,6 +252,48 @@ export function Profile({ a }: { a: Account }) {
         ) : (
           <form key={mode} onSubmit={submit}>
             <h2>{actions[mode]}</h2>
+            {mode === "login" && (
+              <>
+                <div className="socials">
+                  {socials.map(([id, name, Icon]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-disabled={!a.providers.includes(id)}
+                      onClick={() => {
+                        if (a.providers.includes(id))
+                          location.assign("/api/auth/" + id + "/start");
+                        else
+                          msg(
+                            t(
+                              "Connexion " +
+                                name +
+                                " non configurée sur ce serveur.",
+                              name +
+                                " sign-in is not configured on this server.",
+                            ),
+                          );
+                      }}
+                    >
+                      <Icon size={18} />
+                      {name}
+                    </button>
+                  ))}
+                </div>
+                {a.ready && a.providers.length < 3 && (
+                  <small className="offline">
+                    {t("À configurer", "Setup required")} ·{" "}
+                    {socials
+                      .filter(([id]) => !a.providers.includes(id))
+                      .map((s) => s[1])
+                      .join(", ")}
+                  </small>
+                )}
+                <div className="or">
+                  {t("ou par mot de passe", "or with password")}
+                </div>
+              </>
+            )}
             {!u && (
               <label>
                 {t("Nom d’utilisateur", "Username")}
@@ -333,31 +417,34 @@ export function Profile({ a }: { a: Account }) {
       </section>
       <section>
         <small>{t("Préférences", "Preferences")}</small>
-        <label>
+        <div className="prefRow">
           {t("Langue", "Language")}
-          <select
-            value={a.lang}
-            onChange={(e) =>
-              a.preferences(e.target.value, a.theme).catch(() => msg(network))
+          <Picker
+            label={t("Langue", "Language")}
+            items={["Français", "English"]}
+            value={a.lang === "en" ? 1 : 0}
+            change={(i) =>
+              a.preferences(i ? "en" : "fr", a.theme).catch(() => msg(network))
             }
-          >
-            <option value="fr">Français</option>
-            <option value="en">English</option>
-          </select>
-        </label>
-        <label>
+          />
+        </div>
+        <div className="prefRow">
           {t("Thème", "Theme")}
-          <select
-            value={a.theme}
-            onChange={(e) =>
-              a.preferences(a.lang, e.target.value).catch(() => msg(network))
+          <Picker
+            label={t("Thème", "Theme")}
+            items={[
+              t("Ivoire", "Ivory"),
+              t("Carbone", "Carbon"),
+              t("Système", "System"),
+            ]}
+            value={["light", "dark", "auto"].indexOf(a.theme)}
+            change={(i) =>
+              a
+                .preferences(a.lang, ["light", "dark", "auto"][i])
+                .catch(() => msg(network))
             }
-          >
-            <option value="light">{t("Ivoire", "Ivory")}</option>
-            <option value="dark">{t("Carbone", "Carbon")}</option>
-            <option value="auto">{t("Système", "System")}</option>
-          </select>
-        </label>
+          />
+        </div>
       </section>
     </div>
   );

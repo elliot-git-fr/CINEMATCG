@@ -79,3 +79,25 @@ Consulter aussi le [cahier de fabrication](DIRECTION.md), le [relevé des liens]
 Dans Boosters, sélectionner **Ouvrir** sous une série, puis **Ouvrir le booster**. Cliquer sur la carte ou utiliser le bouton suivant pour avancer. Échap ferme la simulation. Les cinq cartes restent consultables ensemble à la fin du tirage.
 
 Pour le transfert, passer à `Opening` les propriétés `index` (série à partir de zéro), `films` et `config` (résultat de `catalogue()`). Le composant importe sa feuille de style. Conserver les variables de thème de `.studio` et les styles de base du dialogue. Les 160 références supplémentaires de `data/opening.json` proviennent de l’export TMDB Asaniczka et complètent la collection et les tirages. Film Data et le laboratoire Identity conservent les 20 fiches enrichies. Les affiches nécessitent un accès réseau à TMDB. La composition des séries se règle dans `data/series.json`.
+
+## Album et variantes
+
+Dans **Collection**, l’album regroupe les cartes par film. Chaque segment de la jauge correspond à une finition, dans l’ordre Standard, Silver, Gold, Holo et Full Art. Les segments pleins signalent les finitions acquises. Cliquer sur un film ouvre la liste complète de ses cinq variantes, y compris les manquantes, avec le nombre d’exemplaires. Les flèches permettent de parcourir les résultats filtrés. La vue **Cartes** conserve la pagination par exemplaire distinct. Les images gardent leurs couleurs quel que soit le statut.
+
+## Connexions externes
+
+Le studio utilise le flux de code d’autorisation de chaque fournisseur. Les boutons s’activent individuellement lorsque les paramètres serveur correspondants existent. Aucune clé ne doit être placée dans le code client ou sur GitHub.
+
+1. Copier les variables nécessaires de `.env.example` dans `.env.local`. Définir `CINETYPE_ORIGIN` avec l’origine exacte utilisée dans le navigateur, par exemple `https://studio.example.com`, sans chemin. Pour les essais locaux Google et Discord, utiliser une origine de boucle locale autorisée par le fournisseur, avec le bon port. Apple impose un domaine HTTPS vérifié.
+2. Enregistrer chaque application avec son adresse de retour complète. Remplacer le domaine fictif du tableau par l’origine choisie. Ne pas ajouter de barre finale.
+3. Renseigner les identifiants côté serveur et redémarrer Node. Tester chaque connexion puis vérifier la déconnexion et le retour à la même collection. Les tests automatisés simulent les services distants.
+
+| Fournisseur | Application | Adresse de retour | Variables |
+| --- | --- | --- | --- |
+| [Google](https://console.cloud.google.com/auth/clients) | Client OAuth Web | `https://studio.example.com/api/auth/google/callback` | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+| [Apple](https://developer.apple.com/account/resources/identifiers/list/serviceId) | Services ID associé à Sign in with Apple | `https://studio.example.com/api/auth/apple/callback` | `APPLE_CLIENT_ID` (Services ID), `APPLE_CLIENT_SECRET` (JWT signé à renouveler avant expiration, jamais le fichier .p8) |
+| [Discord](https://discord.com/developers/applications) | Application OAuth2, accès identify | `https://studio.example.com/api/auth/discord/callback` | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` |
+
+L’origine doit diriger vers ce serveur avec un stockage persistant. Le retour Apple utilise un POST intersites HTTPS. Un proxy doit laisser passer ce POST et transmettre le nom d’hôte.
+
+Chaque identité externe a sa propre collection. Le rapprochement se fait sur le fournisseur et son identifiant stable. Une même adresse e-mail ne fusionne pas deux comptes. Les sessions durent sept jours. La récupération et la double authentification des comptes externes se règlent chez le fournisseur. Les comptes locaux conservent leurs propres réglages. La capture de démonstration de The Truman Show utilise un inventaire de test isolé.

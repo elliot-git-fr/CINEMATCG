@@ -2,7 +2,8 @@
 import { DrawContext, English, useText } from "../../art/context";
 import { useAccount, Profile } from "./account";
 import { Library, Slide } from "./Library";
-import { useState } from "react";
+import { Nav } from "./Nav";
+import { useState, useEffect } from "react";
 import { brand, finishes, materials, palette, series } from "../../art/tokens";
 import { Mark, Motif } from "../../art/Print";
 import { Opening } from "../../art/Opening";
@@ -212,6 +213,9 @@ export default function Studio({
     [index, pick] = useState(0),
     [poster, select] = useState(-1),
     [size, resize] = useState(300);
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has("auth")) go(8);
+  }, []);
   const f = films[index],
     card = tab === 2,
     pack = tab === 1,
@@ -231,7 +235,7 @@ export default function Studio({
                 <Mark />
                 {brand}
               </button>
-              <nav>
+              <Nav>
                 {[6, 1, 7, 4, 0, 8].map((i) => (
                   <button
                     key={i}
@@ -244,7 +248,7 @@ export default function Studio({
                     {i === 0 ? "Identity" : tabs[i]}
                   </button>
                 ))}
-              </nav>
+              </Nav>
             </div>
           </header>
           <main className="inner">
