@@ -2,6 +2,7 @@
 import { DrawContext, English, useText } from "../../art/context";
 import { useAccount, Profile } from "./account";
 import { Library, Slide } from "./Library";
+import { usePageReady } from "./usePageReady";
 import { Nav } from "./Nav";
 import { useState, useEffect } from "react";
 import { brand, finishes, materials, palette, series } from "../../art/tokens";
@@ -220,6 +221,7 @@ export default function Studio({
     card = tab === 2,
     pack = tab === 1,
     res = tab === 5;
+  const { main, ready } = usePageReady(tab, a.ready || a.issue);
   const identity = [0, 2, 3, 5];
   function change(i: number) {
     go(i);
@@ -251,7 +253,7 @@ export default function Studio({
               </Nav>
             </div>
           </header>
-          <main className="inner">
+          <main ref={main} className="inner" aria-busy={!ready}>
             {a.issue && (
               <p role="alert">
                 {t(
@@ -350,7 +352,7 @@ export default function Studio({
                         ? "grid objects cards"
                         : "grid objects series"
                   }
-                  key={tab + "-" + (pack ? 0 : mode) + "-" + index}
+                  key={tab + "-" + index}
                   style={
                     res
                       ? ({ "--width": size + "px" } as React.CSSProperties)

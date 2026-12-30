@@ -30,8 +30,7 @@
   );
 }
 .object,
-.physical,
-.turn {
+.physical {
   display: block;
   width: 100%;
   position: relative;
@@ -43,14 +42,6 @@
 }
 .physical {
   filter: drop-shadow(0 2px 2px #19160c40) drop-shadow(2px 13px 10px #20190e33);
-}
-.turn.flip {
-  animation: flip 0.28s ease-out;
-}
-@keyframes flip {
-  from {
-    transform: rotateY(82deg);
-  }
 }
 .pack,
 .card,
@@ -450,7 +441,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .turn.flip,
   .physical {
     animation: none;
     transition: none;
@@ -535,17 +525,25 @@
 .p5 .reverse h3 {
   font-size: 7.3cqw;
 }
-.wrapper .physical {
+.object .physical:has(> :is(.packRotor, .cardRotor)) {
   perspective: 1200px;
 }
 .packRotor {
   aspect-ratio: 5/8;
+}
+.cardRotor {
+  aspect-ratio: 63/88;
+}
+.packRotor,
+.cardRotor {
   transform-style: preserve-3d;
   position: relative;
 }
+.cardRotor[data-back="true"],
 .packRotor[data-back="true"] {
   transform: rotateY(180deg);
 }
+.cardSide,
 .packSide {
   position: absolute;
   inset: 0;
@@ -553,10 +551,12 @@
   backface-visibility: hidden;
   transform: translateZ(0.35px);
 }
+.cardSide + .cardSide,
 .packSide + .packSide {
   transform: rotateY(180deg) translateZ(0.35px);
 }
 @media (prefers-reduced-motion: no-preference) {
+  .cardRotor,
   .packRotor {
     transition: transform 0.58s cubic-bezier(0.36, 0.03, 0.19, 1);
   }

@@ -17,7 +17,7 @@ Pour activer l’API officielle, copier `.env.example` dans `.env.local` avec l�
 
 ## Profil et collection
 
-**Accueil** présente la progression des six séries. **Collection** affiche 1, 3, 6, 12 ou 24 cartes **par ligne**. La grille se prolonge au défilement dans les deux vues. La densité maximale est de 6 colonnes sous 650 pixels de largeur utile, de 12 sous 1000 pixels et de 24 à partir de 1000 pixels. Les filtres combinent film ou numéro, série, rareté et possession. Les doublons sont comptés par film et finition. Chaque booster ajoute cinq cartes dès la validation du lot, même si on ferme ensuite la scène.
+**Accueil** présente les films obtenus par booster. Plusieurs variantes du même film comptent pour un seul film dans cette progression. **Collection** affiche 1, 3, 6, 12 ou 24 cartes **par ligne**. La grille se prolonge au défilement dans les deux vues. La densité maximale est de 6 colonnes sous 650 pixels de largeur utile, de 12 sous 1000 pixels et de 24 à partir de 1000 pixels. Les filtres combinent film ou numéro, série, rareté et possession. Les doublons sont comptés par film et finition. Chaque booster ajoute cinq cartes dès la validation du lot, même si on ferme ensuite la scène.
 
 En mode invité, la collection et les préférences restent dans le stockage local du navigateur. Les comptes ont une collection distincte sur le serveur. Dans **Profil**, choisir la langue de l’interface et le thème. Les noms imprimés des séries et les données de films conservent leur langue d’origine.
 
@@ -84,7 +84,7 @@ Pour le transfert, passer à `Opening` les propriétés `index` (série à parti
 
 ## Album et variantes
 
-Dans **Collection**, l’album regroupe les cartes par film. Chaque segment de la jauge correspond à une finition, dans l’ordre Standard, Silver, Gold, Holo et Full Art. Les segments pleins signalent les finitions acquises. Cliquer sur un film ouvre la liste complète de ses cinq variantes, y compris les manquantes. Une pastille près de la finition indique le nombre d’exemplaires possédés. Les flèches permettent de parcourir les résultats filtrés. La vue **Cartes** présente chaque variante séparément. Les cartes manquantes restent grisées, même au survol et en grand format. Les cartes obtenues apparaissent en couleur. Les captures de la collection utilisent un inventaire de démonstration.
+Dans **Collection**, l’album présente 180 films répartis par défaut entre les six boosters. Cliquer sur une vignette de l’accueil limite la vue à un booster. Le tri **Booster** classe les films par booster puis par numéro. Chaque segment de la jauge correspond à une finition, dans l’ordre Standard, Silver, Gold, Holo et Full Art. Les segments pleins signalent les finitions acquises. Cliquer sur un film ouvre la liste complète de ses cinq variantes, y compris les manquantes. Une pastille près de la finition indique le nombre d’exemplaires possédés. Les flèches permettent de parcourir les résultats filtrés. La vue **Cartes** présente les variantes côte à côte, par film et dans l’ordre des finitions. Pour les tris par date d’obtention, quantité ou rareté, la variante la mieux classée parmi celles qui correspondent aux filtres détermine la position du film. Les cartes manquantes restent grisées, même au survol et en grand format. Les cartes obtenues apparaissent en couleur. Les captures de la collection utilisent un inventaire de démonstration.
 
 ## Connexions externes
 

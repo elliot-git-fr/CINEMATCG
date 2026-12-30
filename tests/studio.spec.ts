@@ -62,6 +62,10 @@ test("grilles et interactions", async ({ page }, info) => {
         });
         if (name === "Cards")
           await expect(page.locator(".poster img")).toHaveCount(5);
+        await expect(page.locator("main")).toHaveAttribute(
+          "aria-busy",
+          "false",
+        );
         await page.screenshot({
           path: "captures/" + name + "-" + w + ".png",
           fullPage: true,
@@ -98,23 +102,25 @@ test("100 cartes", async ({ page }) => {
   await expect(
     page.locator(".cardHead").filter({ hasText: "Cinétype" }),
   ).toHaveCount(0);
-  await expect(page.locator(".f4 .cardFoot")).toHaveCount(0);
+  await expect(
+    page.locator('.cardSide[aria-hidden="false"] .f4 .cardFoot'),
+  ).toHaveCount(0);
   await expect(page.locator(".f4 .poster img")).toHaveCSS(
     "object-fit",
     "cover",
   );
   for (let i = 0; i < 20; i++) {
     await page.locator("select").first().selectOption(String(i));
-    await expect(page.locator(".cardFoot b")).toHaveText(
-      Array(4).fill(films[i].title),
-    );
+    await expect(
+      page.locator('.cardSide[aria-hidden="false"] .cardFoot b'),
+    ).toHaveText(Array(4).fill(films[i].title));
     await page.locator(".toolbar .modes button").last().click();
-    await expect(page.locator(".synopsis b")).toHaveText(
-      Array(5).fill(films[i].director),
-    );
+    await expect(
+      page.locator('.cardSide[aria-hidden="false"] .synopsis b'),
+    ).toHaveText(Array(5).fill(films[i].director));
     expect(
       await page
-        .locator(".synopsis")
+        .locator('.cardSide[aria-hidden="false"] .synopsis')
         .first()
         .evaluate((e) => e.scrollHeight - e.clientHeight),
       films[i].title,
@@ -153,8 +159,13 @@ test("survol sans sélection et retour au repos", async ({ page }) => {
   await page.locator(".identity").getByText("Cards").click();
   const card = page.locator("article").nth(3).locator(".object").first();
   await card.hover({ position: { x: 30, y: 55 } });
-  await expect(card.locator(".glare")).toHaveCSS("opacity", "1");
-  await expect(card.locator(".diffraction")).not.toHaveCSS("transform", "none");
+  await expect(card.locator('.cardSide[aria-hidden="false"] .glare')).toHaveCSS(
+    "opacity",
+    "1",
+  );
+  await expect(
+    card.locator('.cardSide[aria-hidden="false"] .diffraction'),
+  ).not.toHaveCSS("transform", "none");
   const before = await card
     .locator(".physical")
     .evaluate((el) => getComputedStyle(el).transform);

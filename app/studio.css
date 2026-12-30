@@ -691,9 +691,6 @@ nav {
   transition: transform 0.55s;
   max-height: clamp(60px, 7vw, 140px);
 }
-.editions button:hover img {
-  transform: scale(1.06);
-}
 .editions strong {
   display: block;
   margin: 6px 0 16px;
@@ -738,10 +735,6 @@ nav {
   padding-top: 18px;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-.settings section > small {
-  display: block;
-  margin-bottom: 26px;
 }
 .settings label,
 .security,
@@ -1112,12 +1105,6 @@ nav button {
 .socials button[aria-disabled="true"] {
   cursor: help;
   color: var(--muted);
-}
-.offline {
-  letter-spacing: 0;
-  text-transform: none;
-  font-size: 12px;
-  margin-top: -9px;
 }
 .or {
   display: flex;
@@ -1519,5 +1506,104 @@ nav button {
     font-size: 10px;
     padding: 1px 3px;
     margin-left: 3px;
+  }
+}
+.studio main[aria-busy="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.studio:has(main[aria-busy="true"]) header {
+  position: relative;
+}
+.studio:has(main[aria-busy="true"]) header::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  width: 100%;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: loadingTab 2.4s 0.22s ease-out forwards;
+}
+@keyframes loadingTab {
+  to {
+    transform: scaleX(0.9);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio main[aria-busy="false"] {
+    animation: pageIn 0.2s ease-out;
+  }
+  @keyframes pageIn {
+    from {
+      opacity: 0;
+    }
+  }
+}
+.loginLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.loginLinks button {
+  font-size: clamp(12px, 1.12vw, 14px);
+  letter-spacing: -0.02em;
+  padding-block: 5px;
+  text-underline-offset: 4px;
+}
+.loginLinks button:hover {
+  text-decoration: underline;
+}
+.settings section > h2 {
+  margin-bottom: 18px;
+}
+.editions span {
+  position: relative;
+}
+.editions span::after {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  background: linear-gradient(
+    112deg,
+    transparent 34%,
+    #ffffff12 45%,
+    #ffffff52 50%,
+    transparent 62%
+  );
+  transform: translateX(-90%);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .editions button {
+    perspective: 700px;
+  }
+  .editions span,
+  .editions i {
+    transition:
+      transform 0.4s cubic-bezier(0.22, 0.74, 0.18, 1),
+      box-shadow 0.4s;
+  }
+  .editions button:is(:hover, :focus-visible) span {
+    transform: translateY(-4px) rotateY(var(--tilt, 0deg))
+      rotateX(var(--pitch, 0deg));
+    box-shadow: 0 10px 18px #13111024;
+  }
+  .editions button:is(:hover, :focus-visible) img {
+    transform: scale(1.19) translateX(var(--pan, 0%));
+  }
+  .editions button:is(:hover, :focus-visible) i {
+    transform: translate(2px, -2px);
+  }
+  .editions button:is(:hover, :focus-visible) span::after {
+    animation: foilPass 0.9s ease-out;
+  }
+  @keyframes foilPass {
+    to {
+      transform: translateX(90%);
+    }
   }
 }

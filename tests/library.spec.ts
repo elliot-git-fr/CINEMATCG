@@ -156,3 +156,41 @@ test("Album, état des variantes et retour du zoom", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(page.locator(".filmBook")).not.toBeVisible();
 });
+
+test("Les variantes restent ensemble et pivotent en collection", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "ct.guest",
+      JSON.stringify({ "37165-2": { qty: 2, at: 1 } }),
+    ),
+  );
+  await page.goto("/studio");
+  await page.locator("nav").getByText("Collection").click();
+  await page
+    .locator(".libraryHead")
+    .getByRole("button", { name: "Cartes", exact: true })
+    .click();
+  await choose(page, "Trier", "Récentes");
+  const items = page.locator(".stream .caption small");
+  await expect(items.first()).toHaveText("The Truman Show");
+  expect((await items.allTextContents()).slice(0, 5)).toEqual(
+    Array(5).fill("The Truman Show"),
+  );
+  const first = page.locator(".stream article").first();
+  const rotor = first.locator(".cardRotor");
+  await first.getByTitle("Retourner Standard").click();
+  await expect
+    .poll(() =>
+      rotor.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m11),
+    )
+    .toBeCloseTo(-1);
+  await first.getByTitle("Zoom Standard").click();
+  await first.locator("dialog .object").click();
+  await expect(first.locator("dialog .cardRotor")).toHaveAttribute(
+    "data-back",
+    "false",
+  );
+});

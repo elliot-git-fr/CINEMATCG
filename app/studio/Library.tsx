@@ -3,6 +3,7 @@ import { hover } from "../../art/hover";
 import {
   memo,
   useRef,
+  useLayoutEffect,
   useState,
   useEffect,
   type ReactNode,
@@ -129,8 +130,9 @@ export function Library({
   const book = useRef<HTMLDialogElement>(null);
   const album = view === 0;
   const head = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!head.current) return;
+    setWidth(head.current.clientWidth);
     const observer = new ResizeObserver(([entry]) =>
       setWidth(entry.contentRect.width),
     );
@@ -141,7 +143,8 @@ export function Library({
   const selectedSize = Math.min(size, options.length - 1);
   const per = options[selectedSize];
   const compact = per >= 12 || (per === 6 && width < 850);
-  const rows = catalogue(films).flatMap((row) =>
+  const movies = catalogue(films);
+  const rows = movies.flatMap((row) =>
     finishes.map((_, finish) => {
       const key = keyOf({ id: row.film.id, finish });
       return {
@@ -155,17 +158,18 @@ export function Library({
   const owned = rows.filter((r) => r.qty),
     total = owned.length,
     duplicates = owned.reduce((n, r) => n + r.qty - 1, 0);
-  const count = (i: number) => owned.filter((r) => r.series === i).length;
+  const count = (i: number) =>
+    new Set(owned.filter((r) => r.series === i).map((r) => r.index)).size;
   const stats = (
     <div className="stats">
       <div>
         <small>{t("Films", "Films")}</small>
         <b>
-          {new Set(owned.map((r) => r.index)).size} <em>/ 180</em>
+          {new Set(owned.map((r) => r.index)).size} <em>/ {movies.length}</em>
         </b>
       </div>
       <div>
-        <small>{t("Cartes", "Cards")}</small>
+        <small>{t("Variantes", "Variants")}</small>
         <b>
           {total} <em>/ {rows.length}</em>
         </b>
@@ -212,44 +216,59 @@ export function Library({
           </div>
         </section>
         <div className="sectionTitle">
-          <h2>{t("Séries", "Series")}</h2>
-          <small>01 — 06</small>
+          <h2>{t("Par booster", "By pack")}</h2>
+          <small>{t("Films obtenus", "Films collected")}</small>
         </div>
         <div className="editions">
-          {series.map((s, i) => (
-            <button
-              key={i}
-              onClick={() => {
-                setFilter(i);
-                go(7);
-              }}
-            >
-              <span style={{ background: s.base }}>
-                <img src={"/motif" + i + ".svg"} alt="" />
-              </span>
-              <small>
-                0{i + 1}　·　{count(i)} / 150
-              </small>
-              <strong>
-                {s.name}{" "}
-                <i>
-                  <svg
-                    width="13"
-                    height="13"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    aria-hidden
-                  >
-                    <path d="M2 14L14 2M4 2h10v10" />
-                  </svg>
-                </i>
-              </strong>
-              <div>
-                <div style={{ width: count(i) / 1.5 + "%" }} />
-              </div>
-            </button>
-          ))}
+          {series.map((s, i) => {
+            const filmsInPack = movies.filter((r) => r.series === i).length;
+            return (
+              <button
+                key={i}
+                onPointerMove={(e) => {
+                  if (e.pointerType === "touch") return;
+                  const el = e.currentTarget,
+                    r = el.getBoundingClientRect();
+                  const x = (e.clientX - r.left) / r.width - 0.5,
+                    y = (e.clientY - r.top) / r.height - 0.5;
+                  el.style.setProperty("--pan", x * 14 + "%");
+                  el.style.setProperty("--tilt", x * 12 + "deg");
+                  el.style.setProperty("--pitch", -y * 10 + "deg");
+                }}
+                onClick={() => {
+                  setFilter(i);
+                  go(7);
+                }}
+              >
+                <span style={{ background: s.base }}>
+                  <img src={"/motif" + i + ".svg"} alt="" />
+                </span>
+                <small>
+                  0{i + 1}　·　{count(i)} / {filmsInPack}
+                </small>
+                <strong>
+                  {s.name}{" "}
+                  <i>
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      aria-hidden
+                    >
+                      <path d="M2 14L14 2M4 2h10v10" />
+                    </svg>
+                  </i>
+                </strong>
+                <div>
+                  <div
+                    style={{ width: (count(i) * 100) / filmsInPack + "%" }}
+                  />
+                </div>
+              </button>
+            );
+          })}
         </div>
         {!a.user && (
           <p className="guest">
@@ -286,7 +305,8 @@ export function Library({
     .sort(
       (a, b) =>
         [
-          b.at - a.at || a.finish - b.finish,
+          a.series - b.series || a.index - b.index,
+          b.at - a.at,
           a.index - b.index,
           a.film.title.localeCompare(b.film.title),
           b.film.date.localeCompare(a.film.date),
@@ -294,13 +314,18 @@ export function Library({
           b.qty - a.qty,
         ][sort],
     );
-  const unique = new Set<number>();
-  const filmsFound = found.filter((row) => {
-    if (unique.has(row.index)) return false;
-    unique.add(row.index);
-    return true;
-  });
-  const results = album ? filmsFound : found;
+  // Group in rank order so the best matching variant sets the film's position.
+  const groups = new Map<number, typeof found>();
+  for (const row of found) {
+    const group = groups.get(row.index);
+    if (group) group.push(row);
+    else groups.set(row.index, [row]);
+  }
+  const ranked = [...groups.values()];
+  const filmsFound = ranked.map((group) => group[0]);
+  const results = album
+    ? filmsFound
+    : ranked.flatMap((group) => group.sort((a, b) => a.finish - b.finish));
   const variants = (index: number) =>
     rows.slice(index * finishes.length, (index + 1) * finishes.length);
   const focus = filmsFound.findIndex((r) => r.index === chosen);
@@ -443,6 +468,7 @@ export function Library({
         {dropdown(
           t("Trier", "Sort"),
           [
+            t("Booster", "Pack"),
             t("Récentes", "Recent"),
             t("Numéro", "Number"),
             t("Titre", "Title"),
@@ -456,7 +482,8 @@ export function Library({
       </div>
       <div className="sectionTitle">
         <small>
-          {results.length} {album ? t("films", "films") : t("cartes", "cards")}
+          {filmsFound.length} {filmsFound.length === 1 ? "film" : "films"}
+          {!album && " · " + results.length + t(" variantes", " variants")}
         </small>
         <small className="legend">
           {t(

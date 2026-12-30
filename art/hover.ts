@@ -34,8 +34,7 @@ function follow(root: HTMLElement) {
       last = 0;
     }
     const shines = body.querySelectorAll<HTMLElement>(".glare");
-    const spectrum = body.querySelector<HTMLElement>(".diffraction");
-    if (spectrum)
+    for (const spectrum of body.querySelectorAll<HTMLElement>(".diffraction"))
       spectrum.style.transform =
         active || !settled ? `rotate(${x * 41 + y * 29}deg)` : "";
     if (settled && !active) {

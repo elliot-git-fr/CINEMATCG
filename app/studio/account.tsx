@@ -199,7 +199,6 @@ export function Profile({ a }: { a: Account }) {
   return (
     <div className="settings">
       <section>
-        <small>{t("Compte", "Account")}</small>
         {u && (
           <>
             <h2>{u.name}</h2>
@@ -280,15 +279,6 @@ export function Profile({ a }: { a: Account }) {
                     </button>
                   ))}
                 </div>
-                {a.ready && a.providers.length < 3 && (
-                  <small className="offline">
-                    {t("À configurer", "Setup required")} ·{" "}
-                    {socials
-                      .filter(([id]) => !a.providers.includes(id))
-                      .map((s) => s[1])
-                      .join(", ")}
-                  </small>
-                )}
                 <div className="or">
                   {t("ou par mot de passe", "or with password")}
                 </div>
@@ -391,7 +381,7 @@ export function Profile({ a }: { a: Account }) {
               {actions[mode]}
             </button>
             {mode === "login" ? (
-              <>
+              <div className="loginLinks">
                 <button type="button" onClick={() => change("register")}>
                   {actions.register}
                 </button>
@@ -401,7 +391,7 @@ export function Profile({ a }: { a: Account }) {
                 <button type="button" onClick={() => change("reset")}>
                   {t("Mot de passe oublié ?", "Forgot password?")}
                 </button>
-              </>
+              </div>
             ) : (
               <button
                 type="button"
@@ -416,7 +406,7 @@ export function Profile({ a }: { a: Account }) {
         {message && <p role="alert">{message}</p>}
       </section>
       <section>
-        <small>{t("Préférences", "Preferences")}</small>
+        <h2>{t("Préférences", "Preferences")}</h2>
         <div className="prefRow">
           {t("Langue", "Language")}
           <Picker

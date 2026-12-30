@@ -25,31 +25,24 @@ export function Inspect({
   useEffect(() => flip(initial), [initial]);
   const dialog = useRef<HTMLDialogElement>(null);
   const [big, zoom] = useState(false);
-  const [turned, setTurned] = useState(false);
+
   function turn() {
-    setTurned(true);
     flip(!back);
   }
   function surface(large: boolean) {
     const piece = (
       <div className="physical">
-        {booster ? (
-          <div className="packRotor" data-back={back}>
-            {[false, true].map((side) => (
-              <div
-                key={String(side)}
-                className="packSide"
-                aria-hidden={side !== back}
-              >
-                {render(side, large)}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className={turned ? "turn flip" : "turn"} key={String(back)}>
-            {render(back, large)}
-          </div>
-        )}
+        <div className={booster ? "packRotor" : "cardRotor"} data-back={back}>
+          {[false, true].map((side) => (
+            <div
+              key={String(side)}
+              className={booster ? "packSide" : "cardSide"}
+              aria-hidden={side !== back}
+            >
+              {render(side, large)}
+            </div>
+          ))}
+        </div>
       </div>
     );
     if (booster)

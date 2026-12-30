@@ -69,6 +69,7 @@ function Session({
   );
   useEffect(() => silence, []);
   const total = count * packSize;
+  const packLabel = (n: number) => n + (n === 1 ? " booster" : " boosters");
   const [failed, fail] = useState(false);
   const [cards, setCards] = useState<ReturnType<typeof draw>>([]);
   const [current, show] = useState(-1);
@@ -399,9 +400,14 @@ function Session({
                   aria-pressed={count === n}
                   onClick={() => choose(n)}
                 >
-                  {n} {n === 1 ? "booster" : "boosters"}
+                  {packLabel(n)}
                 </button>
               ))}
+              <span className="batchInk" aria-hidden="true">
+                {packCounts.map((n) => (
+                  <span key={n}>{packLabel(n)}</span>
+                ))}
+              </span>
             </div>
           )}
           {failed && (

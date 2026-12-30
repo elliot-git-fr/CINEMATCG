@@ -97,3 +97,34 @@ test("Lot de cinq boosters, ouverture tactile et son coupé", async ({
     ),
   ).toBe(25);
 });
+
+test("Le sélecteur conserve ses trois libellés pendant le glissement", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/studio");
+  await page.locator("nav").getByText("Boosters").click();
+  await page.getByLabel("Ouvrir Animation").click();
+  const picker = page.locator(".batchPicker");
+  for (const [index, other] of [
+    [1, 2],
+    [2, 0],
+    [0, 1],
+  ]) {
+    await picker.locator("button").nth(index).click();
+    await expect(picker.locator("button").nth(other)).toHaveCSS(
+      "mix-blend-mode",
+      "normal",
+    );
+    await expect(picker.locator(".batchInk")).not.toHaveCSS(
+      "clip-path",
+      "none",
+    );
+    await expect(picker.locator("button")).toHaveText([
+      "1 booster",
+      "5 boosters",
+      "10 boosters",
+    ]);
+  }
+});
