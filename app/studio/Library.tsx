@@ -1,6 +1,13 @@
 import { Picker } from "./Picker";
 import { hover } from "../../art/hover";
-import { useRef, useState, type CSSProperties } from "react";
+import {
+  memo,
+  useRef,
+  useState,
+  useEffect,
+  type ReactNode,
+  type CSSProperties,
+} from "react";
 import { catalogue, keyOf } from "../../data/draw";
 import { series, finishes } from "../../art/tokens";
 import { Booster } from "../../art/Booster";
@@ -32,6 +39,66 @@ export function Slide({
     </div>
   );
 }
+const densities = [1, 3, 6, 12, 24];
+type RenderRange = (start: number, end: number) => ReactNode;
+// Preserve already rendered cards when extending the wall.
+const Block = memo(function Block({
+  start,
+  step,
+  render,
+}: {
+  start: number;
+  step: number;
+  render: RenderRange;
+}) {
+  return <>{render(start, start + step)}</>;
+});
+// Extend the current grid before the last visible rows enter the viewport.
+function Continuous({
+  columns,
+  album,
+  total,
+  render,
+}: {
+  columns: number;
+  album: boolean;
+  total: number;
+  render: RenderRange;
+}) {
+  const increment = Math.max(12, columns * 6);
+  const [limit, extend] = useState(increment);
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const target = end.current;
+    if (!target || limit >= total) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) extend(limit + increment);
+      },
+      { rootMargin: "850px 0px" },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [limit, total, increment]);
+  return (
+    <>
+      <div
+        className={"shelf stream per" + columns + (album ? " album" : "")}
+        style={{ "--columns": columns } as CSSProperties}
+      >
+        {Array.from({ length: Math.ceil(limit / increment) }, (_, i) => (
+          <Block
+            key={i}
+            start={i * increment}
+            step={increment}
+            render={render}
+          />
+        ))}
+      </div>
+      {limit < total && <div className="loadEdge" ref={end} aria-hidden />}
+    </>
+  );
+}
 export function Library({
   account: a,
   films,
@@ -51,7 +118,7 @@ export function Library({
 }) {
   const t = useText();
   const [size, resize] = useState(2),
-    [page, move] = useState(0),
+    [width, setWidth] = useState(0),
     [sort, order] = useState(0),
     [ownership, own] = useState(0),
     [q, search] = useState(""),
@@ -60,7 +127,19 @@ export function Library({
     [chosen, pick] = useState<number | null>(null);
   const book = useRef<HTMLDialogElement>(null);
   const album = view === 0;
-  const per = [1, 3, 6, 12, 24][size];
+  const head = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!head.current) return;
+    const observer = new ResizeObserver(([entry]) =>
+      setWidth(entry.contentRect.width),
+    );
+    observer.observe(head.current);
+    return () => observer.disconnect();
+  }, [home]);
+  const options = densities.slice(0, width >= 1000 ? 5 : width >= 650 ? 4 : 3);
+  const selectedSize = Math.min(size, options.length - 1);
+  const per = options[selectedSize];
+  const compact = per >= 12 || (per === 6 && width < 850);
   const rows = catalogue(films).flatMap((row) =>
     finishes.map((_, finish) => {
       const key = keyOf({ id: row.film.id, finish });
@@ -225,25 +304,13 @@ export function Library({
     rows.slice(index * finishes.length, (index + 1) * finishes.length);
   const focus = filmsFound.findIndex((r) => r.index === chosen);
   const selected = filmsFound[focus];
-  const pages = Math.max(1, Math.ceil(results.length / per)),
-    p = Math.min(page, pages - 1);
   function dropdown(
     label: string,
     items: string[],
     value: number,
     update: (n: number) => void,
   ) {
-    return (
-      <Picker
-        label={label}
-        items={items}
-        value={value}
-        change={(i) => {
-          move(0);
-          update(i);
-        }}
-      />
-    );
+    return <Picker label={label} items={items} value={value} change={update} />;
   }
   function card(r: (typeof rows)[number], detail = false) {
     return (
@@ -261,7 +328,8 @@ export function Library({
               config={config}
               poster={-1}
               back={back}
-              large={large || per === 1}
+              large={large || (!detail && per === 1)}
+              compact={compact && !large && !detail}
             />
           )}
         />
@@ -277,10 +345,10 @@ export function Library({
   function entry(row: (typeof rows)[number]) {
     const set = variants(row.index);
     const have = set.filter((item) => item.qty > 0);
-    const cover = finish >= 0 ? row : have.at(-1) || set[0];
+    const cover = finish >= 0 || ownership === 2 ? row : have.at(-1) || set[0];
     return (
       <button
-        className="albumEntry"
+        className={"albumEntry " + (cover.qty ? "collected" : "missingCard")}
         key={row.index}
         aria-label={row.film.title + " · " + have.length + " / 5"}
         onClick={() => {
@@ -296,6 +364,7 @@ export function Library({
               poster={-1}
               back={false}
               large={per === 1}
+              compact={compact}
             />
           </div>
         </div>
@@ -321,50 +390,26 @@ export function Library({
   function turn(step: number) {
     const pos = (focus + step + filmsFound.length) % filmsFound.length;
     pick(filmsFound[pos].index);
-    move(Math.floor(pos / per));
+
     book.current?.scrollTo(0, 0);
   }
-  const pagination = (
-    <div className="pages">
-      <button
-        disabled={!p}
-        aria-label={t("Précédent", "Previous")}
-        onClick={() => move(p - 1)}
-      >
-        ←
-      </button>
-      <small>
-        {p + 1} / {pages}
-      </small>
-      <button
-        disabled={p >= pages - 1}
-        aria-label={t("Suivant", "Next")}
-        onClick={() => move(p + 1)}
-      >
-        →
-      </button>
-    </div>
-  );
   return (
     <>
-      <div className="libraryHead">
+      <div className="libraryHead" ref={head}>
         {stats}
         <Slide
           items={["Album", t("Cartes", "Cards")]}
           value={view}
-          select={(n) => {
-            setView(n);
-            move(0);
-          }}
+          select={setView}
         />
-        <Slide
-          items={["1", "3", "6", "12", "24"]}
-          value={size}
-          select={(n) => {
-            resize(n);
-            move(0);
-          }}
-        />
+        <div className="density">
+          <small>{t("Par ligne", "Per row")}</small>
+          <Slide
+            items={options.map(String)}
+            value={selectedSize}
+            select={resize}
+          />
+        </div>
       </div>
       <div className="filters">
         <input
@@ -373,7 +418,6 @@ export function Library({
           placeholder={t("Film ou numéro…", "Film or number…")}
           value={q}
           onChange={(e) => {
-            move(0);
             search(e.target.value);
           }}
         />
@@ -418,16 +462,27 @@ export function Library({
         <small>
           {results.length} {album ? t("films", "films") : t("cartes", "cards")}
         </small>
-        {pagination}
+        <small className="legend">
+          {t(
+            "En couleur · obtenues　 /　 En gris · manquantes",
+            "Color · collected　 /　 Gray · missing",
+          )}
+        </small>
       </div>
       {!found.length ? (
         <p>{t("Aucune carte pour ces critères.", "No matching cards.")}</p>
       ) : (
-        <div className={"shelf per" + per + (album ? " album" : "")}>
-          {results
-            .slice(p * per, p * per + per)
-            .map((row) => (album ? entry(row) : card(row)))}
-        </div>
+        <Continuous
+          key={[per, view, sort, ownership, finish, filter, q].join(":")}
+          total={results.length}
+          columns={per}
+          album={album}
+          render={(start, limit) =>
+            results
+              .slice(start, limit)
+              .map((row) => (album ? entry(row) : card(row)))
+          }
+        />
       )}
       <dialog
         ref={book}
@@ -492,7 +547,6 @@ export function Library({
           </div>
         )}
       </dialog>
-      {pages > 1 && pagination}
     </>
   );
 }

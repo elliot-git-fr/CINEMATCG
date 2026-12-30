@@ -13,7 +13,7 @@ import {
   enroll,
   verify,
 } from "../../../server/accounts";
-import { deal, keyOf } from "../../../data/draw";
+import { batch, packCounts, keyOf } from "../../../data/draw";
 export const runtime = "nodejs";
 
 function response(body: object, status = 200) {
@@ -121,7 +121,9 @@ export async function POST(req: NextRequest) {
     series < 6
   ) {
     if (!user) return fail("expired", 401);
-    const pieces = deal(series, () => randomInt(1000000) / 1000000);
+    const count = body.count === undefined ? 1 : body.count;
+    if (!packCounts.includes(count)) return fail();
+    const pieces = batch(series, count, () => randomInt(1000000) / 1000000);
     const add = db.prepare(
       "INSERT INTO cards VALUES(?,?,1,?) ON CONFLICT(name,code) DO UPDATE SET qty=qty+1,at=excluded.at",
     );

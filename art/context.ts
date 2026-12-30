@@ -6,5 +6,5 @@ export function useText() {
   return (fr: string, eng: string) => (en ? eng : fr);
 }
 export const DrawContext = createContext<
-  ((index: number) => Promise<Piece[]>) | null
+  ((index: number, count: number) => Promise<Piece[]>) | null
 >(null);

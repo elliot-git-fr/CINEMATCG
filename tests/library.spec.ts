@@ -50,8 +50,15 @@ test("Compte, double facteur et récupération", async ({ page, request }) => {
   const signed = await post("login", { otp: totp.generate() });
   expect(signed.ok()).toBe(true);
   expect((await signed.json()).user.theme).toBe("dark");
-  const pack = await (await post("draw", { series: 4 })).json();
-  expect(Object.keys(pack.inventory)).toHaveLength(5);
+  expect((await post("draw", { series: 4, count: 7 })).status()).toBe(400);
+  const pack = await (await post("draw", { series: 4, count: 10 })).json();
+  expect(pack.pieces).toHaveLength(50);
+  expect(
+    Object.values(pack.inventory as Record<string, { qty: number }>).reduce(
+      (sum, r) => sum + r.qty,
+      0,
+    ),
+  ).toBe(50);
   expect((await post("reset", { rescue, password: randomUUID() })).ok()).toBe(
     false,
   );
@@ -90,16 +97,34 @@ test("Collection invité et filtres", async ({ page }) => {
   await choose(page, "Rareté", "Full Art");
   await expect(page.locator(".shelf article")).toHaveCount(1);
   await choose(page, "Statut", "Toutes");
-  for (const n of [1, 3, 6, 12, 24]) {
-    await page
-      .locator(".libraryHead")
-      .getByRole("button", { name: String(n), exact: true })
-      .click();
-    await expect(page.locator(".shelf article")).toHaveCount(n);
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBeLessThanOrEqual(375);
+  await expect(page.locator(".density button")).toHaveCount(3);
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 812 });
+    for (const n of width === 375 ? [1, 3, 6] : [1, 3, 6, 12, 24]) {
+      await page
+        .locator(".density")
+        .getByRole("button", { name: String(n), exact: true })
+        .click();
+      await expect(page.locator(".stream.per" + n)).toBeVisible();
+      expect(
+        await page
+          .locator(".stream")
+          .evaluate(
+            (e) => getComputedStyle(e).gridTemplateColumns.split(" ").length,
+          ),
+      ).toBe(n);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+    }
   }
+  await expect(page.locator(".shelf article")).toHaveCount(30);
+  await page
+    .locator(".density")
+    .getByRole("button", { name: "3", exact: true })
+    .click();
+  await page.locator(".loadEdge").scrollIntoViewIfNeeded();
+  await expect(page.locator(".shelf article")).toHaveCount(30);
 });
 
 test("Album, état des variantes et retour du zoom", async ({ page }) => {
@@ -118,8 +143,9 @@ test("Album, état des variantes et retour du zoom", async ({ page }) => {
   await expect(page.locator(".variants .collected")).toContainText("Gold");
   await expect(page.locator(".variants .missingCard")).toHaveCount(4);
   const face = page.locator(".variants .missingCard article > .object").first();
-  await expect(face).toHaveCSS("filter", "none");
-  await expect(face).toHaveCSS("opacity", "1");
+  await expect(face.locator(".physical")).toHaveCSS("filter", /grayscale/);
+  await face.hover();
+  await expect(face.locator(".physical")).toHaveCSS("filter", /grayscale/);
   await face.click();
   await page.locator(".variants dialog[open] [aria-label=Fermer]").click();
   await expect(page.locator(".filmBook[open] h2")).toHaveText(

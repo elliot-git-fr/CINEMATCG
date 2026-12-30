@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, type FormEvent } from "react";
-import { collect, deal, type Piece, type Inventory } from "../../data/draw";
+import { collect, batch, type Piece, type Inventory } from "../../data/draw";
 type User = {
   provider?: string;
   name: string;
@@ -79,14 +79,14 @@ export function useAccount() {
     setLang(l);
     setTheme(t);
   }
-  async function open(index: number) {
+  async function open(index: number, count: number) {
     if (!ready) throw Error("network");
     if (user) {
-      const data = await request({ action: "draw", series: index });
+      const data = await request({ action: "draw", series: index, count });
       setInventory(data.inventory);
       return data.pieces!;
     }
-    const pieces = deal(index);
+    const pieces = batch(index, count);
     const saved = collect(inventory, pieces);
     localStorage.setItem("ct.guest", JSON.stringify(saved));
     setInventory(saved);

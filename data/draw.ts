@@ -35,3 +35,9 @@ export function draw(films: Film[], series: number, pieces = deal(series)) {
     finish,
   }));
 }
+
+export const packCounts = [1, 5, 10];
+export function batch(series: number, count: number, random = Math.random) {
+  if (!packCounts.includes(count)) throw new RangeError("Invalid pack count");
+  return Array.from({ length: count }, () => deal(series, random)).flat();
+}

@@ -1338,3 +1338,144 @@ nav button {
     animation: none;
   }
 }
+.density {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.shelf.stream {
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: clamp(23px, 3vw, 48px) 2vw;
+  animation: gridIn 0.25s ease-out;
+}
+.shelf.stream.per1 {
+  max-width: min(420px, 85vw);
+  margin-inline: auto;
+}
+.shelf.stream.per3 {
+  max-width: 1100px;
+  gap: 3.3vw;
+}
+.shelf.stream.per12,
+.shelf.stream.per24 {
+  gap: clamp(4px, 0.75vw, 14px);
+}
+.shelf.stream.per24 {
+  gap: clamp(3px, 0.37vw, 8px);
+}
+.stream .albumEntry .object {
+  width: 100%;
+}
+.missingCard .physical {
+  filter: grayscale(1) contrast(0.78) opacity(0.52);
+}
+.missingCard .glare,
+.missingCard .diffraction {
+  display: none;
+}
+.missingCard .object .physical {
+  transform: none !important;
+}
+.missingCard .ownership {
+  color: var(--muted);
+}
+.collected .ownership span {
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+}
+.loadEdge {
+  height: 1px;
+}
+.miniature.card .poster {
+  inset: 5% 3%;
+  background: var(--ink);
+}
+.miniature.card .poster img {
+  object-fit: cover;
+}
+.miniature.card.f4 .poster {
+  inset: 0;
+}
+.miniature.card:is(.f1, .f2, .f3):not(.back) .poster {
+  inset: 4%;
+}
+.stream:has(.miniature)
+  :is(.caption, .ownership, .albumMeta, .track, .albumEntry strong) {
+  display: none;
+}
+.stream:has(.miniature) .object {
+  width: 100%;
+  margin: 0;
+}
+.stream:has(.miniature) .collected .physical {
+  filter: none;
+}
+.stream:has(.miniature) .missingCard .physical {
+  filter: grayscale(1) contrast(0.8) opacity(0.44);
+}
+.stream:has(.miniature) .card {
+  box-shadow: inset 0 0 0 1px #0001;
+}
+@keyframes gridIn {
+  from {
+    opacity: 0.55;
+    transform: translateY(4px);
+  }
+}
+@media (max-width: 960px) {
+  .libraryHead .stats {
+    width: 100%;
+  }
+  .libraryHead .density .modes {
+    min-width: 0;
+    flex: auto;
+    width: auto;
+  }
+  .density .modes button {
+    min-width: 35px;
+  }
+  .shelf.stream.per6 {
+    gap: 1vw;
+  }
+}
+@media (max-width: 740px) {
+  .libraryHead .density {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .density .modes button {
+    padding-inline: 15px;
+  }
+  .stream.per3 .albumMeta,
+  .stream.per3 .track small {
+    display: none;
+  }
+  .stream.per3 .albumEntry strong {
+    font-size: 13px;
+  }
+  .stream.per3 .albumEntry .object {
+    margin-bottom: 13px;
+  }
+  .stream.per3 .ownership {
+    font-size: 11px;
+  }
+  .stream.per3 .caption strong {
+    font-size: 13px;
+  }
+  .legend {
+    font-size: 9px;
+    max-width: 55%;
+    text-align: right;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shelf.stream {
+    animation: none;
+  }
+}

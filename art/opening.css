@@ -203,13 +203,13 @@ dialog.opening {
   border-radius: 50%;
 }
 .showing .pivot {
-  animation: develop 0.8s 0.27s cubic-bezier(0.48, 0.02, 0.16, 1) both;
+  animation: develop 0.34s 0.16s cubic-bezier(0.44, 0.04, 0.56, 0.96) both;
 }
 [data-step="0"] .showing .pivot {
-  animation-delay: 0.9s;
+  animation-delay: 0.82s;
 }
 .depart {
-  animation: leave 0.52s cubic-bezier(0.46, 0, 0.36, 1) both;
+  animation: leave 0.34s cubic-bezier(0.46, 0, 0.36, 1) both;
   pointer-events: none;
 }
 .depart .pivot {
@@ -250,23 +250,6 @@ dialog.opening {
 }
 .nextCard:hover span {
   transform: translateX(4px);
-}
-.recap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2vw;
-  flex-wrap: wrap;
-  width: 96%;
-}
-.recap .object {
-  width: min(16vw, 48cqh);
-  animation: arrive 0.58s var(--ease) both;
-  cursor: default;
-}
-.recap small {
-  display: block;
-  margin-top: 18px;
 }
 @keyframes fadeIn {
   from {
@@ -320,9 +303,7 @@ dialog.opening {
   from {
     transform: rotateY(180deg);
   }
-  55% {
-    transform: translateZ(56px) rotateY(65deg);
-  }
+
   to {
     transform: rotateY(0);
   }
@@ -342,16 +323,6 @@ dialog.opening {
   }
   .sessionHeading small {
     font-size: 10px;
-  }
-  .recap {
-    gap: 6cqh 3vw;
-  }
-  .recap .object {
-    width: min(28vw, 25cqh);
-  }
-  .recap small {
-    font-size: 10px;
-    margin-top: 11px;
   }
 }
 @media (max-height: 620px) {
@@ -390,4 +361,297 @@ dialog.opening {
 }
 .reveal[aria-disabled="true"] .face {
   pointer-events: none;
+}
+.sessionBar .audioToggle {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  margin-right: 8px;
+}
+.batchPicker,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.batchPicker {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 4px;
+  gap: 3px;
+}
+.batchPicker button {
+  padding: 9px 14px;
+  border-radius: 5px;
+  font-weight: 550;
+  font-size: 14px;
+  transition:
+    background 0.22s,
+    color 0.22s;
+}
+.batchPicker [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.allCards {
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  border: 1px solid var(--line);
+  padding: 13px 20px;
+  border-radius: 6px;
+  transition: background 0.22s;
+}
+.allCards:hover {
+  background: var(--panel);
+}
+.finished {
+  grid-template-rows: 80px minmax(0, 1fr) 80px;
+}
+.finished .stage {
+  margin: 18px 0;
+}
+.finished .sessionFoot > div:first-child {
+  display: none;
+}
+.session .recap {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 2vh 4vw 4vh;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  align-items: center;
+}
+.recapPack {
+  width: min(100%, 1250px);
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.recapPack:only-child {
+  margin: auto;
+  border: 0;
+}
+.recapPack > small {
+  display: block;
+  text-align: left;
+  margin-bottom: 20px;
+}
+.recapRow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2vw;
+  max-width: min(100%, 260cqh);
+  margin: auto;
+}
+.recapRow .object {
+  animation: arrive 0.44s var(--ease) both;
+  cursor: default;
+}
+.recapRow small {
+  display: block;
+  margin-top: 16px;
+}
+.quick .showing .face,
+.quick .showing .pivot {
+  animation: none;
+}
+.quick .reveal .face,
+.waiting .face {
+  visibility: hidden;
+}
+.blind,
+.reveal .face {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.showing .face {
+  animation: unmask 0.34s 0.16s steps(1, end) both;
+}
+[data-step="0"] .showing .face {
+  animation-delay: 0.82s;
+}
+@keyframes unmask {
+  0% {
+    visibility: hidden;
+  }
+  50%,
+  100% {
+    visibility: visible;
+  }
+}
+.rarity0 {
+  --glint: #fff4;
+  --bloom: #fff0;
+  --duration: 0.34s;
+}
+.rarity1 {
+  --glint: linear-gradient(transparent, #f3fbffb0, #b2ccf355);
+  --bloom: #b1d6fa66;
+  --duration: 0.5s;
+}
+.rarity2 {
+  --glint: linear-gradient(#fff4c740, #ffcc68a6, #fff9d1c9);
+  --bloom: #e7ad4890;
+  --duration: 0.66s;
+}
+.rarity3 {
+  --glint: linear-gradient(145deg, #8afad7, #a7b3ff, #ffa6d8, #fffab1, #7ee7fe);
+  --bloom: #b492ff88;
+  --duration: 0.73s;
+}
+.rarity4 {
+  --glint: radial-gradient(ellipse at center, #fff9df, transparent 65%);
+  --bloom: #f8eabeb0;
+  --duration: 0.88s;
+}
+.showing .face,
+.recapRow .physical {
+  --delay: 0.34s;
+}
+[data-step="0"] .showing .face {
+  --delay: 1s;
+}
+.showing .face::after,
+.recapRow .physical::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 4% / 2.86%;
+  background: var(--glint);
+  mix-blend-mode: screen;
+  opacity: 0;
+  mask-image: linear-gradient(
+    112deg,
+    transparent 39%,
+    black 50%,
+    transparent 61%
+  );
+  mask-size: 320% 100%;
+  animation: sheen var(--duration) var(--delay) ease-out both;
+}
+.showing .face::before,
+.recapRow .physical::before {
+  content: "";
+  position: absolute;
+  inset: 1%;
+  border-radius: 4%;
+  box-shadow: 0 0 42px 10px var(--bloom);
+  opacity: 0;
+  animation: bloom var(--duration) var(--delay) ease-out both;
+  pointer-events: none;
+}
+.rarity3.showing .face::after,
+.recapRow .rarity3 .physical::after {
+  mask-image: repeating-linear-gradient(
+    123deg,
+    transparent 0%,
+    black 6%,
+    transparent 10%,
+    transparent 23%
+  );
+  mask-size: 160% 100%;
+}
+.rarity4.showing .face::after,
+.recapRow .rarity4 .physical::after {
+  mask: none;
+  animation-name: iris;
+}
+@keyframes sheen {
+  from {
+    mask-position: 100% 0;
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.52;
+  }
+  to {
+    mask-position: 0 0;
+    opacity: 0;
+  }
+}
+@keyframes bloom {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  38% {
+    opacity: 1;
+  }
+}
+@keyframes iris {
+  from {
+    opacity: 0.48;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+@media (max-width: 720px) {
+  .sessionBar {
+    top: 12px;
+    left: 3%;
+    right: 3%;
+  }
+  .sessionBar button {
+    width: 33px;
+    height: 33px;
+  }
+  .sessionHeading {
+    align-self: end;
+  }
+  .sessionHeading h2 {
+    font-size: 22px;
+  }
+  .session,
+  .finished {
+    grid-template-rows: 106px 1fr 132px;
+  }
+  .finished {
+    grid-template-rows: 106px 1fr 78px;
+  }
+  .recapRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 3vw;
+  }
+  .recapRow small {
+    font-size: 10px;
+    margin-top: 10px;
+  }
+  .batchPicker button {
+    font-size: 13px;
+    padding: 10px 9px;
+  }
+  .actions {
+    gap: 7px;
+  }
+  .actions button {
+    font-size: 14px;
+    padding: 13px 11px;
+    min-width: 0;
+    gap: 6px;
+  }
+}
+@media (max-height: 620px) {
+  .session:not(.finished) {
+    grid-template-rows: 64px 1fr 102px;
+  }
+  .sessionFoot .actions button,
+  .batchPicker button {
+    padding: 8px 12px;
+  }
+  .sessionBar {
+    top: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .session *::before,
+  .session *::after {
+    animation: none !important;
+  }
 }

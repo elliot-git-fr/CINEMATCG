@@ -49,3 +49,40 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
     },
   );
 }
+test("Lot de cinq boosters, ouverture immédiate et son coupé", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/studio");
+  await page.locator("nav").getByText("Boosters").click();
+  await page.getByLabel("Ouvrir Animation").click();
+  await page.getByRole("button", { name: "5 boosters", exact: true }).click();
+  await page.locator(".audioToggle").click();
+  await expect(page.locator(".audioToggle")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await page.locator(".allCards").click();
+  await expect(page.locator(".recap .card")).toHaveCount(25, {
+    timeout: 20000,
+  });
+  await expect(page.locator(".recapPack")).toHaveCount(5);
+  const recap = page.locator(".recap");
+  expect(
+    await recap.evaluate(
+      (e) =>
+        e.scrollHeight > e.clientHeight && e.scrollWidth <= e.clientWidth + 1,
+    ),
+  ).toBeTruthy();
+  await page.keyboard.press("Escape");
+  expect(
+    await page.evaluate(() =>
+      Object.values(
+        JSON.parse(localStorage.getItem("ct.guest")!) as Record<
+          string,
+          { qty: number }
+        >,
+      ).reduce((n, r) => n + r.qty, 0),
+    ),
+  ).toBe(25);
+});

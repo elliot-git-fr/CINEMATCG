@@ -84,6 +84,7 @@ export function Card({
   back,
   config,
   poster,
+  compact = false,
   large = false,
 }: {
   film: Pick<
@@ -102,12 +103,28 @@ export function Card({
   back: boolean;
   config: Config;
   poster: number;
+  compact?: boolean;
   large?: boolean;
 }) {
   const full = finishes[finish] === "Full Art";
   const path = f.posters[poster < 0 && full ? 1 : poster] || f.posters[0];
   const layout = full && !back ? fullArt[path] : undefined;
   const code = "CT / " + String(index + 1).padStart(3, "0");
+  if (compact && !back)
+    return (
+      <div className={"card miniature f" + finish}>
+        <div className="frame" />
+        <div className="poster" style={{ objectPosition: layout?.focus }}>
+          <Poster
+            config={config}
+            path={path}
+            key={path}
+            alt={f.title}
+            size="110px"
+          />
+        </div>
+      </div>
+    );
   return (
     <div className={"card f" + finish + (back ? " back" : "")}>
       {finishes[finish] === "Holo" && <div className="diffraction" />}

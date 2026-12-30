@@ -17,7 +17,7 @@ Pour activer l’API officielle, copier `.env.example` dans `.env.local` avec l�
 
 ## Profil et collection
 
-**Accueil** présente la progression des six séries. **Collection** affiche 1, 3, 6, 12 ou 24 cartes par page. Les filtres combinent film ou numéro, série, rareté et possession. Les doublons sont comptés par film et finition. Chaque ouverture ajoute cinq cartes dès la validation du tirage, même si on ferme ensuite la scène.
+**Accueil** présente la progression des six séries. **Collection** affiche 1, 3, 6, 12 ou 24 cartes **par ligne**. La grille se prolonge au défilement dans les deux vues. La densité maximale est de 6 colonnes sous 650 pixels de largeur utile, de 12 sous 1000 pixels et de 24 à partir de 1000 pixels. Les filtres combinent film ou numéro, série, rareté et possession. Les doublons sont comptés par film et finition. Chaque booster ajoute cinq cartes dès la validation du lot, même si on ferme ensuite la scène.
 
 En mode invité, la collection et les préférences restent dans le stockage local du navigateur. Les comptes ont une collection distincte sur le serveur. Dans **Profil**, choisir la langue de l’interface et le thème. Les noms imprimés des séries et les données de films conservent leur langue d’origine.
 
@@ -76,13 +76,15 @@ Consulter aussi le [cahier de fabrication](DIRECTION.md), le [relevé des liens]
 
 ## Simulation d’ouverture
 
-Dans Boosters, sélectionner **Ouvrir** sous une série, puis **Ouvrir le booster**. Cliquer sur la carte ou utiliser le bouton suivant pour avancer. Échap ferme la simulation. Les cinq cartes restent consultables ensemble à la fin du tirage.
+Dans Boosters, sélectionner **Ouvrir**, puis 1, 5 ou 10 boosters. Utiliser **Tout ouvrir** pour accéder directement au récapitulatif du lot, ou révéler les cartes une à une au clic, au toucher ou avec la flèche droite. **Tout révéler** permet de passer au récapitulatif en cours de route. Le bouton du haut-parleur mémorise le réglage sonore sur ce navigateur. Échap ferme la simulation.
+
+Le lot est tiré une seule fois. La collection reçoit 5, 25 ou 50 cartes. Un film ne peut apparaître qu’une fois dans un même booster. Les doublons sont possibles entre boosters. Le serveur valide la quantité et enregistre le lot entier dans une transaction SQLite.
 
 Pour le transfert, passer à `Opening` les propriétés `index` (série à partir de zéro), `films` et `config` (résultat de `catalogue()`). Le composant importe sa feuille de style. Conserver les variables de thème de `.studio` et les styles de base du dialogue. Les 160 références supplémentaires de `data/opening.json` proviennent de l’export TMDB Asaniczka et complètent la collection et les tirages. Film Data et le laboratoire Identity conservent les 20 fiches enrichies. Les affiches nécessitent un accès réseau à TMDB. La composition des séries se règle dans `data/series.json`.
 
 ## Album et variantes
 
-Dans **Collection**, l’album regroupe les cartes par film. Chaque segment de la jauge correspond à une finition, dans l’ordre Standard, Silver, Gold, Holo et Full Art. Les segments pleins signalent les finitions acquises. Cliquer sur un film ouvre la liste complète de ses cinq variantes, y compris les manquantes, avec le nombre d’exemplaires. Les flèches permettent de parcourir les résultats filtrés. La vue **Cartes** conserve la pagination par exemplaire distinct. Les images gardent leurs couleurs quel que soit le statut.
+Dans **Collection**, l’album regroupe les cartes par film. Chaque segment de la jauge correspond à une finition, dans l’ordre Standard, Silver, Gold, Holo et Full Art. Les segments pleins signalent les finitions acquises. Cliquer sur un film ouvre la liste complète de ses cinq variantes, y compris les manquantes, avec le nombre d’exemplaires. Les flèches permettent de parcourir les résultats filtrés. La vue **Cartes** présente chaque variante séparément. Les cartes manquantes restent grisées, même au survol et en grand format. Les cartes obtenues apparaissent en couleur. Les captures de la collection utilisent un inventaire de démonstration.
 
 ## Connexions externes
 

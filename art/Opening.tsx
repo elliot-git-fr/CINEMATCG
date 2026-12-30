@@ -7,7 +7,8 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { draw, packSize } from "../data/draw";
+import { flipSound, unlockSound } from "./flipSound";
+import { draw, packSize, packCounts, batch } from "../data/draw";
 import type { Film, Config } from "../data/model";
 import { Booster } from "./Booster";
 import { Card } from "./Card";
@@ -61,6 +62,12 @@ function Session({
 }: Props & { close: () => void; replay: () => void }) {
   const t = useText(),
     open = useContext(DrawContext);
+  const [count, choose] = useState(1);
+  const [sound, setSound] = useState(
+    () => localStorage.getItem("ct.sound") !== "off",
+  );
+  const [quick, instant] = useState(false);
+  const total = count * packSize;
   const [failed, fail] = useState(false);
   const [cards, setCards] = useState<ReturnType<typeof draw>>([]);
   const [current, show] = useState(-1);
@@ -69,7 +76,7 @@ function Session({
   const stage = useRef<HTMLDivElement>(null);
   const s = series[index];
   const sealed = current < 0,
-    summary = current === packSize;
+    summary = current === total;
   const card = cards[current];
   useEffect(() => {
     let stale = false;
@@ -94,14 +101,27 @@ function Session({
       clearTimeout(timer);
     };
   }, [cards]);
-  async function advance() {
+  async function advance(all = false) {
     if (busy || !ready) return;
     if (summary) return replay();
-    lock(current < packSize - 1);
+    if (sound) unlockSound();
+    if (all && !sealed) {
+      if (sound) flipSound();
+      show(total);
+      return;
+    }
+    lock(current < total - 1);
     if (sealed) {
+      instant(all);
       fail(false);
       try {
-        setCards(draw(films, index, await open?.(index)));
+        setCards(
+          draw(
+            films,
+            index,
+            open ? await open(index, count) : batch(index, count),
+          ),
+        );
       } catch {
         lock(false);
         fail(true);
@@ -114,14 +134,18 @@ function Session({
     ? t("Ouvrir un autre booster", "Open another pack")
     : sealed
       ? ready && !busy
-        ? t("Ouvrir le booster", "Open pack")
+        ? count === 1
+          ? t("Ouvrir le booster", "Open pack")
+          : t("Ouvrir les " + count + " boosters", "Open " + count + " packs")
         : t("Préparation…", "Preparing…")
-      : current === packSize - 1
-        ? t("Voir les 5 cartes", "View all 5 cards")
+      : current === total - 1
+        ? t("Voir les " + total + " cartes", "View all " + total + " cards")
         : t("Carte suivante", "Next card");
   return (
     <div
-      className="session"
+      className={
+        "session" + (summary ? " finished" : "") + (quick ? " quick" : "")
+      }
       style={{ "--paper": s.base, "--print": s.ink } as CSSProperties}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight" && !summary && !e.repeat) advance();
@@ -132,6 +156,34 @@ function Session({
           <Mark /> Cinétype
         </span>
         <button
+          className="audioToggle"
+          aria-pressed={sound}
+          aria-label={t("Son des cartes", "Card sound")}
+          onClick={() => {
+            if (!sound) unlockSound();
+            localStorage.setItem("ct.sound", sound ? "off" : "on");
+            setSound(!sound);
+          }}
+        >
+          <svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M3 9h4l5-4v14l-5-4H3Z" />
+            {sound ? (
+              <path d="M16 8q4 4 0 8M19 5q7 7 0 14" />
+            ) : (
+              <path d="m16 10 5 5m0-5-5 5" />
+            )}
+          </svg>
+        </button>
+        <button
           aria-label={t("Fermer l’ouverture", "Close opening")}
           onClick={close}
         >
@@ -140,36 +192,59 @@ function Session({
       </div>
       <div className="sessionHeading">
         <small>
-          {t("Série", "Series")} 0{index + 1} ·{" "}
-          {summary
-            ? t("Tirage complet", "All cards")
-            : sealed
-              ? t("5 cartes", "5 cards")
-              : `${t("Carte", "Card")} 0${current + 1} / 05`}
+          {summary || sealed
+            ? total +
+              t(" cartes", " cards") +
+              (summary ? " · " + t("Tirage complet", "All cards") : "")
+            : count > 1
+              ? "Booster " +
+                (Math.floor(current / packSize) + 1) +
+                " / " +
+                count +
+                " · " +
+                ((current % packSize) + 1) +
+                " / 5"
+              : t("Carte ", "Card ") + (current + 1) + " / 5"}
         </small>
         <h2>{s.name}</h2>
       </div>
       <div className="stage" ref={stage}>
         {summary ? (
-          <div className="recap">
-            {cards.map((item, i) => (
-              <div
-                className="object"
-                {...hover}
-                key={item.index}
-                style={{ animationDelay: i * 66 + "ms" }}
-              >
-                <div className="physical">
-                  <Card
-                    {...item}
-                    large
-                    config={config}
-                    poster={-1}
-                    back={false}
-                  />
+          <div
+            className="recap"
+            tabIndex={0}
+            aria-label={t("Tirage complet", "All cards")}
+          >
+            {Array.from({ length: count }, (_, n) => (
+              <section className="recapPack" key={n}>
+                {count > 1 && (
+                  <small>
+                    Booster {String(n + 1).padStart(2, "0")} / {count}
+                  </small>
+                )}
+                <div className="recapRow">
+                  {cards
+                    .slice(n * packSize, (n + 1) * packSize)
+                    .map((item, i) => (
+                      <div
+                        className={"object rarity" + item.finish}
+                        {...hover}
+                        key={i}
+                        style={{ animationDelay: i * 52 + "ms" }}
+                      >
+                        <div className="physical">
+                          <Card
+                            {...item}
+                            config={config}
+                            poster={-1}
+                            back={false}
+                          />
+                        </div>
+                        <small>{finishes[item.finish]}</small>
+                      </div>
+                    ))}
                 </div>
-                <small>{finishes[item.finish]}</small>
-              </div>
+              </section>
             ))}
           </div>
         ) : (
@@ -177,18 +252,20 @@ function Session({
             className="reveal"
             aria-label={action + " · " + s.name}
             aria-disabled={busy || !ready}
-            onClick={advance}
+            onClick={() => advance()}
             data-step={current}
           >
             <div className="pile" aria-hidden={sealed}>
               {cards.map((item, i) => {
                 const distance = i - Math.max(current, 0);
-                if (distance < -1) return null;
+                if (distance < -1 || distance >= packSize) return null;
                 return (
                   <div
-                    key={item.index}
+                    key={i}
                     className={
-                      "layer " +
+                      "layer rarity" +
+                      item.finish +
+                      " " +
                       (distance < 0
                         ? "depart"
                         : sealed || distance > 0
@@ -199,12 +276,21 @@ function Session({
                     style={
                       {
                         "--depth": Math.max(distance, 0),
-                        zIndex: packSize - i,
+                        zIndex: total - i,
                       } as CSSProperties
                     }
                   >
                     <div
                       className="pivot"
+                      onAnimationStart={(e) => {
+                        if (
+                          e.target === e.currentTarget &&
+                          i === current &&
+                          sound &&
+                          !quick
+                        )
+                          flipSound();
+                      }}
                       onAnimationEnd={(e) => {
                         if (e.target === e.currentTarget && i === current)
                           lock(false);
@@ -238,7 +324,20 @@ function Session({
                 <div className="strip">
                   <Booster index={index} />
                 </div>
-                <div className="pocket">
+                <div
+                  className="pocket"
+                  onAnimationEnd={(e) => {
+                    if (
+                      e.target === e.currentTarget &&
+                      quick &&
+                      current === 0
+                    ) {
+                      if (sound) flipSound();
+                      lock(false);
+                      show(total);
+                    }
+                  }}
+                >
                   <Booster index={index} />
                 </div>
               </div>
@@ -248,6 +347,24 @@ function Session({
       </div>
       <div className="sessionFoot">
         <div aria-live="polite">
+          {sealed && !failed && (
+            <div
+              className="batchPicker"
+              role="group"
+              aria-label={t("Nombre de boosters", "Pack count")}
+            >
+              {packCounts.map((n) => (
+                <button
+                  key={n}
+                  disabled={busy}
+                  aria-pressed={count === n}
+                  onClick={() => choose(n)}
+                >
+                  {n} {n === 1 ? "booster" : "boosters"}
+                </button>
+              ))}
+            </div>
+          )}
           {failed && (
             <span role="alert">
               {t(
@@ -265,13 +382,31 @@ function Session({
             </div>
           )}
         </div>
-        <button
-          className="nextCard"
-          onClick={advance}
-          aria-disabled={busy || !ready}
-        >
-          {action} <span>→</span>
-        </button>
+        <div className="actions">
+          <button
+            className="nextCard"
+            onClick={() => advance()}
+            aria-disabled={busy || !ready}
+          >
+            {action} <span>→</span>
+          </button>
+          {!summary && current !== total - 1 && (
+            <button
+              className="allCards"
+              disabled={busy || !ready}
+              onClick={() => advance(true)}
+            >
+              {sealed
+                ? t("Tout ouvrir", "Open all")
+                : t("Tout révéler", "Reveal all")}
+            </button>
+          )}
+          {summary && (
+            <button className="allCards" onClick={close}>
+              {t("Terminer", "Done")}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
