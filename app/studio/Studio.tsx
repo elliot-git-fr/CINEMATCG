@@ -319,10 +319,7 @@ export default function Studio({
                 )}
                 {(pack || card) && (
                   <Slide
-                    items={(en
-                      ? ["Front", "Back", "Material"]
-                      : ["Recto", "Verso", "Matière"]
-                    ).slice(0, pack ? 3 : 2)}
+                    items={en ? ["Front", "Back"] : ["Recto", "Verso"]}
                     value={mode}
                     select={set}
                   />
@@ -353,7 +350,7 @@ export default function Studio({
                         ? "grid objects cards"
                         : "grid objects series"
                   }
-                  key={tab + "-" + mode + "-" + index}
+                  key={tab + "-" + (pack ? 0 : mode) + "-" + index}
                   style={
                     res
                       ? ({ "--width": size + "px" } as React.CSSProperties)
@@ -373,9 +370,7 @@ export default function Studio({
                         label={s.name}
                         caption={t("Série 0", "Series 0") + (i + 1)}
                         initial={mode === 1}
-                        render={(back) => (
-                          <Booster index={i} back={back} bare={mode === 2} />
-                        )}
+                        render={(back) => <Booster index={i} back={back} />}
                       />
                     ))}
                   {(card || res) &&

@@ -11,6 +11,7 @@ import {
 import { catalogue, keyOf } from "../../data/draw";
 import { series, finishes } from "../../art/tokens";
 import { Booster } from "../../art/Booster";
+import { LuArrowLeft, LuArrowRight, LuX } from "react-icons/lu";
 import { Inspect } from "../../art/Inspect";
 import { Card } from "../../art/Card";
 import type { Film, Config } from "../../data/model";
@@ -316,6 +317,7 @@ export function Library({
     return (
       <div key={r.key} className={r.qty ? "collected" : "missingCard"}>
         <Inspect
+          quantity={r.qty}
           label={finishes[r.finish]}
           caption={
             detail
@@ -333,12 +335,6 @@ export function Library({
             />
           )}
         />
-        <div className="ownership">
-          <span aria-hidden>{r.qty ? "✓" : "○"}</span>
-          {r.qty
-            ? t("Obtenue", "Collected") + " ×" + r.qty
-            : t("Manquante", "Missing")}
-        </div>
       </div>
     );
   }
@@ -512,7 +508,7 @@ export function Library({
                 aria-label={t("Fermer", "Close")}
                 onClick={() => book.current?.close()}
               >
-                ×
+                <LuX size={20} strokeWidth={1.65} />
               </button>
             </div>
             <h2>{selected.film.title}</h2>
@@ -527,7 +523,7 @@ export function Library({
                     aria-label={t("Film précédent", "Previous film")}
                     onClick={() => turn(-1)}
                   >
-                    ←
+                    <LuArrowLeft size={20} strokeWidth={1.65} />
                   </button>
                   <small>
                     {focus + 1} / {filmsFound.length}
@@ -536,7 +532,7 @@ export function Library({
                     aria-label={t("Film suivant", "Next film")}
                     onClick={() => turn(1)}
                   >
-                    →
+                    <LuArrowRight size={20} strokeWidth={1.65} />
                   </button>
                 </div>
               )}

@@ -1204,26 +1204,13 @@ nav button {
 .albumEntry small {
   font-size: 11px;
 }
-.ownership {
-  margin-top: 11px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 13px;
-}
-.collected .ownership {
-  color: var(--ink);
-  font-weight: 550;
-}
 .filmBook {
   width: min(94vw, 1480px);
   max-width: none;
   max-height: 94dvh;
   overflow: auto;
   overscroll-behavior: contain;
-  background: var(--bg);
-  border: 1px solid var(--line);
+  background: white;
   border-radius: 16px;
 }
 .filmBook::backdrop {
@@ -1376,19 +1363,6 @@ nav button {
 .missingCard .object .physical {
   transform: none !important;
 }
-.missingCard .ownership {
-  color: var(--muted);
-}
-.collected .ownership span {
-  background: var(--ink);
-  color: var(--bg);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  font-size: 10px;
-}
 .loadEdge {
   height: 1px;
 }
@@ -1405,8 +1379,7 @@ nav button {
 .miniature.card:is(.f1, .f2, .f3):not(.back) .poster {
   inset: 4%;
 }
-.stream:has(.miniature)
-  :is(.caption, .ownership, .albumMeta, .track, .albumEntry strong) {
+.stream:has(.miniature) :is(.caption, .albumMeta, .track, .albumEntry strong) {
   display: none;
 }
 .stream:has(.miniature) .object {
@@ -1462,9 +1435,6 @@ nav button {
   .stream.per3 .albumEntry .object {
     margin-bottom: 13px;
   }
-  .stream.per3 .ownership {
-    font-size: 11px;
-  }
   .stream.per3 .caption strong {
     font-size: 13px;
   }
@@ -1477,5 +1447,77 @@ nav button {
 @media (prefers-reduced-motion: reduce) {
   .shelf.stream {
     animation: none;
+  }
+}
+.studio dialog,
+.studio dialog:focus {
+  outline: none;
+  border: none;
+}
+.studio dialog,
+.studio dialog button,
+.wrapper {
+  -webkit-tap-highlight-color: transparent;
+}
+.studio dialog button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.dark .filmBook {
+  background: var(--bg);
+}
+.pages button,
+.sessionBar button {
+  display: grid;
+  place-items: center;
+}
+.pages button,
+.bookTop button,
+.modalbar button,
+.sessionBar button,
+.caption .icon {
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.pages button:hover,
+.bookTop button:hover,
+.modalbar button:hover,
+.sessionBar button:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+.variants .caption {
+  flex-wrap: nowrap;
+}
+.variants .caption > div {
+  width: auto;
+}
+.shelf .caption .icon {
+  height: 32px;
+  width: 32px;
+  margin: 0;
+}
+.copies {
+  display: inline-block;
+  font: 11px var(--mono);
+  letter-spacing: 0;
+  border-radius: 20px;
+  padding: 2px 6px;
+  background: var(--panel);
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.variants > div {
+  container-type: inline-size;
+}
+@container (max-width:164px) {
+  .variants .caption .icon {
+    width: 26px;
+  }
+  .variants .caption .copies {
+    font-size: 10px;
+    padding: 1px 3px;
+    margin-left: 3px;
   }
 }

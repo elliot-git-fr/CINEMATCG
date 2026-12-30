@@ -38,7 +38,7 @@ Les mots de passe sont dérivés avec scrypt et un sel individuel. Le serveur st
 **Identity** réunit Brand, Cards, Materials et Responsive.
 
 - **Brand** présente les trois signatures, les couleurs, les caractères et les motifs. Les textures se comparent aussi dans **Materials**.
-- **Boosters** montre les six séries. Utiliser Matière pour isoler le film métallisé. Les commandes sous chaque pièce permettent de la retourner ou de l’agrandir. Le sachet lui-même ne prend pas le focus. Utiliser la flèche pour retourner la pièce agrandie. Échap ferme la vue.
+- **Boosters** montre les six séries. Le sélecteur Recto / Verso fait pivoter les six sachets ensemble. Les commandes sous chaque pièce permettent de la retourner ou de l’agrandir. Le sachet lui-même ne prend pas le focus. Utiliser la flèche pour retourner la pièce agrandie. Échap ferme la vue.
 - **Cards** compare les cinq traitements du film choisi. En mode automatique, Full Art utilise la seconde affiche si elle existe. Sélectionner une affiche impose le même visuel aux cinq cartes. Le bouton de fiche ouvre **Film Data**, avec les liens externes et les images sources. Cliquer sur une image ouvre sa résolution originale.
 - **Responsive** permet de comparer les formats de 140 à 550 pixels, limités par la largeur disponible. Le thème se règle dans Profil. Le zoom, le retournement et les sélections restent accessibles sans survol.
 
@@ -76,15 +76,15 @@ Consulter aussi le [cahier de fabrication](DIRECTION.md), le [relevé des liens]
 
 ## Simulation d’ouverture
 
-Dans Boosters, sélectionner **Ouvrir**, puis 1, 5 ou 10 boosters. Utiliser **Tout ouvrir** pour accéder directement au récapitulatif du lot, ou révéler les cartes une à une au clic, au toucher ou avec la flèche droite. **Tout révéler** permet de passer au récapitulatif en cours de route. Le bouton du haut-parleur mémorise le réglage sonore sur ce navigateur. Échap ferme la simulation.
+Dans Boosters, sélectionner **Ouvrir**, puis 1, 5 ou 10 boosters. Cliquer sur le sachet ou sur le bouton d’ouverture lance le tirage du lot sélectionné. Révéler les cartes une à une au clic, au toucher ou avec la flèche droite. **Tout révéler** permet de passer au récapitulatif en cours de route. Le bouton du haut-parleur mémorise le réglage sonore sur ce navigateur. Échap ferme la simulation.
 
 Le lot est tiré une seule fois. La collection reçoit 5, 25 ou 50 cartes. Un film ne peut apparaître qu’une fois dans un même booster. Les doublons sont possibles entre boosters. Le serveur valide la quantité et enregistre le lot entier dans une transaction SQLite.
 
-Pour le transfert, passer à `Opening` les propriétés `index` (série à partir de zéro), `films` et `config` (résultat de `catalogue()`). Le composant importe sa feuille de style. Conserver les variables de thème de `.studio` et les styles de base du dialogue. Les 160 références supplémentaires de `data/opening.json` proviennent de l’export TMDB Asaniczka et complètent la collection et les tirages. Film Data et le laboratoire Identity conservent les 20 fiches enrichies. Les affiches nécessitent un accès réseau à TMDB. La composition des séries se règle dans `data/series.json`.
+Pour le transfert, passer à `Opening` les propriétés `index` (série à partir de zéro), `films` et `config` (résultat de `catalogue()`). Le composant importe sa feuille de style. Conserver les variables de thème de `.studio` et les styles du dialogue et du sélecteur `.modes` de `app/studio.css`. Les 160 références supplémentaires de `data/opening.json` proviennent de l’export TMDB Asaniczka et complètent la collection et les tirages. Film Data et le laboratoire Identity conservent les 20 fiches enrichies. Les affiches nécessitent un accès réseau à TMDB. La composition des séries se règle dans `data/series.json`.
 
 ## Album et variantes
 
-Dans **Collection**, l’album regroupe les cartes par film. Chaque segment de la jauge correspond à une finition, dans l’ordre Standard, Silver, Gold, Holo et Full Art. Les segments pleins signalent les finitions acquises. Cliquer sur un film ouvre la liste complète de ses cinq variantes, y compris les manquantes, avec le nombre d’exemplaires. Les flèches permettent de parcourir les résultats filtrés. La vue **Cartes** présente chaque variante séparément. Les cartes manquantes restent grisées, même au survol et en grand format. Les cartes obtenues apparaissent en couleur. Les captures de la collection utilisent un inventaire de démonstration.
+Dans **Collection**, l’album regroupe les cartes par film. Chaque segment de la jauge correspond à une finition, dans l’ordre Standard, Silver, Gold, Holo et Full Art. Les segments pleins signalent les finitions acquises. Cliquer sur un film ouvre la liste complète de ses cinq variantes, y compris les manquantes. Une pastille près de la finition indique le nombre d’exemplaires possédés. Les flèches permettent de parcourir les résultats filtrés. La vue **Cartes** présente chaque variante séparément. Les cartes manquantes restent grisées, même au survol et en grand format. Les cartes obtenues apparaissent en couleur. Les captures de la collection utilisent un inventaire de démonstration.
 
 ## Connexions externes
 

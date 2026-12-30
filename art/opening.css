@@ -203,10 +203,7 @@ dialog.opening {
   border-radius: 50%;
 }
 .showing .pivot {
-  animation: develop 0.34s 0.16s cubic-bezier(0.44, 0.04, 0.56, 0.96) both;
-}
-[data-step="0"] .showing .pivot {
-  animation-delay: 0.82s;
+  animation: develop 0.34s var(--wait) cubic-bezier(0.44, 0.04, 0.56, 0.96) both;
 }
 .depart {
   animation: leave 0.34s cubic-bezier(0.46, 0, 0.36, 1) both;
@@ -368,31 +365,31 @@ dialog.opening {
   margin-left: auto;
   margin-right: 8px;
 }
-.batchPicker,
 .actions {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
 }
-.batchPicker {
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 4px;
-  gap: 3px;
+.session .batchPicker {
+  width: min(92vw, 360px);
+  background: var(--bg);
 }
-.batchPicker button {
-  padding: 9px 14px;
-  border-radius: 5px;
-  font-weight: 550;
-  font-size: 14px;
-  transition:
-    background 0.22s,
-    color 0.22s;
+/* Invert the text exactly where the moving indicator passes underneath it. */
+@media (forced-colors: none) {
+  .session .batchPicker.modes button {
+    color: white;
+    mix-blend-mode: difference;
+    transition: none;
+  }
+  .session .batchPicker.modes button:focus-visible {
+    outline-color: white;
+  }
 }
-.batchPicker [aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--bg);
+.session .batchPicker button {
+  padding: 10px 0;
+  font-size: clamp(12px, 3.5vw, 14px);
+  white-space: nowrap;
 }
 .allCards {
   font-weight: 550;
@@ -454,11 +451,6 @@ dialog.opening {
   display: block;
   margin-top: 16px;
 }
-.quick .showing .face,
-.quick .showing .pivot {
-  animation: none;
-}
-.quick .reveal .face,
 .waiting .face {
   visibility: hidden;
 }
@@ -468,10 +460,7 @@ dialog.opening {
   backface-visibility: hidden;
 }
 .showing .face {
-  animation: unmask 0.34s 0.16s steps(1, end) both;
-}
-[data-step="0"] .showing .face {
-  animation-delay: 0.82s;
+  animation: unmask 0.34s var(--wait) steps(1, end) both;
 }
 @keyframes unmask {
   0% {
@@ -507,12 +496,11 @@ dialog.opening {
   --bloom: #f8eabeb0;
   --duration: 0.88s;
 }
-.showing .face,
+.showing .face {
+  --delay: calc(var(--wait) + 170ms);
+}
 .recapRow .physical {
   --delay: 0.34s;
-}
-[data-step="0"] .showing .face {
-  --delay: 1s;
 }
 .showing .face::after,
 .recapRow .physical::after {
@@ -623,10 +611,7 @@ dialog.opening {
     font-size: 10px;
     margin-top: 10px;
   }
-  .batchPicker button {
-    font-size: 13px;
-    padding: 10px 9px;
-  }
+
   .actions {
     gap: 7px;
   }
@@ -641,8 +626,7 @@ dialog.opening {
   .session:not(.finished) {
     grid-template-rows: 64px 1fr 102px;
   }
-  .sessionFoot .actions button,
-  .batchPicker button {
+  .sessionFoot .actions button {
     padding: 8px 12px;
   }
   .sessionBar {
@@ -653,5 +637,86 @@ dialog.opening {
   .session *::before,
   .session *::after {
     animation: none !important;
+  }
+}
+.session {
+  isolation: isolate;
+}
+.nextCard span {
+  display: flex;
+}
+.aurora {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  left: 50%;
+  top: 47%;
+  width: min(145vw, 115vh, 1150px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  color: #9670ce;
+  --light:
+    radial-gradient(closest-side, #fff9, transparent),
+    conic-gradient(from 25deg, #93b5ff, #80e9da, #ffccda, #bc9aff, #93b5ff);
+  animation: illuminate calc(var(--wait) + 1.25s) ease-in-out both;
+}
+.aurora::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--light);
+  mask-image: radial-gradient(closest-side, black 35%, transparent);
+}
+.aurora.rarity4 {
+  color: #c88a38;
+  --light: radial-gradient(
+    closest-side,
+    #fffff8 20%,
+    #ffda88a6 48%,
+    transparent 90%
+  );
+}
+.aurora svg {
+  width: 100%;
+  mask-image: none;
+  animation: orbit calc(var(--wait) + 1.25s) ease-out both;
+}
+.aurora path {
+  animation: twinkle 0.77s ease-in-out alternate 2 both;
+  fill: white;
+  stroke: white;
+}
+@keyframes illuminate {
+  from {
+    opacity: 0;
+    transform: scale(0.62);
+  }
+  44% {
+    opacity: 0.83;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+@keyframes orbit {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+@keyframes twinkle {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora {
+    display: none;
   }
 }

@@ -33,6 +33,14 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
         await expect(dialog.locator(".filmLabel b")).toBeVisible({
           timeout: 12000,
         });
+        if (i >= 3) {
+          await expect(dialog.locator(".aurora.rarity" + i)).toHaveCount(1);
+          if (reducedMotion === "no-preference")
+            await expect(dialog.locator(".showing .pivot")).toHaveCSS(
+              "animation-delay",
+              i === 3 ? "0.72s" : "1.05s",
+            );
+        }
         titles.push(await dialog.locator(".filmLabel b").textContent());
         await expect(dialog.locator(".showing .f" + i)).toHaveCount(1);
       }
@@ -49,7 +57,7 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
     },
   );
 }
-test("Lot de cinq boosters, ouverture immédiate et son coupé", async ({
+test("Lot de cinq boosters, ouverture tactile et son coupé", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -62,6 +70,9 @@ test("Lot de cinq boosters, ouverture immédiate et son coupé", async ({
     "aria-pressed",
     "false",
   );
+  await expect(page.locator(".allCards")).toHaveCount(0);
+  await expect(page.locator(".batchPicker")).toHaveCSS("--pos", "1");
+  await page.locator(".reveal").tap();
   await page.locator(".allCards").click();
   await expect(page.locator(".recap .card")).toHaveCount(25, {
     timeout: 20000,

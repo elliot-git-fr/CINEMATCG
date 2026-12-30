@@ -140,6 +140,8 @@ test("Album, état des variantes et retour du zoom", async ({ page }) => {
   await expect(page.locator(".albumEntry")).toHaveCount(1);
   await page.locator(".albumEntry").click();
   await expect(page.locator(".variants article")).toHaveCount(5);
+  await expect(page.locator(".filmBook")).toHaveCSS("outline-style", "none");
+  await expect(page.locator(".variants .collected .copies")).toContainText("×");
   await expect(page.locator(".variants .collected")).toContainText("Gold");
   await expect(page.locator(".variants .missingCard")).toHaveCount(4);
   const face = page.locator(".variants .missingCard article > .object").first();

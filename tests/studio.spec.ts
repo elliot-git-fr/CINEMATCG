@@ -71,19 +71,24 @@ test("grilles et interactions", async ({ page }, info) => {
   }
   await page.setViewportSize({ width: 375, height: 812 });
   await button("Boosters").tap();
-  await expect(page.locator('.pack[aria-busy="false"]')).toHaveCount(6);
+  await expect(page.locator('.pack[aria-busy="false"]')).toHaveCount(12);
   await expect(page.locator(".packTitle").nth(4)).toHaveText("Animation");
   await expect(page.locator(".packTitle").nth(5)).toHaveText("Cinéma français");
   await button("Verso").tap();
-  await expect(page.locator(".reverse")).toHaveCount(6);
+  await expect(
+    page.locator('.packSide[aria-hidden="false"] .reverse'),
+  ).toHaveCount(6);
   await page.locator(".wrapper").first().tap();
   await expect(page.locator("dialog[open]")).toHaveCount(0);
   await page.getByTitle("Zoom Original").tap();
   await page.locator("dialog[open]").getByTitle("Retourner Original").tap();
-  await expect(page.locator("dialog[open] .packTitle")).toHaveText("Original");
+  await expect(
+    page.locator('dialog[open] .packSide[aria-hidden="false"] .packTitle'),
+  ).toHaveText("Original");
   await button("Fermer").tap();
-  await button("Matière").tap();
-  await expect(page.locator(".print")).toHaveCount(0);
+  await expect(button("Matière")).toHaveCount(0);
+  await button("Recto").tap();
+  await expect(page.locator('.packRotor[data-back="false"]')).toHaveCount(6);
 });
 test("100 cartes", async ({ page }) => {
   await page.goto("/studio");
@@ -125,9 +130,12 @@ test("survol sans sélection et retour au repos", async ({ page }) => {
   const pack = page.locator(".wrapper").first();
   await expect(pack).toHaveJSProperty("tabIndex", -1);
   await pack.hover({ position: { x: 40, y: 80 } });
-  await expect(pack.locator(".glare")).toHaveCSS("opacity", "1");
+  await expect(pack.locator('.packSide[aria-hidden="false"] .glare')).toHaveCSS(
+    "opacity",
+    "1",
+  );
   const travel = await pack
-    .locator(".glare")
+    .locator('.packSide[aria-hidden="false"] .glare')
     .evaluate(
       (el) =>
         Math.abs(new DOMMatrix(getComputedStyle(el).transform).m41) /
@@ -136,7 +144,10 @@ test("survol sans sélection et retour au repos", async ({ page }) => {
   expect(travel).toBeLessThan(0.03);
   await expect(pack.locator(".physical")).not.toHaveCSS("transform", "none");
   await page.mouse.move(0, 0);
-  await expect(pack.locator(".glare")).toHaveCSS("opacity", "0");
+  await expect(pack.locator('.packSide[aria-hidden="false"] .glare')).toHaveCSS(
+    "opacity",
+    "0",
+  );
   await expect(pack.locator(".physical")).toHaveCSS("transform", "none");
   await page.getByText("Identity", { exact: true }).click();
   await page.locator(".identity").getByText("Cards").click();
@@ -165,16 +176,34 @@ test("le sachet reste invisible tant que la texture manque", async ({
   });
   await page.goto("/studio", { waitUntil: "domcontentloaded" });
   await page.locator("nav").getByText("Boosters").click();
-  const first = page.locator(".pack.p0");
+  const first = page.locator('.packSide[aria-hidden="false"] .pack.p0');
   try {
-    await expect(page.locator(".pack.p1")).toHaveAttribute(
-      "aria-busy",
-      "false",
-    );
+    await expect(
+      page.locator('.packSide[aria-hidden="false"] .pack.p1'),
+    ).toHaveAttribute("aria-busy", "false");
     await expect(first).toHaveCSS("visibility", "hidden");
   } finally {
     release();
   }
   await expect(first).toHaveCSS("opacity", "1");
   await expect(first.locator("img")).toHaveCount(3);
+});
+
+test("rotation du sachet et zoom sans contour", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/studio");
+  await page.locator("nav").getByText("Boosters").click();
+  const rotor = page.locator(".packRotor").first();
+  const handle = await rotor.elementHandle();
+  await page.getByRole("button", { name: "Verso", exact: true }).click();
+  await expect(rotor).toHaveAttribute("data-back", "true");
+  expect(await handle!.evaluate((node) => node.isConnected)).toBe(true);
+  await expect(rotor).toHaveCSS("transition-property", "transform");
+  await expect
+    .poll(() =>
+      rotor.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m11),
+    )
+    .toBeCloseTo(-1);
+  await page.getByTitle("Zoom Original").click();
+  await expect(page.locator("dialog[open]")).toHaveCSS("outline-style", "none");
 });

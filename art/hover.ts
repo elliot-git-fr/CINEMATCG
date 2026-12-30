@@ -33,20 +33,20 @@ function follow(root: HTMLElement) {
       lift = active;
       last = 0;
     }
-    const shine = body.querySelector<HTMLElement>(".glare");
+    const shines = body.querySelectorAll<HTMLElement>(".glare");
     const spectrum = body.querySelector<HTMLElement>(".diffraction");
     if (spectrum)
       spectrum.style.transform =
         active || !settled ? `rotate(${x * 41 + y * 29}deg)` : "";
     if (settled && !active) {
       body.style.removeProperty("transform");
-      shine?.removeAttribute("style");
+      for (const shine of shines) shine.removeAttribute("style");
       root.removeAttribute("data-moving");
       return;
     }
     const angle = pack ? 6 : 8;
     body.style.transform = `translate3d(${x * 1.35}%,${y * 1.1 - lift * 1.6}%,0) rotateX(${-y * angle * 0.82}deg) rotateY(${x * angle}deg) scale(${1 + lift * 0.024})`;
-    if (shine) {
+    for (const shine of shines) {
       // Soft studio light stays fixed relative to the foil, away from the cursor.
       shine.style.transform = `translateX(${-x * 2.6}%) rotate(${y * 1.25}deg)`;
       shine.style.opacity = String(lift);

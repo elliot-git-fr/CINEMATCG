@@ -535,3 +535,29 @@
 .p5 .reverse h3 {
   font-size: 7.3cqw;
 }
+.wrapper .physical {
+  perspective: 1200px;
+}
+.packRotor {
+  aspect-ratio: 5/8;
+  transform-style: preserve-3d;
+  position: relative;
+}
+.packRotor[data-back="true"] {
+  transform: rotateY(180deg);
+}
+.packSide {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform: translateZ(0.35px);
+}
+.packSide + .packSide {
+  transform: rotateY(180deg) translateZ(0.35px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .packRotor {
+    transition: transform 0.58s cubic-bezier(0.36, 0.03, 0.19, 1);
+  }
+}

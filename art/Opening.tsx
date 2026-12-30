@@ -7,7 +7,8 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { flipSound, unlockSound } from "./flipSound";
+import { LuX, LuArrowRight, LuArrowUpRight } from "react-icons/lu";
+import { flipSound, unlockSound, silence, tear, shimmer } from "./flipSound";
 import { draw, packSize, packCounts, batch } from "../data/draw";
 import type { Film, Config } from "../data/model";
 import { Booster } from "./Booster";
@@ -32,7 +33,7 @@ export function Opening(props: Props) {
           dialog.current?.showModal();
         }}
       >
-        {t("Ouvrir", "Open")} <span>↗</span>
+        {t("Ouvrir", "Open")} <LuArrowUpRight size={17} />
       </button>
       <dialog
         className="opening"
@@ -66,7 +67,7 @@ function Session({
   const [sound, setSound] = useState(
     () => localStorage.getItem("ct.sound") !== "off",
   );
-  const [quick, instant] = useState(false);
+  useEffect(() => silence, []);
   const total = count * packSize;
   const [failed, fail] = useState(false);
   const [cards, setCards] = useState<ReturnType<typeof draw>>([]);
@@ -78,6 +79,8 @@ function Session({
   const sealed = current < 0,
     summary = current === total;
   const card = cards[current];
+  const wait =
+    current === 0 ? 820 : ([160, 160, 260, 720, 1050][card?.finish] ?? 160);
   useEffect(() => {
     let stale = false;
     function reveal() {
@@ -112,7 +115,6 @@ function Session({
     }
     lock(current < total - 1);
     if (sealed) {
-      instant(all);
       fail(false);
       try {
         setCards(
@@ -143,14 +145,53 @@ function Session({
         : t("Carte suivante", "Next card");
   return (
     <div
-      className={
-        "session" + (summary ? " finished" : "") + (quick ? " quick" : "")
+      className={"session" + (summary ? " finished" : "")}
+      style={
+        {
+          "--wait": wait + "ms",
+          "--paper": s.base,
+          "--print": s.ink,
+        } as CSSProperties
       }
-      style={{ "--paper": s.base, "--print": s.ink } as CSSProperties}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight" && !summary && !e.repeat) advance();
       }}
     >
+      {card?.finish >= 3 && (
+        <div
+          key={current}
+          aria-hidden="true"
+          className={"aurora rarity" + card.finish}
+          onAnimationStart={(e) => {
+            if (e.target === e.currentTarget && sound) shimmer(wait);
+          }}
+        >
+          <svg viewBox="-400 -400 800 800" fill="none" stroke="currentColor">
+            {Array.from({ length: 9 }, (_, i) => (
+              <ellipse
+                key={i}
+                rx={285 + 8 * i}
+                ry={card.finish === 3 ? 150 + 9 * i : 285 + 8 * i}
+                transform={"rotate(" + (-30 + 2 * i) + ")"}
+                opacity={0.55 - i * 0.05}
+              />
+            ))}
+            {Array.from({ length: 26 }, (_, i) => {
+              const angle = i * 2.4,
+                r = 238 + i * 6;
+              return (
+                <path
+                  key={i}
+                  d="M0 -12 Q1 -1 8 0 Q1 1 0 12 Q-1 1 -8 0 Q-1 -1 0 -12"
+                  fill="currentColor"
+                  transform={`translate(${Math.cos(angle) * r} ${Math.sin(angle) * r}) scale(${0.25 + (i % 4) * 0.19})`}
+                  style={{ animationDelay: (i % 7) * 85 + "ms" }}
+                />
+              );
+            })}
+          </svg>
+        </div>
+      )}
       <div className="sessionBar">
         <span>
           <Mark /> Cinétype
@@ -161,6 +202,7 @@ function Session({
           aria-label={t("Son des cartes", "Card sound")}
           onClick={() => {
             if (!sound) unlockSound();
+            else silence();
             localStorage.setItem("ct.sound", sound ? "off" : "on");
             setSound(!sound);
           }}
@@ -187,7 +229,7 @@ function Session({
           aria-label={t("Fermer l’ouverture", "Close opening")}
           onClick={close}
         >
-          ×
+          <LuX size={21} strokeWidth={1.65} />
         </button>
       </div>
       <div className="sessionHeading">
@@ -286,10 +328,9 @@ function Session({
                         if (
                           e.target === e.currentTarget &&
                           i === current &&
-                          sound &&
-                          !quick
+                          sound
                         )
-                          flipSound();
+                          flipSound(item.finish);
                       }}
                       onAnimationEnd={(e) => {
                         if (e.target === e.currentTarget && i === current)
@@ -321,23 +362,15 @@ function Session({
             </div>
             {(sealed || (current === 0 && busy)) && (
               <div className="sleeve" aria-hidden="true">
-                <div className="strip">
-                  <Booster index={index} />
-                </div>
                 <div
-                  className="pocket"
-                  onAnimationEnd={(e) => {
-                    if (
-                      e.target === e.currentTarget &&
-                      quick &&
-                      current === 0
-                    ) {
-                      if (sound) flipSound();
-                      lock(false);
-                      show(total);
-                    }
+                  className="strip"
+                  onAnimationStart={(e) => {
+                    if (sound && e.animationName === "rip") tear();
                   }}
                 >
+                  <Booster index={index} />
+                </div>
+                <div className="pocket">
                   <Booster index={index} />
                 </div>
               </div>
@@ -349,7 +382,13 @@ function Session({
         <div aria-live="polite">
           {sealed && !failed && (
             <div
-              className="batchPicker"
+              className="batchPicker modes"
+              style={
+                {
+                  "--n": packCounts.length,
+                  "--pos": packCounts.indexOf(count),
+                } as CSSProperties
+              }
               role="group"
               aria-label={t("Nombre de boosters", "Pack count")}
             >
@@ -388,17 +427,18 @@ function Session({
             onClick={() => advance()}
             aria-disabled={busy || !ready}
           >
-            {action} <span>→</span>
+            {action}{" "}
+            <span>
+              <LuArrowRight size={17} />
+            </span>
           </button>
-          {!summary && current !== total - 1 && (
+          {!sealed && !summary && current !== total - 1 && (
             <button
               className="allCards"
               disabled={busy || !ready}
               onClick={() => advance(true)}
             >
-              {sealed
-                ? t("Tout ouvrir", "Open all")
-                : t("Tout révéler", "Reveal all")}
+              {t("Tout révéler", "Reveal all")}
             </button>
           )}
           {summary && (
