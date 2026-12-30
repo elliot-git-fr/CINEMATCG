@@ -578,7 +578,6 @@ nav {
 .libraryHead,
 .sectionTitle,
 .stats,
-.pages,
 .filters {
   display: flex;
   align-items: center;
@@ -764,17 +763,6 @@ nav {
 .filters input,
 .filters select {
   font-size: 14px;
-}
-.pages {
-  justify-content: center;
-  gap: 14px;
-}
-.pages button {
-  width: 40px;
-  height: 40px;
-  font-size: 21px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
 }
 button:disabled {
   opacity: 0.36;
@@ -1214,13 +1202,6 @@ nav button {
   .bookTop small {
     font-size: 10px;
   }
-  .bookTop .pages {
-    gap: 7px;
-  }
-  .bookTop .pages button {
-    width: 32px;
-    height: 32px;
-  }
   .libraryHead .modes {
     flex: 1;
     min-width: 135px;
@@ -1381,12 +1362,10 @@ nav button {
 .dark .filmBook {
   background: var(--bg);
 }
-.pages button,
 .sessionBar button {
   display: grid;
   place-items: center;
 }
-.pages button,
 .bookTop button,
 .modalbar button,
 .sessionBar button,
@@ -1395,7 +1374,6 @@ nav button {
     background 0.2s,
     color 0.2s;
 }
-.pages button:hover,
 .bookTop button:hover,
 .modalbar button:hover,
 .sessionBar button:hover {
@@ -1597,8 +1575,7 @@ nav button {
   cursor: pointer;
 }
 .studio .modalbar .icon,
-.studio .bookTop .icon,
-.studio .pages button {
+.studio .bookTop .icon {
   width: 40px;
   height: 40px;
   flex: 0 0 40px;
@@ -1863,18 +1840,32 @@ nav button {
 }
 /* Dashboard */
 .studio .hero {
-  flex-direction: column;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
   align-items: center;
-  min-height: calc(100svh - 84px);
-  padding: clamp(54px, 8svh, 112px) 0;
-  gap: clamp(28px, 5svh, 64px);
+  padding: clamp(44px, 6vw, 104px) 0;
+  gap: clamp(30px, 4vw, 70px);
 }
-.hero .displayCase:first-child {
-  width: min(100%, 92svh, 920px);
+.hero .displayCase {
+  width: 100%;
+  min-width: 0;
 }
 .hero .displayCards {
-  gap: clamp(12px, 2.4vw, 36px);
+  gap: clamp(12px, 1.5vw, 26px);
+}
+@media (min-width: 960px) {
+  .studio .hero {
+    grid-template-columns: minmax(365px, 0.85fr) minmax(0, 1.35fr);
+  }
+  .hero .overview {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .hero .displayCase {
+    grid-column: 2;
+    grid-row: 1;
+  }
 }
 .hero .caseBar {
   justify-content: end;
@@ -1891,14 +1882,15 @@ nav button {
 }
 .overview {
   display: grid;
-  justify-items: center;
+  justify-items: start;
   gap: 22px;
   width: 100%;
 }
 .overview .stats {
   margin: 0;
-  width: min(100%, 510px);
-  justify-content: space-between;
+  width: 100%;
+  justify-content: flex-start;
+  gap: clamp(20px, 3.8vw, 64px);
 }
 .overview .solid {
   margin: 4px 0 0;
@@ -1930,7 +1922,7 @@ nav button {
   vertical-align: middle;
 }
 .walletBar {
-  justify-content: center;
+  justify-content: flex-start;
   gap: 10px 24px;
   flex-wrap: wrap;
   font-size: 14px;
@@ -2090,7 +2082,7 @@ nav button {
 }
 @media (max-width: 600px) {
   .studio .hero {
-    min-height: calc(100svh - 115px);
+    padding: 38px 0 42px;
     gap: 32px;
   }
   .caseFilters {

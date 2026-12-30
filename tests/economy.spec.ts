@@ -117,7 +117,7 @@ test("Solde insuffisant et zoom minimal", async ({ page }) => {
   await page.goto("/studio");
   await page.locator("nav").getByText("Boosters").click();
   await page.getByLabel("Ouvrir Science Fiction").click();
-  await expect(page.locator(".nextCard")).toContainText("70 Frames", {
+  await expect(page.locator(".bill")).toContainText("70 Frames", {
     timeout: 15000,
   });
   await expect(page.locator(".reveal")).toHaveAttribute(
@@ -131,4 +131,45 @@ test("Solde insuffisant et zoom minimal", async ({ page }) => {
   await page.locator(".variants article > .object").first().click();
   await expect(page.locator(".cardZoom[open] .movieMeta a")).toHaveCount(3);
   await expect(page.locator(".cardZoom[open] .movieMeta span")).toHaveCount(0);
+});
+
+test("Crédit invité unique et disposition de l’accueil", async ({ page }) => {
+  await page.route("**/api/account", (route) =>
+    route.fulfill({
+      json: { user: null, inventory: {}, guestTestCredit: true },
+    }),
+  );
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("ct.game"))
+      localStorage.setItem(
+        "ct.game",
+        JSON.stringify({
+          wallet: {
+            day: new Date().toISOString().slice(0, 10),
+            balance: 57,
+            free: 1,
+          },
+          inventory: { "680-4": { qty: 2, at: 1 } },
+        }),
+      );
+  });
+  await page.goto("/studio");
+  const balance = page.locator(".walletBar .currency");
+  await expect(balance).toHaveText("500057");
+  await page.reload();
+  await expect(balance).toHaveText("500057");
+  for (const width of [1440, 960, 768, 375, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    const [cards, stats, hero] = await Promise.all(
+      [".displayCase", ".overview .stats", ".hero"].map((selector) =>
+        page.locator(selector).boundingBox(),
+      ),
+    );
+    expect(stats!.x).toBeCloseTo(hero!.x, 0);
+    if (width >= 960) expect(stats!.x + stats!.width).toBeLessThan(cards!.x);
+    else expect(cards!.y + cards!.height).toBeLessThan(stats!.y);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
 });

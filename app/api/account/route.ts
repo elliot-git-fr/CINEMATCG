@@ -88,7 +88,11 @@ function session(req: NextRequest) {
   return { id, user };
 }
 export function GET(req: NextRequest) {
-  return response({ ...state(session(req).user), providers: providers() });
+  return response({
+    ...state(session(req).user),
+    providers: providers(),
+    guestTestCredit: process.env.CINETYPE_TEST_FRAMES === "1",
+  });
 }
 let hashing = 0;
 export async function POST(req: NextRequest) {

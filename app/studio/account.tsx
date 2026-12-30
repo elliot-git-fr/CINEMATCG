@@ -10,6 +10,7 @@ type User = {
   theme: string;
 };
 type Result = {
+  guestTestCredit?: boolean;
   wallet?: Wallet;
   user: User | null;
   inventory: Inventory;
@@ -46,13 +47,20 @@ async function request(data?: object): Promise<Result> {
   if (!res.ok) throw Error(json.error || "network");
   return json;
 }
-function guest(): { wallet: Wallet; inventory: Inventory } {
+function guest(testCredit = false) {
   const saved = JSON.parse(localStorage.getItem("ct.game") || "null");
-  return {
+  const game = {
     wallet: today(saved?.wallet),
-    inventory:
-      saved?.inventory ?? JSON.parse(localStorage.getItem("ct.guest") || "{}"),
+    inventory: (saved?.inventory ??
+      JSON.parse(localStorage.getItem("ct.guest") || "{}")) as Inventory,
+    credited: saved?.credited === true,
   };
+  if (testCredit && !game.credited) {
+    game.wallet.balance += 500000;
+    game.credited = true;
+    localStorage.setItem("ct.game", JSON.stringify(game));
+  }
+  return game;
 }
 export function useAccount() {
   const [wallet, setWallet] = useState(() => today());
@@ -92,7 +100,7 @@ export function useAccount() {
         ? (data.showcase ?? [])
         : JSON.parse(localStorage.getItem("ct.showcase") || "[]"),
     );
-    const game = data.user ? data : guest();
+    const game = data.user ? data : guest(data.guestTestCredit);
     setWallet(today(game.wallet));
     setInventory(game.inventory);
     setTheme(data.user?.theme || localStorage.getItem("ct.theme") || "light");

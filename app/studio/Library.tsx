@@ -18,7 +18,7 @@ import {
 import { catalogue, keyOf, eligible } from "../../data/draw";
 import { series, finishes } from "../../art/tokens";
 
-import { LuArrowLeft, LuArrowRight, LuX } from "react-icons/lu";
+import { LuX } from "react-icons/lu";
 import { FilmInfo, Showcase } from "./CollectionTools";
 import { Inspect, present } from "../../art/Inspect";
 import { Card } from "../../art/Card";
@@ -586,7 +586,7 @@ type BookRow = ReturnType<typeof catalogue>[number] & {
   qty: number;
   at: number;
 };
-// Keep the wall mounted and untouched while navigating between films.
+// Keep the wall mounted while inspecting the selected film.
 function FilmBook({
   ref,
   filmsFound,
@@ -601,19 +601,12 @@ function FilmBook({
   const t = useText();
   const [chosen, pick] = useState<number | null>(null);
   const book = useRef<HTMLDialogElement>(null);
-  const focus = filmsFound.findIndex((r) => r.index === chosen);
-  const selected = filmsFound[focus];
+  const selected = filmsFound.find((r) => r.index === chosen);
   useImperativeHandle(ref, () => ({ open: pick }), []);
   useLayoutEffect(() => {
     const el = book.current;
     if (selected) present(el);
   }, [selected]);
-  function turn(step: number) {
-    const pos = (focus + step + filmsFound.length) % filmsFound.length;
-    pick(filmsFound[pos].index);
-
-    book.current?.scrollTo(0, 0);
-  }
   return (
     <dialog
       ref={book}
@@ -624,11 +617,6 @@ function FilmBook({
       }}
       onClick={(e) => {
         if (e.target === book.current) book.current.close();
-      }}
-      onKeyDown={(e) => {
-        if (book.current?.querySelector("dialog[open]")) return;
-        if (e.key === "ArrowLeft") turn(-1);
-        if (e.key === "ArrowRight") turn(1);
       }}
     >
       {selected && (
@@ -648,32 +636,6 @@ function FilmBook({
           </div>
           <h2>{selected.film.title}</h2>
           <FilmInfo key={selected.index} film={selected.film} />
-          <div className="bookTop">
-            <small>
-              {variants(selected.index).filter((v) => v.qty > 0).length} /{" "}
-              {variants(selected.index).length}　
-              {t("variantes obtenues", "variants collected")}
-            </small>
-            {filmsFound.length > 1 && (
-              <div className="pages">
-                <button
-                  aria-label={t("Film précédent", "Previous film")}
-                  onClick={() => turn(-1)}
-                >
-                  <LuArrowLeft size={20} strokeWidth={1.65} />
-                </button>
-                <small>
-                  {focus + 1} / {filmsFound.length}
-                </small>
-                <button
-                  aria-label={t("Film suivant", "Next film")}
-                  onClick={() => turn(1)}
-                >
-                  <LuArrowRight size={20} strokeWidth={1.65} />
-                </button>
-              </div>
-            )}
-          </div>
           <div className="shelf variants" key={selected.index}>
             {variants(selected.index).map((row) => card(row, true))}
           </div>

@@ -143,11 +143,7 @@ function Session({
   const action = summary
     ? t("Ouvrir un autre booster", "Open another pack")
     : sealed
-      ? ready && !busy
-        ? count === 1
-          ? t("Ouvrir le booster", "Open pack")
-          : t("Ouvrir les " + count + " boosters", "Open " + count + " packs")
-        : t("Préparation…", "Preparing…")
+      ? t("Ouvrir", "Open")
       : current === total - 1
         ? t("Voir les " + total + " cartes", "View all " + total + " cards")
         : t("Carte suivante", "Next card");
@@ -391,7 +387,16 @@ function Session({
           {sealed && !busy && !failed && (
             <div className="bill">
               <span>
-                {t("Solde", "Balance")} <Frame amount={wallet.balance} />
+                {blocked ? (
+                  t(
+                    "Il manque " + missing + " Frames",
+                    missing + " Frames short",
+                  )
+                ) : (
+                  <>
+                    {t("Solde", "Balance")} <Frame amount={wallet.balance} />
+                  </>
+                )}
               </span>
               <span>
                 {free > 0 && (
@@ -462,9 +467,7 @@ function Session({
             aria-disabled={busy || !ready || blocked}
           >
             {sealed && (busy || !ready) && <Loader inline />}
-            {blocked
-              ? t("Il manque " + missing + " Frames", missing + " Frames short")
-              : action}{" "}
+            {action}{" "}
             <span>
               <LuArrowRight size={17} />
             </span>

@@ -61,4 +61,4 @@ Le témoin de chargement reprend les trois tracés de `Mark`. Chaque tracé pivo
 
 La vue Identity → Loader reprend les tracés de Mark et les mêmes animations CSS que le chargement courant. Le contrôle Pause / Lecture suspend les trois tracés à leur position actuelle. L’aperçu est décoratif et la commande de lecture est accessible au clavier.
 
-Dans Collection, la fiche du film conserve son propre état afin de pouvoir changer de film sans recalculer la mosaïque. Le zoom affiche la meilleure image déjà disponible pendant que l’original arrive. Les Full Art manquantes restent limitées à la vignette floutée.
+Dans Collection, la fiche reste sur le film choisi jusqu’à sa fermeture. Le zoom affiche la meilleure image déjà disponible pendant que l’original arrive. Les Full Art manquantes restent limitées à la vignette floutée.

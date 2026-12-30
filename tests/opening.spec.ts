@@ -110,12 +110,17 @@ test("Le sélecteur conserve ses trois libellés pendant le glissement", async (
   await page.locator("nav").getByText("Boosters").click();
   await page.getByLabel("Ouvrir Animation").click();
   const picker = page.locator(".batchPicker");
+  const button = page.locator(".nextCard");
+  await expect(button).toHaveText("Ouvrir");
+  const width = await button.evaluate((el) => el.clientWidth);
   for (const [index, other] of [
     [1, 2],
     [2, 0],
     [0, 1],
   ]) {
     await picker.locator("button").nth(index).click();
+    await expect(button).toHaveText("Ouvrir");
+    expect(await button.evaluate((el) => el.clientWidth)).toBe(width);
     await expect(picker.locator("button").nth(other)).toHaveCSS(
       "mix-blend-mode",
       "normal",

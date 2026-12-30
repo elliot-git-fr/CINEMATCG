@@ -141,10 +141,20 @@ test("Album, état des variantes et retour du zoom", async ({ page }) => {
   );
   await page.goto("/studio");
   await page.locator("nav").getByText("Collection").click();
-  await page.getByRole("searchbox").fill("Truman");
-  await expect(page.locator(".albumEntry")).toHaveCount(1);
-  await page.locator(".albumEntry").click();
+  await page.getByRole("searchbox").fill("Tr");
+  await page
+    .locator(".albumEntry")
+    .filter({ hasText: "The Truman Show" })
+    .first()
+    .click();
   await expect(page.locator(".variants article")).toHaveCount(5);
+  const book = page.locator(".filmBook[open]");
+  await expect(book.locator(".bookTop")).toHaveCount(1);
+  await expect(book).not.toContainText("variantes obtenues");
+  for (const key of ["ArrowRight", "ArrowRight", "ArrowLeft"])
+    await page.keyboard.press(key);
+  await expect(book.locator("h2")).toHaveText("The Truman Show");
+  await expect(book.locator(".movieMeta")).toHaveCount(1);
   await expect(page.locator(".filmBook")).toHaveCSS("outline-style", "none");
   await expect(page.locator(".variants .collected .copies")).toContainText("×");
   await expect(page.locator(".variants .collected")).toContainText("Gold");

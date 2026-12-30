@@ -766,3 +766,12 @@ dialog.opening {
     height: 78px;
   }
 }
+
+.pricing .nextCard {
+  width: 214px;
+  position: relative;
+}
+.pricing .nextCard .inlineLoader {
+  position: absolute;
+  left: 16px;
+}
