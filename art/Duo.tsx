@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { Inspect } from "./Inspect";
-import { Mark } from "./Print";
+import { MarkPaths } from "./Print";
 export function Duo({ back = false }: { back?: boolean }) {
   const id = useId();
   return (
@@ -35,14 +35,14 @@ export function Duo({ back = false }: { back?: boolean }) {
             <text x="315" y="545" textAnchor="middle">
               CINÉTYPE · HORS SÉRIE
             </text>
-            <g color="#f0d7b6" transform="translate(255 340)" fontSize="104">
-              <Mark />
+            <g color="#f0d7b6" transform="translate(255 340) scale(2.5)">
+              <MarkPaths />
             </g>
           </>
         ) : (
           <>
-            <g color="#f0d7b6" transform="translate(38 36)" fontSize="32">
-              <Mark />
+            <g color="#f0d7b6" transform="translate(38 36) scale(.765)">
+              <MarkPaths />
             </g>
             <text x="590" y="61" textAnchor="end">
               HS / 001

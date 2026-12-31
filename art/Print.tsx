@@ -1,17 +1,22 @@
 import { brand, series } from "./tokens";
 const repeat = (n: number, draw: (i: number) => React.ReactNode) =>
   Array.from({ length: n }, (_, i) => <g key={i}>{draw(i)}</g>);
+export function MarkPaths() {
+  return (
+    <g fill="none" stroke="currentColor" strokeWidth="4.3">
+      {repeat(3, (i) => (
+        <path
+          d={`M44 ${3 + i * 6.6}H22a${19 - i * 6.6} ${19 - i * 6.6} 0 0 0 0 ${38 - i * 13.2}H44`}
+        />
+      ))}
+    </g>
+  );
+}
 export function Mark({ variant = 0 }: { variant?: number }) {
   return (
     <svg viewBox="0 0 48 44" width="1.15em" fill="currentColor" aria-hidden>
       {variant === 0 ? (
-        <g fill="none" stroke="currentColor" strokeWidth="4.3">
-          {repeat(3, (i) => (
-            <path
-              d={`M44 ${3 + i * 6.6}H22a${19 - i * 6.6} ${19 - i * 6.6} 0 0 0 0 ${38 - i * 13.2}H44`}
-            />
-          ))}
-        </g>
+        <MarkPaths />
       ) : variant === 1 ? (
         repeat(4, (i) => (
           <path transform={`translate(${i * 10} 0)`} d="M1 41V12L9 3V32Z" />
