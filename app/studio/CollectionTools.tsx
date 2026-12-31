@@ -306,6 +306,7 @@ export function Showcase({
                     : finishes[r.finish]
                 }
                 caption={r.film.title}
+                tilt
                 thumbnail={render(false)}
                 render={render}
                 info={<FilmInfo film={r.film} zoom />}

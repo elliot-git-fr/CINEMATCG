@@ -21,6 +21,7 @@ export function Inspect({
   quantity,
   filmTitle,
   thumbnail,
+  tilt = false,
   label,
   caption,
   render,
@@ -30,6 +31,7 @@ export function Inspect({
   quantity?: number;
   filmTitle?: string;
   thumbnail?: ReactNode;
+  tilt?: boolean;
   action?: ReactNode;
   onOpenPack?: () => void;
   info?: ReactNode;
@@ -119,11 +121,12 @@ export function Inspect({
   }
   const tile = thumbnail && (
     <button
-      className="tile"
+      className={tilt ? "tile showcaseTilt" : "tile"}
+      {...(tilt ? hover : {})}
       onClick={open}
       aria-label={t("Agrandir ", "Enlarge ") + accessibleName}
     >
-      {thumbnail}
+      {tilt ? <div className="physical">{thumbnail}</div> : thumbnail}
     </button>
   );
   if (tile && !big) return <article>{tile}</article>;

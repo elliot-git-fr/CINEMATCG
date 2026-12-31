@@ -2774,3 +2774,18 @@ header .icon[data-notice]::before {
   gap: 6px;
   text-underline-offset: 4px;
 }
+.displayCards .tile.showcaseTilt {
+  perspective: 1200px;
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+  touch-action: pan-y pinch-zoom;
+}
+.showcaseTilt .physical {
+  filter: none;
+  pointer-events: none;
+}
+.showcaseTilt[data-moving] {
+  position: relative;
+  z-index: 1;
+}

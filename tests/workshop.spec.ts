@@ -1,0 +1,190 @@
+import { test, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { TOTP, Secret } from "otpauth";
+import { readFile } from "node:fs/promises";
+import { navigate } from "./navigation";
+
+test("Vitrine inclinable avec retour au repos et agrandissement", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "ct.guest",
+      JSON.stringify({ "680-3": { qty: 1, at: 1 } }),
+    );
+    localStorage.setItem("ct.showcase", '["680-3"]');
+  });
+  await page.goto("/studio");
+  const tile = page.locator(".displayCards .tile").first();
+  await tile.hover();
+  await expect(tile.locator(".physical")).toHaveCSS("transform", "none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await tile.hover({ position: { x: 30, y: 50 } });
+  await expect(tile.locator(".physical")).not.toHaveCSS("transform", "none");
+  await expect(tile.locator(".iris")).toHaveAttribute("style", /--ix/);
+  await page.mouse.move(0, 0);
+  await expect(tile.locator(".physical")).toHaveCSS("transform", "none");
+  await tile.click();
+  await expect(page.locator("dialog.cardZoom[open]")).toBeVisible();
+});
+test("Atelier privé, validation, permutation, export et reprise", async ({
+  page,
+  request,
+}, info) => {
+  const dir = process.env.CINETYPE_DATA_DIR_TEST;
+  test.skip(
+    !dir || !!process.env.STUDIO_URL || info.project.name !== "chromium",
+    "Base locale de test isolée requise",
+  );
+  const name = "user_" + randomUUID().slice(0, 8),
+    password = randomUUID();
+  const send = (action: string, data = {}, client = page.request) =>
+    client.post("/api/account", {
+      headers: { "X-Cinetype": "1" },
+      data: { action, ...data },
+    });
+  const desk = (op: string, data = {}) => send("atelier", { op, ...data });
+  expect((await desk("list")).status()).toBe(403);
+  await send("register", { name, password });
+  expect((await desk("list")).status()).toBe(403);
+  const { secret } = await (await send("setup", { password })).json();
+  const otp = new TOTP({ secret: Secret.fromBase32(secret) }).generate({
+    timestamp: Date.now() - 30000,
+  });
+  expect((await send("confirm", { otp })).ok()).toBeTruthy();
+  expect((await desk("list")).status()).toBe(403);
+  execFileSync(
+    process.execPath,
+    ["--import", "tsx", "scripts/atelier.ts", name],
+    { env: { ...process.env, CINETYPE_DATA_DIR: dir } },
+  );
+  await send("register", { name: "other_" + name, password }, request);
+  for (const op of ["list", "save", "search"])
+    expect(
+      (await send("atelier", { op, atelier: true, name }, request)).status(),
+    ).toBe(403);
+  await page.route("**/t/p/**", (r) => r.abort());
+  await page.setViewportSize({ width: 1320, height: 1010 });
+  await page.goto("/studio");
+  await navigate(page, "Profil");
+  const workshop = page.getByRole("button", { name: "Atelier", exact: true });
+  await workshop.click();
+  await expect(page.locator(".workshop .editions button")).toHaveCount(6);
+  await page.screenshot({ path: info.outputPath("atelier.png") });
+  await page.locator(".workshop .editions button").nth(1).click();
+  const saved = page.getByText("Enregistré", { exact: true });
+  await expect(page.locator(".filmRail button")).toHaveCount(30);
+  await page
+    .locator(".filmRail button")
+    .filter({ hasText: "Ex Machina" })
+    .click();
+  const cards = page.locator(".proofCard img");
+  await expect(cards.first()).toBeVisible();
+  const original = await cards.first().getAttribute("src");
+  await page.locator(".swap").click();
+  await expect(cards.last()).toHaveAttribute("src", original!);
+  await page.getByRole("button", { name: "Valider", exact: true }).click();
+  await page.locator(".proofCard").last().click();
+  await page.getByRole("button", { name: "Refuser", exact: true }).click();
+  await page.getByLabel("Note de sélection").fill("Choisir un autre plan");
+  await expect(saved).toBeVisible();
+  await page.screenshot({
+    path: info.outputPath("review.png"),
+    fullPage: true,
+  });
+  const downloaded = page.waitForEvent("download");
+  await page.getByText("Exporter", { exact: true }).click();
+  const file = await (await downloaded).path();
+  const draft = JSON.parse(await readFile(file, "utf8"));
+  const film = draft.entries.find(
+    (r: { film: { title: string } }) => r.film.title === "Ex Machina",
+  );
+  expect(film.prints.map((p: { status: string }) => p.status)).toEqual([
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "no",
+  ]);
+  expect(film.prints[4].rejected).toEqual([film.prints[4].path]);
+  await expect(
+    page.locator(".proofCard").first().locator(".coverTitle"),
+  ).toHaveCount(0);
+  const rec = (await (await desk("list")).json()).items[0];
+  expect((await desk("save", { ...rec, revision: 0 })).status()).toBe(409);
+  expect(
+    (
+      await desk("save", {
+        ...rec,
+        draft: { ...draft, entries: [...draft.entries, draft.entries[0]] },
+      })
+    ).status(),
+  ).toBe(400);
+  expect(
+    (
+      await desk("save", {
+        ...rec,
+        draft: { ...draft, entries: [draft.entries[0], draft.entries[0]] },
+      })
+    ).status(),
+  ).toBe(400);
+  await page.reload();
+  await navigate(page, "Profil");
+  await workshop.click();
+  await page.locator(".draftLine").first().click();
+  await page
+    .locator(".filmRail button")
+    .filter({ hasText: "Ex Machina" })
+    .click();
+  await expect(page.getByLabel("Note de sélection")).toHaveValue(
+    "Choisir un autre plan",
+  );
+  await page.getByLabel("Retour aux boosters").click();
+  await page.locator(".workshop input[type=file]").setInputFiles(file);
+  await expect(page.locator(".filmRail button")).toHaveCount(30);
+  await page.getByLabel("Retour aux boosters").click();
+  await page.getByText("Nouveau booster", { exact: true }).click();
+  await page.locator(".bench aside .tool").click();
+  await page.getByLabel("Rechercher un film").fill("Vertigo");
+  await page.locator(".choicesFilms button").click();
+  await page.locator(".filmPicker .solid").click();
+  await expect(saved).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.screenshot({
+    path: info.outputPath("mobile.png"),
+    fullPage: true,
+  });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    360,
+  );
+  await page.locator(".proofActions input").uncheck();
+  await page.getByRole("button", { name: "Valider", exact: true }).click();
+  await expect(saved).toBeVisible();
+  await expect(page.locator(".verdicts button").first()).toContainText(
+    "Validé",
+  );
+  await expect(page.locator(".verdicts button").nth(1)).toContainText(
+    "À revoir",
+  );
+  await page.locator(".bench aside .tool").click();
+  await page.getByText("Ajouter un film hors catalogue").click();
+  for (const [key, value] of Object.entries({
+    title: "Essai",
+    id: "99887766",
+    year: "2000",
+    runtime: "104",
+    language: "FR",
+    still: "https://image.tmdb.org/t/p/original/test.jpg",
+    poster: "https://example.com/image.jpg",
+  }))
+    await page.locator(".manualFilm [name=" + key + "]").fill(value);
+  await page.locator(".manualFilm button").click();
+  await expect(page.locator(".manualFilm [role=alert]")).toBeVisible();
+  await page.locator(".manualFilm [name=poster]").fill("/poster.jpg");
+  await page.locator(".manualFilm button").click();
+  await expect(page.locator(".filmRail button")).toHaveCount(2);
+  await expect(saved).toBeVisible();
+  await send("logout");
+  expect((await desk("list")).status()).toBe(403);
+});

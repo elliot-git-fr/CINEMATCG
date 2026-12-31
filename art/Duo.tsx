@@ -85,6 +85,7 @@ export function DuoTile() {
       label="Duo"
       caption="HS / 001"
       quantity={1}
+      tilt
       thumbnail={<Duo />}
       render={(back) => <Duo back={back} />}
     />

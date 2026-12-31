@@ -16,6 +16,7 @@ import { collect, batch, type Piece, type Inventory } from "../../data/draw";
 import { today, quote, spend, salvage, type Wallet } from "../../data/economy";
 import { progress, record, claim, type Progress } from "../../data/missions";
 type User = {
+  atelier?: boolean;
   provider?: string;
   name: string;
   mfa: boolean;
@@ -299,6 +300,10 @@ export function useAccount() {
 }
 export type Account = ReturnType<typeof useAccount>;
 import { Slide } from "./Library";
+import dynamic from "next/dynamic";
+const Workshop = dynamic(() => import("./Workshop"), {
+  loading: () => <Loader inline />,
+});
 function Coffee() {
   const t = useText();
   const handle = process.env.NEXT_PUBLIC_COFFEE_HANDLE;
@@ -441,6 +446,7 @@ export function Profile({
                     t("Compte", "Account"),
                     "Contacts",
                     t("Informations", "Information"),
+                    ...(u.atelier ? [t("Atelier", "Workshop")] : []),
                   ]
                 : [t("Compte", "Account"), t("Informations", "Information")]
             }
@@ -450,7 +456,9 @@ export function Profile({
           />
         </div>
       )}
-      {panel === 2 && !result.rescue ? (
+      {panel === 3 && u?.atelier && !result.rescue ? (
+        <Workshop key={u.name} />
+      ) : panel === 2 && !result.rescue ? (
         <Information />
       ) : u && panel === 1 && !result.rescue ? (
         contacts

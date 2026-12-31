@@ -86,6 +86,7 @@ export function Card({
   config,
   poster,
   preview,
+  print,
   compact = false,
   large = false,
 }: {
@@ -107,18 +108,24 @@ export function Card({
   config: Config;
   poster: number;
   preview?: ReactNode;
+  print?: { path: string; x: number; y: number; caption?: boolean };
   compact?: boolean;
   large?: boolean;
 }) {
   const full = finishes[finish] === "Full Art";
   const path =
-    full && poster >= 0
+    print?.path ??
+    (full && poster >= 0
       ? f.posters[poster] || f.posters[0]
-      : artwork(f, finish);
+      : artwork(f, finish));
   const scene = !full && stillFor(f.id);
   const layout = full && !back ? fullArt[path] : undefined;
   const posterStyle = {
-    objectPosition: scene ? scene.focus + "% center" : layout?.focus,
+    objectPosition: print
+      ? print.x + "% " + print.y + "%"
+      : scene
+        ? scene.focus + "% center"
+        : layout?.focus,
     backgroundImage: !back && finish === 3 ? holoProof(path) : undefined,
   };
   const code = "CT / " + String(index + 1).padStart(3, "0");
@@ -184,7 +191,7 @@ export function Card({
                 }
               />
             ))}
-          {!full && (
+          {!full && print?.caption !== false && (
             <div className="coverTitle" aria-hidden>
               <span
                 style={{

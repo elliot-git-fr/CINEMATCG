@@ -1,0 +1,523 @@
+.profileTabs .modes:has(button:nth-child(4)) {
+  width: min(100%, 520px);
+}
+.workshop {
+  margin: clamp(28px, 4vw, 60px) 0 70px;
+}
+.workshop h2 {
+  letter-spacing: -0.06em;
+  font-size: clamp(34px, 4vw, 62px);
+}
+.workshop h3 {
+  margin: 38px 0 10px;
+  font-size: clamp(21px, 2vw, 31px);
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+.workshop p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+  margin: 12px 0 22px;
+}
+.workshop button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.workshop .tool,
+.workshop .solid,
+.benchBar,
+.draftLine,
+.filmRail button,
+.choicesFilms button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  min-height: 42px;
+}
+.workshop .solid,
+.workshop .tool {
+  padding: 10px 15px;
+  justify-content: center;
+  border-radius: 7px;
+  line-height: 1.2;
+}
+.workshop .tool {
+  border: 1px solid var(--line);
+  font-weight: 550;
+}
+.workshop .tool:hover:enabled,
+.draftLine:hover,
+.filmRail button:hover,
+.choicesFilms button:enabled:hover {
+  background: var(--panel);
+}
+.workshop .tool[aria-pressed="true"],
+.workshop .tool[aria-pressed="true"]:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+.benchBar {
+  flex-wrap: wrap;
+}
+.benchBar > :first-child:not(.icon),
+.benchBar .draftName {
+  margin-right: auto;
+}
+.benchBar > h3 {
+  margin-block: 0;
+  flex: 1;
+}
+.benchBar > span,
+.draftLine span,
+.brief {
+  color: var(--muted);
+  font-size: 14px;
+}
+.workshop .icon {
+  width: 39px;
+  height: 39px;
+  min-height: 0;
+  flex: none;
+  font-size: 18px;
+}
+.draftLine {
+  border-top: 1px solid var(--line);
+  width: 100%;
+  padding: 17px 4px;
+  gap: 16px;
+  text-align: left;
+}
+.draftLine b {
+  letter-spacing: -0.03em;
+  font-size: 19px;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.workshop .draftName {
+  min-width: 0;
+  width: 180px;
+  flex: 1;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(24px, 2.7vw, 40px);
+  font-weight: 650;
+  letter-spacing: -0.05em;
+  border: 0;
+}
+.brief {
+  padding: 15px 0 21px;
+}
+.brief summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.workshop textarea,
+.filmPicker input[type="search"] {
+  display: block;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  line-height: 1.4;
+  padding: 11px 14px;
+  min-width: 0;
+}
+.workshop textarea {
+  margin: 14px 0;
+  font-size: 14px;
+  width: 100%;
+  resize: vertical;
+  min-height: 60px;
+}
+.bench {
+  display: grid;
+  grid-template-columns: minmax(235px, 0.76fr) minmax(0, 1.65fr);
+  gap: clamp(26px, 5vw, 100px);
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.bench > div,
+.bench aside {
+  min-width: 0;
+}
+.bench aside {
+  position: sticky;
+  top: 18px;
+  align-self: start;
+}
+.filmRail,
+.choicesFilms {
+  margin-top: 16px;
+  max-height: 64svh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.filmRail button {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 6px;
+  min-height: 45px;
+  text-align: left;
+}
+.filmRail span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.filmRail button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.filmRail button[aria-pressed="true"] small {
+  color: inherit;
+}
+.workshop small {
+  font-size: 12px;
+  letter-spacing: 0.025em;
+}
+.noFilm {
+  text-align: center;
+  padding: 10% 5%;
+}
+.comparison {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 46px 1fr;
+  gap: clamp(10px, 2vw, 40px);
+  max-width: 636px;
+  margin: 26px auto 16px;
+}
+.proofCard {
+  cursor: pointer;
+  min-width: 0;
+}
+.proofCard .physical {
+  pointer-events: none;
+  filter: none;
+}
+.proofCard[aria-pressed="true"] .physical {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 4% / 2.86%;
+}
+.proofCard > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 5px;
+  font-weight: 650;
+  font-size: 16px;
+  letter-spacing: -0.04em;
+  margin-top: 16px;
+}
+.workshop em {
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+.workshop .swap {
+  border: 1px solid var(--line);
+  margin: auto auto 38px;
+  width: 44px;
+  height: 44px;
+}
+.proofActions,
+.stepFilm {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  margin: 16px 0;
+}
+.proofActions label,
+.focusControls label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.workshop input {
+  accent-color: var(--ink);
+}
+.proofActions .picker {
+  max-width: 144px;
+}
+.pictureRail {
+  display: flex;
+  align-items: stretch;
+  gap: 9px;
+  overflow-x: auto;
+  padding: 6px 5px 12px;
+  scrollbar-width: thin;
+  margin-top: 7px;
+}
+.pictureRail button {
+  flex: none;
+}
+.pictureRail img {
+  display: block;
+  width: 94px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.pictureRail [aria-pressed="true"] img {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.focusControls {
+  display: flex;
+  gap: 22px;
+  margin-top: 6px;
+}
+.focusControls label {
+  flex: 1;
+  min-width: 0;
+}
+.focusControls input {
+  min-width: 0;
+  flex: 1;
+}
+.verdicts {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.verdicts button {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 0;
+  font-size: 14px;
+}
+.verdicts em {
+  display: block;
+  margin-top: 4px;
+}
+.verdicts [aria-pressed="true"] {
+  border-color: var(--ink);
+}
+.filmPicker input[type="search"] {
+  flex: 1;
+}
+.choicesFilms {
+  height: min(50svh, 500px);
+  margin-bottom: 14px;
+}
+.choicesFilms button {
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+  padding: 7px 10px;
+  text-align: left;
+}
+.choicesFilms img {
+  width: 64px;
+  aspect-ratio: 1.6;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.choicesFilms b {
+  flex: 1;
+}
+.choicesFilms [aria-pressed="true"] {
+  background: var(--panel);
+}
+@media (max-width: 900px) {
+  .bench {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .bench aside {
+    position: static;
+  }
+  .filmRail {
+    display: flex;
+    gap: 4px;
+    scroll-snap-type: x proximity;
+  }
+  .filmRail button {
+    width: auto;
+    flex: none;
+    max-width: 80%;
+    scroll-snap-align: start;
+  }
+  .bench aside p {
+    margin: 8px 0;
+  }
+}
+@media (max-width: 580px) {
+  .profileTabs .modes:has(button:nth-child(4)) {
+    grid-template-columns: 1fr 1fr 1.48fr 0.9fr;
+  }
+  .profileTabs .modes:has(button:nth-child(4))::before {
+    display: none;
+  }
+  .profileTabs .modes:has(button:nth-child(4)) button {
+    font-size: clamp(11px, 3vw, 14px);
+    padding-inline: 1px;
+    transition:
+      background 0.22s,
+      color 0.22s;
+    min-height: 42px;
+  }
+  .profileTabs .modes:has(button:nth-child(4)) button[aria-pressed="true"] {
+    background: var(--ink);
+  }
+  .benchBar {
+    gap: 5px;
+  }
+  .workshop .tool,
+  .workshop .solid {
+    font-size: 13px;
+    padding: 9px;
+    gap: 5px;
+  }
+  .workshop .draftName {
+    flex-basis: 70%;
+  }
+  .workshop .draftName + span {
+    flex: 1;
+  }
+  .workshop h2 {
+    flex-basis: 100%;
+    margin-bottom: 12px;
+  }
+  .draftLine {
+    gap: 6px;
+  }
+  .draftLine span {
+    font-size: 12px;
+  }
+  .comparison {
+    grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+    gap: 11px;
+  }
+  .proofCard > span {
+    display: grid;
+    text-align: left;
+    font-size: 14px;
+  }
+  .workshop .swap {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 50px;
+  }
+  .proofActions label {
+    order: 3;
+    flex-basis: 100%;
+    padding-block: 7px;
+  }
+  .focusControls {
+    display: grid;
+    gap: 8px;
+  }
+  .focusControls label {
+    display: grid;
+    grid-template-columns: 74px 1fr;
+  }
+  .focusControls input {
+    width: 100%;
+  }
+  .verdicts {
+    gap: 3px;
+  }
+  .verdicts button {
+    font-size: 11px;
+  }
+  .verdicts em {
+    font-size: 10px;
+    overflow-wrap: anywhere;
+  }
+  .workshop .icon:not(.swap) {
+    width: 33px;
+    height: 33px;
+  }
+  .choicesFilms button {
+    padding-inline: 3px;
+    gap: 6px;
+  }
+  .choicesFilms img {
+    width: 41px;
+  }
+}
+.workshop .swap {
+  margin: 0 auto 34px;
+}
+.bench h3 small {
+  margin-left: 7px;
+  vertical-align: middle;
+}
+.printOptions,
+.printOptions label,
+.printOptions form {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.printOptions {
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 4px 0 15px;
+  flex-wrap: wrap;
+}
+.printOptions summary {
+  cursor: pointer;
+}
+.printOptions details[open] {
+  width: 100%;
+}
+.printOptions input:not([type="checkbox"]),
+.manualFilm input {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--bg);
+  font: inherit;
+  min-width: 0;
+  flex: 1;
+}
+.manualFilm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.manualFilm label {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+}
+.manualFilm :is(label:first-child, label:nth-child(n + 6), p, button) {
+  grid-column: 1/-1;
+}
+.filmPicker .under {
+  margin: 6px 0 18px;
+}
+.pictureRail [data-rejected] {
+  position: relative;
+}
+.pictureRail [data-rejected]::after {
+  content: "×";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+  background: #151515;
+  color: white;
+  border-radius: 50%;
+}
+@media (max-width: 580px) {
+  .workshop .swap {
+    margin-bottom: 50px;
+  }
+}

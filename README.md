@@ -180,3 +180,23 @@ npm run credit -- pseudo 500000
 ```
 
 La commande utilise la variable d’environnement du terminal `CINETYPE_DATA_DIR` ou, par défaut, le dossier local `.cinetype`. Le montant est un entier compris entre 1 et 1 000 000. Le registre `test_grants` empêche un second versement pour ce compte sur la même base. Aucune route HTTP ne permet de distribuer des crédits. Le mode de test invité est indépendant et peut rester désactivé.
+
+## Atelier privé
+
+L’Atelier est réservé à un seul compte par base SQLite. Après création du compte et activation de la double authentification, le responsable du serveur peut lui attribuer l’accès depuis le dossier du projet. Dans cet exemple, remplacer `mon_pseudo` par le nom du compte existant.
+
+```sh
+npm run atelier -- mon_pseudo
+```
+
+La commande doit utiliser le même `CINETYPE_DATA_DIR` que le serveur. Elle vérifie l’existence du compte et lie l’autorisation à son inscription actuelle au second facteur. Elle refuse de remplacer un autre propriétaire. Désactiver ou réinitialiser ce facteur suspend l’accès. Pour le rétablir, réactiver la double authentification, puis relancer la commande pour ce même compte. Actualiser le site après l’attribution. Chaque opération de lecture, de sauvegarde et de recherche vérifie la session sur le serveur. Aucun rôle ni compte personnel n’est fourni dans le dépôt.
+
+### Préparer une édition
+
+1. Dans **Profil → Atelier**, ouvrir une copie d’un des six boosters ou choisir **Nouveau booster**. Donner un nom au projet puis préciser l’ambiance du sachet dans **Direction artistique**.
+2. Choisir et ordonner jusqu’à 30 films distincts. Les 180 films du catalogue sont intégrés. Sans jeton API, **Ajouter un film hors catalogue** accepte les informations du film et les liens TMDB de la scène et de l’affiche. Avec `TMDB_API_TOKEN`, chercher sur TMDB par titre ou identifiant et charger les images supplémentaires. Les alternatives distantes demandent une connexion.
+3. Sélectionner la carte à modifier. Les deux flèches échangent son image avec celle de la Full Art. **Lier Standard à Holo** applique les modifications aux quatre premières finitions actives. Décocher pour les traiter séparément. **Exclure** retire seulement la finition sélectionnée. Un film conserve au moins une finition.
+4. Recadrer, choisir si le titre doit figurer sur les variantes encadrées, puis valider ou refuser les visuels. Les refus restent marqués dans la sélection de chaque finition. Les notes permettent de préciser ce qu’il faut chercher. Le projet est prêt pour la conception du sachet quand 30 films ont toutes leurs finitions actives validées.
+5. Les modifications sont enregistrées dans la base du serveur. Attendre **Enregistré** avant de partir. Si une autre fenêtre a modifié la même version, exporter la copie en cours avant de recharger. **Exporter** fonctionne aussi en cours de travail. Le fichier JSON contient les films dans l’ordre, les identifiants, les chemins des images, les cadrages, les décisions et les consignes. Il ne contient pas les images elles-mêmes. **Importer** ouvre une nouvelle copie privée.
+
+Transmettre ce JSON pour préparer l’identité graphique et l’intégration. Ni l’enregistrement ni l’export ne publient le booster. La mise en ligne reste une étape distincte, après revue de l’identité, des droits des images, des identifiants des cartes, des prix et des probabilités.

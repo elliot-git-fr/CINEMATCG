@@ -1,3 +1,4 @@
+import { ownsWorkshop, workshop } from "../../../server/workshop";
 import { purchase } from "../../../data/store";
 import { contacts, referrals } from "../../../server/contacts";
 import { progress, record, claim } from "../../../data/missions";
@@ -74,6 +75,7 @@ function state(u?: User) {
         .prepare("SELECT provider FROM identities WHERE name=?")
         .get(u.name)?.provider,
       name: u.name,
+      atelier: ownsWorkshop(u),
       mfa: !!u.otp,
       lang: u.lang,
       theme: u.theme,
@@ -146,6 +148,7 @@ export async function POST(req: NextRequest) {
     return res;
   }
   if (action === "logout") return signed();
+  if (action === "atelier") return workshop(user, body);
   if (action === "contacts") {
     if (!user) return fail("expired", 401);
     const result = contacts(user.name, field("op"), name);
