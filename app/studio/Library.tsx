@@ -20,6 +20,8 @@ import { catalogue, keyOf, eligible } from "../../data/draw";
 import { series, finishes } from "../../art/tokens";
 
 import { LuX } from "react-icons/lu";
+import { exclusive } from "../../data/contacts";
+import { DuoTile } from "../../art/Duo";
 import { FilmInfo, Showcase } from "./CollectionTools";
 import { Inspect, present } from "../../art/Inspect";
 import { Card } from "../../art/Card";
@@ -176,7 +178,7 @@ export function Library({
     return bins;
   }, [movies, rows]);
   const owned = rows.filter((r) => r.qty),
-    total = owned.length,
+    total = owned.length + Number(!!a.inventory[exclusive]),
     duplicates = owned.reduce((n, r) => n + r.qty - 1, 0);
   const totals = useMemo(() => collectionStats(a.inventory), [a.inventory]);
   const stats = (
@@ -190,7 +192,7 @@ export function Library({
       <div>
         <small>{t("Variantes", "Variants")}</small>
         <b>
-          {total} <em>/ {rows.length}</em>
+          {total} <em>/ {rows.length + Number(!!a.inventory[exclusive])}</em>
         </b>
       </div>
       <div>
@@ -476,6 +478,14 @@ export function Library({
   }
   return (
     <>
+      {a.inventory[exclusive] && (
+        <details className="special">
+          <summary>{t("Hors série", "Special edition")} · Duo</summary>
+          <div className="displayCards">
+            <DuoTile />
+          </div>
+        </details>
+      )}
       <div className="libraryHead" ref={head}>
         {stats}
         <Slide

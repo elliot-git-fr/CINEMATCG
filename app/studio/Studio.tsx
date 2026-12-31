@@ -1,5 +1,6 @@
 "use client";
 import { offers } from "../../data/economy";
+import { Contacts } from "./Contacts";
 import { Mission } from "./Mission";
 import { LoaderPreview } from "./LoaderPreview";
 import { DrawContext, English, useText } from "../../art/context";
@@ -351,7 +352,14 @@ export default function Studio({
               />
             )}
             {tab === 8 && (
-              <Profile a={a}>
+              <Profile
+                a={a}
+                contacts={
+                  a.user && (
+                    <Contacts me={a.user.name} films={films} config={config} />
+                  )
+                }
+              >
                 <Showcase account={a} films={films} config={config} />
               </Profile>
             )}

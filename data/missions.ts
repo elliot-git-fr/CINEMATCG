@@ -1,9 +1,11 @@
+import { referralGoals } from "./contacts";
 import { eligible, keyOf, type Inventory, type Piece } from "./draw";
 import { daily, rates, type Wallet } from "./economy";
 import groups from "./series.json";
 
 export type Progress = {
   day: string;
+  referrals?: number;
   cards: number;
   themes: number[];
   paid: string[];
@@ -15,6 +17,7 @@ export function progress(day: string, old?: Progress): Progress {
     : {
         day,
         cards: 0,
+        referrals: old?.referrals ?? 0,
         themes: [],
         paid: [],
         milestones: old?.milestones ?? [],
@@ -81,18 +84,34 @@ export function missions(wallet: Wallet, inventory: Inventory, old?: Progress) {
     });
     return { ...stats, goals };
   });
-  const available = [...objectives, ...collections.flatMap((c) => c.goals)]
+  const sponsors = referralGoals.map((g) => ({
+    ...g,
+    id: "ref-" + g.target,
+    done: (p.referrals ?? 0) >= g.target,
+    paid: p.milestones.includes("ref-" + g.target),
+  }));
+  const available = [
+    ...objectives,
+    ...sponsors,
+    ...collections.flatMap((c) => c.goals),
+  ]
     .filter((g) => g.done && !g.paid)
     .reduce((s, g) => s + g.amount, 0);
-  return { dailyGoals, bonus, objectives, collections, available };
+  return { sponsors, dailyGoals, bonus, objectives, collections, available };
 }
 export function claim(wallet: Wallet, inventory: Inventory, p: Progress) {
-  const { objectives, collections, available } = missions(wallet, inventory, p);
+  const { sponsors, objectives, collections, available } = missions(
+    wallet,
+    inventory,
+    p,
+  );
   if (!available) throw Error("price");
   for (const goal of objectives)
     if (goal.done && !goal.paid) p.paid.push(goal.id);
   for (const set of collections)
     for (const goal of set.goals)
       if (goal.done && !goal.paid) p.milestones.push(goal.id);
+  for (const g of sponsors) if (g.done && !g.paid) p.milestones.push(g.id);
   wallet.balance += available;
+  return sponsors.find((g) => g.card && g.done && !g.paid)?.card;
 }

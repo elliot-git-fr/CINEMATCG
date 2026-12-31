@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { request } from "./account";
+import type { ContactList } from "../../data/contacts";
+import { useEffect, useState } from "react";
 import { LuCheck, LuArrowUpRight } from "react-icons/lu";
 import { Frame } from "../../art/Frame";
 import { useText } from "../../art/context";
@@ -18,10 +20,28 @@ export function Mission({
   const t = useText();
   const [busy, lock] = useState(false),
     [message, notify] = useState("");
-  const { objectives, collections, bonus, available } = missions(
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!a.user) return;
+    let active = true;
+    const refresh = () =>
+      request<ContactList>({ action: "contacts", op: "list" })
+        .then((data) => {
+          if (active) setCount(data.referrals);
+        })
+        .catch(() => {});
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refresh);
+    };
+  }, [a.user]);
+  const referrals = Math.max(count, a.tracking?.referrals ?? 0);
+  const { sponsors, objectives, collections, bonus, available } = missions(
     a.wallet,
     a.inventory,
-    a.tracking,
+    a.tracking ? { ...a.tracking, referrals } : undefined,
   );
   const labels = {
     visit: t("Passer au studio", "Visit the studio"),
@@ -35,9 +55,7 @@ export function Mission({
     lock(true);
     try {
       await a.claim();
-      notify(
-        t("Récompenses ajoutées au solde.", "Rewards added to your balance."),
-      );
+      notify(t("Récompenses récupérées.", "Rewards claimed."));
     } catch {
       notify(
         t(
@@ -147,6 +165,47 @@ export function Mission({
             </button>
           );
         })}
+      </section>
+      <section>
+        <div className="missionHead">
+          <h2>{t("Parrainage", "Referrals")}</h2>
+          <small>{Math.min(referrals, 5)} / 5</small>
+        </div>
+        <p>
+          {t(
+            "Un proche saisit votre pseudo à l’inscription puis ouvre son premier booster. À trois parrainages, vous recevez aussi la carte hors série Duo.",
+            "Friends enter your username at registration and open their first pack. Three referrals also unlock the special edition Duo card.",
+          )}
+        </p>
+        {sponsors.map((g) => (
+          <div key={g.id} className="taskLine sponsorLine">
+            <span className="taskMark" data-done={g.done}>
+              {g.done ? <LuCheck /> : g.target}
+            </span>
+            <span>
+              {g.target}{" "}
+              {g.target === 1
+                ? t("filleul actif", "active referral")
+                : t("filleuls actifs", "active referrals")}
+              {g.card && " · Duo"}
+            </span>
+            <span className="taskReward">
+              {g.paid ? (
+                <small>{t("Reçu", "Claimed")}</small>
+              ) : (
+                <Frame amount={g.amount} />
+              )}
+            </span>
+          </div>
+        ))}
+        {!a.user && (
+          <p>
+            {t(
+              "Connectez-vous pour parrainer vos proches.",
+              "Sign in to refer friends.",
+            )}
+          </p>
+        )}
       </section>
       <div className="claimBar">
         <span>

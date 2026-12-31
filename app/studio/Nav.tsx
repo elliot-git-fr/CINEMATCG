@@ -1,7 +1,24 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { LuMenu, LuX } from "react-icons/lu";
+import { useText } from "../../art/context";
+import { useState, useLayoutEffect, useRef, type ReactNode } from "react";
 export function Nav({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
+  const t = useText(),
+    drawer = useRef<HTMLDialogElement>(null);
+  const [mobile, setMobile] = useState(false),
+    [open, setOpen] = useState(false);
   useLayoutEffect(() => {
+    const media = matchMedia("(max-width: 800px)");
+    const sync = () => {
+      setMobile(media.matches);
+      setOpen(false);
+    };
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  useLayoutEffect(() => {
+    if (mobile) return;
     const nav = ref.current!,
       line = nav.querySelector("i")!;
     const update = () => {
@@ -23,7 +40,55 @@ export function Nav({ children }: { children: ReactNode }) {
     resize.observe(nav);
     nav.querySelectorAll("button").forEach((button) => resize.observe(button));
     return () => resize.disconnect();
-  }, [children]);
+  }, [children, mobile]);
+  if (mobile)
+    return (
+      <>
+        <button
+          className="icon"
+          aria-label="Menu"
+          aria-expanded={open}
+          aria-controls="mobileMenu"
+          onClick={() => {
+            drawer.current?.showModal();
+            setOpen(true);
+          }}
+        >
+          <LuMenu size={24} strokeWidth={1.6} />
+        </button>
+        <dialog
+          id="mobileMenu"
+          className="drawer"
+          ref={drawer}
+          aria-label="Menu"
+          onClose={() => setOpen(false)}
+          onClick={(e) => {
+            if (e.target === drawer.current) drawer.current.close();
+          }}
+        >
+          <div>
+            <div className="bookTop">
+              <small>Menu</small>
+              <button
+                aria-label={t("Fermer", "Close")}
+                className="icon"
+                onClick={() => drawer.current?.close()}
+              >
+                <LuX size={21} />
+              </button>
+            </div>
+            <nav
+              onClick={(e) => {
+                if ((e.target as Element).closest("button"))
+                  drawer.current?.close();
+              }}
+            >
+              {children}
+            </nav>
+          </div>
+        </dialog>
+      </>
+    );
   return (
     <nav ref={ref}>
       {children}

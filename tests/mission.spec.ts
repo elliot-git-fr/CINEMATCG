@@ -95,7 +95,7 @@ test("Vitrine, variantes et parcours Mission", async ({ page }, info) => {
   await expect(page.locator(".showcaseWindow")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.locator("nav").getByText("Mission").click();
-  await expect(page.locator(".taskLine")).toHaveCount(6);
+  await expect(page.locator(".taskLine:not(.sponsorLine)")).toHaveCount(6);
   await page.locator(".claimBar .solid").click();
   await expect(page.locator(".claimBar .currency").first()).toHaveText("850");
   await page.reload();

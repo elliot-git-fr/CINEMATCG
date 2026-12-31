@@ -1,3 +1,4 @@
+import { navigate } from "./navigation";
 // Vérification des dimensions sur le même échantillon, indépendamment du jeton local.
 import { test, expect } from "@playwright/test";
 import films from "../data/sample.json";
@@ -27,8 +28,9 @@ test("grilles et interactions", async ({ page }, info) => {
       "Responsive",
     ]) {
       if (["Cards", "Brand", "Materials", "Responsive"].includes(name))
-        await button("Identity").click();
-      await button(name).click();
+        await navigate(page, "Identity");
+      if (name === "Boosters") await navigate(page, name);
+      else await button(name).click();
       await expect(page.locator("h1")).toHaveText(name);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
@@ -73,7 +75,7 @@ test("grilles et interactions", async ({ page }, info) => {
     }
   }
   await page.setViewportSize({ width: 375, height: 812 });
-  await button("Boosters").tap();
+  await navigate(page, "Boosters");
   await expect(page.locator('.pack[aria-busy="false"]')).toHaveCount(12);
   await expect(page.locator(".packTitle").nth(4)).toHaveText("Animation");
   await expect(page.locator(".packTitle").nth(5)).toHaveText("Cinéma français");

@@ -1,3 +1,4 @@
+import { navigate } from "./navigation";
 import { test, expect } from "@playwright/test";
 import { draw } from "../data/draw";
 import films from "../data/sample.json";
@@ -21,7 +22,7 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
           : { width: 1240, height: 840 },
       );
       await page.goto("/studio");
-      await page.locator("nav").getByText("Boosters").click();
+      await navigate(page, "Boosters");
       await page.getByLabel("Ouvrir Animation").tap();
       const dialog = page.locator(".opening[open]");
       const next = dialog.locator(".nextCard");
@@ -65,7 +66,7 @@ test("Lot de cinq boosters, ouverture tactile et son coupé", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/studio");
-  await page.locator("nav").getByText("Boosters").click();
+  await navigate(page, "Boosters");
   await page.getByLabel("Ouvrir Animation").click();
   await page.getByRole("button", { name: "5 boosters", exact: true }).click();
   await page.locator(".audioToggle").click();
@@ -107,7 +108,7 @@ test("Le sélecteur conserve ses trois libellés pendant le glissement", async (
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/studio");
-  await page.locator("nav").getByText("Boosters").click();
+  await navigate(page, "Boosters");
   await page.getByLabel("Ouvrir Animation").click();
   const picker = page.locator(".batchPicker");
   const button = page.locator(".nextCard");

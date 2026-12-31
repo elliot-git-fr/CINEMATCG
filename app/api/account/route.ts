@@ -1,3 +1,4 @@
+import { contacts, referrals } from "../../../server/contacts";
 import { progress, record, claim } from "../../../data/missions";
 import {
   today,
@@ -55,7 +56,10 @@ function playerProgress(name: string, day: string) {
   const row = database()
     .prepare("SELECT progress FROM missions WHERE name=?")
     .get(name);
-  return progress(day, row ? JSON.parse(String(row.progress)) : undefined);
+  return {
+    ...progress(day, row ? JSON.parse(String(row.progress)) : undefined),
+    referrals: referrals(name),
+  };
 }
 function state(u?: User) {
   if (!u) return { user: null, inventory: {} };
@@ -141,6 +145,11 @@ export async function POST(req: NextRequest) {
     return res;
   }
   if (action === "logout") return signed();
+  if (action === "contacts") {
+    if (!user) return fail("expired", 401);
+    const result = contacts(user.name, field("op"), name);
+    return result ? response(result) : fail("contact");
+  }
   if (action === "showcase") {
     if (!user) return fail("expired", 401);
     const { selection } = body;
@@ -198,12 +207,21 @@ export async function POST(req: NextRequest) {
         next = spend(next, series, count, body.cost);
         pieces = batch(series, count, () => randomInt(1000000) / 1000000);
         record(tracking, series, pieces);
+        db.prepare(
+          "UPDATE referrals SET active=1 WHERE invitee=? AND active=0",
+        ).run(user.name);
         const add = db.prepare(
           "INSERT INTO cards VALUES(?,?,1,?) ON CONFLICT(name,code) DO UPDATE SET qty=qty+1,at=excluded.at",
         );
         for (const p of pieces) add.run(user.name, keyOf(p), Date.now());
       } else if (action === "claim") {
-        claim(next, state(user).inventory, tracking);
+        const reward = claim(next, state(user).inventory, tracking);
+        if (reward)
+          db.prepare("INSERT OR IGNORE INTO cards VALUES(?,?,1,?)").run(
+            user.name,
+            reward,
+            Date.now(),
+          );
       } else {
         const { credit } = salvage(state(user).inventory, tiers);
         if (!credit || credit !== body.credit) throw Error("price");
@@ -280,15 +298,34 @@ export async function POST(req: NextRequest) {
   const rescue = randomBytes(20).toString("hex");
   if (action === "register") {
     if (u) return fail("taken");
-    db.prepare(
-      "INSERT INTO users(name,pass,rescue,lang,theme) VALUES(?,?,?,?,?)",
-    ).run(
-      login,
-      pass,
-      digest(rescue),
-      validPrefs ? lang : "fr",
-      validPrefs ? theme : "light",
-    );
+    const sponsor = field("sponsor").trim().toLowerCase();
+    if (
+      sponsor &&
+      (sponsor === login ||
+        !db.prepare("SELECT 1 FROM users WHERE name=?").get(sponsor))
+    )
+      return fail("sponsor");
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      db.prepare(
+        "INSERT INTO users(name,pass,rescue,lang,theme) VALUES(?,?,?,?,?)",
+      ).run(
+        login,
+        pass,
+        digest(rescue),
+        validPrefs ? lang : "fr",
+        validPrefs ? theme : "light",
+      );
+      if (sponsor)
+        db.prepare("INSERT INTO referrals(invitee,sponsor) VALUES(?,?)").run(
+          login,
+          sponsor,
+        );
+      db.exec("COMMIT");
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
+    }
     return signed(read(), rescue);
   }
   if (

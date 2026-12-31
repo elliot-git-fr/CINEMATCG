@@ -1,3 +1,4 @@
+import { navigate } from "./navigation";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import films from "../data/sample.json";
@@ -40,7 +41,7 @@ test("Vitrine de l’invité depuis Profil", async ({ page }) => {
     ),
   );
   await page.goto("/studio");
-  await page.locator("nav").getByText("Profil").click();
+  await navigate(page, "Profil");
   await page.locator(".caseBar button").click();
   const picks = page.locator(".caseGrid button");
   for (const n of [0, 2, 3]) await picks.nth(n).click();
@@ -55,7 +56,7 @@ test("Fiche film et actions circulaires sur mobile", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/studio");
   await expect(page.locator("nav")).not.toContainText("Film Data");
-  await page.locator("nav").getByText("Collection").click();
+  await navigate(page, "Collection");
   await page.locator(".albumEntry").first().click();
   await expect(page.locator(".filmBook")).toBeFocused();
   await expect(page.locator(".movieLine a")).toHaveCount(3);
@@ -77,7 +78,7 @@ test("Fiche film et actions circulaires sur mobile", async ({ page }) => {
 test("Taux des six boosters et ouverture au clic", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/studio");
-  await page.locator("nav").getByText("Boosters").click();
+  await navigate(page, "Boosters");
   const packs = page.locator(".interactivePack");
   await expect(packs).toHaveCount(6);
   await expect(page.getByTitle("Contenu du booster")).toHaveCount(6);

@@ -1,3 +1,5 @@
+import { exclusive } from "../../data/contacts";
+import { Duo, DuoTile } from "../../art/Duo";
 import { useRef, useState, useMemo } from "react";
 import { LuInfo, LuX, LuArrowUpRight, LuPlus, LuCheck } from "react-icons/lu";
 import { useText } from "../../art/context";
@@ -184,8 +186,11 @@ export function Showcase({
   films,
   config,
   home = false,
+  readonly = false,
 }: {
-  account: Account;
+  account: Pick<Account, "inventory" | "showcase"> &
+    Partial<Pick<Account, "saveShowcase">>;
+  readonly?: boolean;
   films: Film[];
   config: Config;
   home?: boolean;
@@ -209,7 +214,11 @@ export function Showcase({
     (r) =>
       (!pack || r.series === pack - 1) && (!rarity || r.finish === rarity - 1),
   );
-  const selected = a.showcase.filter((key) => owned.some((r) => r.key === key));
+  const duo = !!a.inventory[exclusive]?.qty;
+  const hasCards = duo || owned.length > 0;
+  const selected = a.showcase.filter(
+    (key) => (duo && key === exclusive) || owned.some((r) => r.key === key),
+  );
   const title = t("Ma vitrine", "Showcase");
   function edit() {
     warn(false);
@@ -222,7 +231,7 @@ export function Showcase({
     if (!draft || busy) return;
     save(true);
     try {
-      await a.saveShowcase(draft);
+      await a.saveShowcase!(draft);
       dialog.current?.close();
     } catch {
       warn(true);
@@ -235,11 +244,12 @@ export function Showcase({
       {home && (
         <div className="displayCards">
           {Array.from({ length: 3 }, (_, i) => {
+            if (selected[i] === exclusive) return <DuoTile key={exclusive} />;
             const r = owned.find((r) => r.key === selected[i]);
             if (!r)
               return (
                 <span className="emptySlot" key={i} aria-hidden>
-                  <LuPlus size={21} strokeWidth={1.4} />
+                  {!readonly && <LuPlus size={21} strokeWidth={1.4} />}
                 </span>
               );
             const render = (back: boolean) => (
@@ -255,9 +265,13 @@ export function Showcase({
             return (
               <Inspect
                 key={r.key}
-                quantity={r.qty}
-                filmTitle={r.film.title}
-                label={finishes[r.finish]}
+                quantity={readonly ? undefined : r.qty}
+                filmTitle={readonly ? undefined : r.film.title}
+                label={
+                  readonly
+                    ? r.film.title + " · " + finishes[r.finish]
+                    : finishes[r.finish]
+                }
                 caption={r.film.title}
                 thumbnail={render(false)}
                 render={render}
@@ -267,160 +281,206 @@ export function Showcase({
           })}
         </div>
       )}
-      <div className="caseBar">
-        {!home && (
-          <strong>
-            {title} <small>{selected.length} / 3</small>
-          </strong>
-        )}
-        <button className="under" onClick={edit}>
-          {t("Personnaliser", "Customize")} ↗
-        </button>
-      </div>
-      <dialog
-        className="toolWindow showcaseWindow"
-        aria-label={title}
-        ref={dialog}
-        onClose={() => setDraft(null)}
-        onClick={(e) => {
-          if (e.target === dialog.current && !busy) dialog.current.close();
-        }}
-        onCancel={(e) => {
-          if (busy) e.preventDefault();
-        }}
-      >
-        {draft && (
-          <section>
-            <div className="bookTop">
-              <h3>
-                {title}　<small aria-live="polite">{draft.length} / 3</small>
-              </h3>
-              <Close
-                close={() => {
-                  if (!busy) dialog.current?.close();
-                }}
-              />
-            </div>
-            {owned.length ? (
-              <>
-                <div className="caseFilters">
-                  <Picker
-                    label="Booster"
-                    items={[
-                      t("Tous les boosters", "All packs"),
-                      ...series.map((s) => s.name),
-                    ]}
-                    value={pack}
-                    change={filter}
-                  />
-                  <Picker
-                    label={t("Rareté", "Rarity")}
-                    items={[
-                      t("Toutes les raretés", "All rarities"),
-                      ...finishes,
-                    ]}
-                    value={rarity}
-                    change={select}
+      {!readonly && (
+        <>
+          <div className="caseBar">
+            {!home && (
+              <strong>
+                {title} <small>{selected.length} / 3</small>
+              </strong>
+            )}
+            <button className="under" onClick={edit}>
+              {t("Personnaliser", "Customize")} ↗
+            </button>
+          </div>
+          <dialog
+            className="toolWindow showcaseWindow"
+            aria-label={title}
+            ref={dialog}
+            onClose={() => setDraft(null)}
+            onClick={(e) => {
+              if (e.target === dialog.current && !busy) dialog.current.close();
+            }}
+            onCancel={(e) => {
+              if (busy) e.preventDefault();
+            }}
+          >
+            {draft && (
+              <section>
+                <div className="bookTop">
+                  <h3>
+                    {title}　
+                    <small aria-live="polite">{draft.length} / 3</small>
+                  </h3>
+                  <Close
+                    close={() => {
+                      if (!busy) dialog.current?.close();
+                    }}
                   />
                 </div>
-                <div className="pinned">
-                  {draft.map((key) => {
-                    const r = owned.find((r) => r.key === key);
-                    return (
-                      r && (
+                {hasCards ? (
+                  <>
+                    <div className="caseFilters">
+                      <Picker
+                        label="Booster"
+                        items={[
+                          t("Tous les boosters", "All packs"),
+                          ...series.map((s) => s.name),
+                        ]}
+                        value={pack}
+                        change={filter}
+                      />
+                      <Picker
+                        label={t("Rareté", "Rarity")}
+                        items={[
+                          t("Toutes les raretés", "All rarities"),
+                          ...finishes,
+                        ]}
+                        value={rarity}
+                        change={select}
+                      />
+                    </div>
+                    <div className="pinned">
+                      {draft.map((key) => {
+                        if (key === exclusive)
+                          return (
+                            <button
+                              key={key}
+                              disabled={busy}
+                              onClick={() =>
+                                setDraft(draft.filter((k) => k !== key))
+                              }
+                            >
+                              Duo <LuX />
+                            </button>
+                          );
+                        const r = owned.find((r) => r.key === key);
+                        return (
+                          r && (
+                            <button
+                              key={key}
+                              disabled={busy}
+                              aria-label={
+                                t("Retirer ", "Remove ") +
+                                r.film.title +
+                                " · " +
+                                finishes[r.finish]
+                              }
+                              onClick={() =>
+                                setDraft(draft.filter((k) => k !== key))
+                              }
+                            >
+                              <span>
+                                {r.film.title} · {finishes[r.finish]}
+                              </span>
+                              <LuX aria-hidden />
+                            </button>
+                          )
+                        );
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  <p>
+                    {t(
+                      "Ouvrez un booster pour ajouter vos premières cartes.",
+                      "Open a pack to add your first cards.",
+                    )}
+                  </p>
+                )}
+                <div className="caseScroll" key={pack + "-" + rarity}>
+                  {hasCards && !shown.length && !(duo && !pack && !rarity) && (
+                    <p>
+                      {t(
+                        "Aucune carte pour ces filtres.",
+                        "No matching cards.",
+                      )}
+                    </p>
+                  )}
+                  <div className="caseGrid">
+                    {duo && !pack && !rarity && (
+                      <button
+                        disabled={
+                          busy ||
+                          (!draft.includes(exclusive) && draft.length === 3)
+                        }
+                        aria-pressed={draft.includes(exclusive)}
+                        onClick={() =>
+                          setDraft(
+                            draft.includes(exclusive)
+                              ? draft.filter((k) => k !== exclusive)
+                              : [...draft, exclusive],
+                          )
+                        }
+                      >
+                        <span>
+                          <Duo />
+                        </span>
+                        Duo<small>HS / 001</small>
+                        {draft.includes(exclusive) && (
+                          <i>
+                            <LuCheck />
+                          </i>
+                        )}
+                      </button>
+                    )}
+                    {shown.map((r) => {
+                      const picked = draft.includes(r.key);
+                      return (
                         <button
-                          key={key}
-                          disabled={busy}
-                          aria-label={
-                            t("Retirer ", "Remove ") +
-                            r.film.title +
-                            " · " +
-                            finishes[r.finish]
-                          }
+                          key={r.key}
+                          disabled={busy || (!picked && draft.length === 3)}
+                          aria-pressed={picked}
                           onClick={() =>
-                            setDraft(draft.filter((k) => k !== key))
+                            setDraft(
+                              picked
+                                ? draft.filter((k) => k !== r.key)
+                                : [...draft, r.key],
+                            )
                           }
                         >
                           <span>
-                            {r.film.title} · {finishes[r.finish]}
+                            {crop(r) ?? (
+                              <img
+                                alt=""
+                                loading="lazy"
+                                src={
+                                  config.secure_base_url +
+                                  "w185" +
+                                  r.film.posters[0]
+                                }
+                              />
+                            )}
                           </span>
-                          <LuX aria-hidden />
+                          {r.film.title}
+                          <small>{finishes[r.finish]}</small>
+                          {picked && (
+                            <i>
+                              <LuCheck />
+                            </i>
+                          )}
                         </button>
-                      )
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
-              </>
-            ) : (
-              <p>
-                {t(
-                  "Ouvrez un booster pour ajouter vos premières cartes.",
-                  "Open a pack to add your first cards.",
-                )}
-              </p>
-            )}
-            <div className="caseScroll" key={pack + "-" + rarity}>
-              {!!owned.length && !shown.length && (
-                <p>
-                  {t("Aucune carte pour ces filtres.", "No matching cards.")}
-                </p>
-              )}
-              <div className="caseGrid">
-                {shown.map((r) => {
-                  const picked = draft.includes(r.key);
-                  return (
-                    <button
-                      key={r.key}
-                      disabled={busy || (!picked && draft.length === 3)}
-                      aria-pressed={picked}
-                      onClick={() =>
-                        setDraft(
-                          picked
-                            ? draft.filter((k) => k !== r.key)
-                            : [...draft, r.key],
-                        )
-                      }
-                    >
-                      <span>
-                        {crop(r) ?? (
-                          <img
-                            alt=""
-                            loading="lazy"
-                            src={
-                              config.secure_base_url +
-                              "w185" +
-                              r.film.posters[0]
-                            }
-                          />
-                        )}
+                {hasCards && (
+                  <footer>
+                    {error && (
+                      <span role="alert">
+                        {t("Enregistrement impossible.", "Unable to save.")}
                       </span>
-                      {r.film.title}
-                      <small>{finishes[r.finish]}</small>
-                      {picked && (
-                        <i>
-                          <LuCheck />
-                        </i>
-                      )}
+                    )}
+                    <button disabled={busy} className="solid" onClick={submit}>
+                      {t("Enregistrer", "Save")}
                     </button>
-                  );
-                })}
-              </div>
-            </div>
-            {!!owned.length && (
-              <footer>
-                {error && (
-                  <span role="alert">
-                    {t("Enregistrement impossible.", "Unable to save.")}
-                  </span>
+                  </footer>
                 )}
-                <button disabled={busy} className="solid" onClick={submit}>
-                  {t("Enregistrer", "Save")}
-                </button>
-              </footer>
+              </section>
             )}
-          </section>
-        )}
-      </dialog>
+          </dialog>
+        </>
+      )}
     </div>
   );
 }

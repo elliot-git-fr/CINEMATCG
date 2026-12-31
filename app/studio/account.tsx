@@ -34,7 +34,7 @@ const socials = [
   ["discord", "Discord", SiDiscord],
 ] as const;
 import { useText } from "../../art/context";
-async function request(data?: object): Promise<Result> {
+export async function request<T = Result>(data?: object): Promise<T> {
   const res = await fetch(
     "/api/account",
     data
@@ -225,15 +225,19 @@ export function useAccount() {
   };
 }
 export type Account = ReturnType<typeof useAccount>;
+import { Slide } from "./Library";
 export function Profile({
+  contacts,
   a,
   children,
 }: {
   a: Account;
   children: React.ReactNode;
+  contacts: React.ReactNode;
 }) {
   const t = useText(),
     u = a.user;
+  const [panel, pick] = useState(0);
   const [mode, set] = useState("login"),
     [message, msg] = useState(""),
     [busy, lock] = useState(false),
@@ -271,6 +275,7 @@ export function Profile({
       "Vérifiez le nom et la longueur du mot de passe.",
       "Check username and password length.",
     ),
+    sponsor: t("Pseudo de parrain introuvable.", "Sponsor username not found."),
     taken: t("Ce nom est déjà pris.", "Username taken."),
     code: t(
       "Entrez un nouveau code à six chiffres de votre application.",
@@ -322,249 +327,281 @@ export function Profile({
     }
   }
   return (
-    <div className="settings" aria-busy={busy || a.saving}>
-      <section>
-        {u && (
-          <>
-            <h2>{u.name}</h2>
-            {u.provider ? (
-              <p>
-                {t(
-                  "Connexion et sécurité gérées par",
-                  "Sign-in and security managed by",
-                )}{" "}
-                {socials.find((s) => s[0] === u.provider)?.[1]}
-              </p>
-            ) : (
-              <p>
-                {t("Double authentification", "Two-factor authentication")} ·{" "}
-                {u.mfa ? t("Activée", "On") : t("Désactivée", "Off")}
-              </p>
-            )}
-          </>
-        )}
-        {result.rescue ? (
-          <div className="rescue">
-            <b>
-              {t(
-                "Conservez ce code hors de l’application.",
-                "Save this code outside the app.",
-              )}
-            </b>
-            <p>
-              {t(
-                "Il ne sera affiché qu’une fois. Il permet de réinitialiser votre mot de passe ou de remplacer un téléphone perdu.",
-                "Shown once. Use it to reset your password or replace a lost phone.",
-              )}
-            </p>
-            <code>{result.rescue}</code>
-            <button className="solid" onClick={() => change("login")}>
-              {t("Code sauvegardé", "Saved")}
-            </button>
-          </div>
-        ) : u && mode === "login" ? (
-          <div className="security">
-            {(u.provider
-              ? ["logout"]
-              : [u.mfa ? "disable" : "setup", "renew", "logout"]
-            ).map((m) => (
-              <button key={m} onClick={() => change(m)}>
-                {actions[m]} ↗
-              </button>
-            ))}
-          </div>
-        ) : (
-          <form key={mode} onSubmit={submit}>
-            <h2>{actions[mode]}</h2>
-            {mode === "login" && (
+    <>
+      {u && !result.rescue && (
+        <div className="profileTabs">
+          <Slide
+            items={[t("Compte", "Account"), "Contacts"]}
+            value={panel}
+            select={pick}
+          />
+        </div>
+      )}
+      {u && panel === 1 && !result.rescue ? (
+        contacts
+      ) : (
+        <div className="settings" aria-busy={busy || a.saving}>
+          <section>
+            {u && (
               <>
-                <div className="socials">
-                  {socials.map(([id, name, Icon]) => (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-disabled={!a.providers.includes(id)}
-                      onClick={() => {
-                        if (a.providers.includes(id))
-                          location.assign("/api/auth/" + id + "/start");
-                        else
-                          msg(
-                            t(
-                              "Connexion " +
-                                name +
-                                " non configurée sur ce serveur.",
-                              name +
-                                " sign-in is not configured on this server.",
-                            ),
-                          );
-                      }}
-                    >
-                      <Icon size={18} />
-                      {name}
-                    </button>
-                  ))}
-                </div>
-                <div className="or">
-                  {t("ou par mot de passe", "or with password")}
-                </div>
+                <h2>{u.name}</h2>
+                {u.provider ? (
+                  <p>
+                    {t(
+                      "Connexion et sécurité gérées par",
+                      "Sign-in and security managed by",
+                    )}{" "}
+                    {socials.find((s) => s[0] === u.provider)?.[1]}
+                  </p>
+                ) : (
+                  <p>
+                    {t("Double authentification", "Two-factor authentication")}{" "}
+                    · {u.mfa ? t("Activée", "On") : t("Désactivée", "Off")}
+                  </p>
+                )}
               </>
             )}
-            {!u && (
-              <label>
-                {t("Nom d’utilisateur", "Username")}
-                <input
-                  name="name"
-                  autoComplete="username"
-                  required
-                  pattern={"[a-zA-Z0-9_\\-]{3,30}"}
-                  placeholder={t(
-                    "3 à 30 caractères · a-z, 0-9, _ et -",
-                    "3–30 characters · a-z, 0-9, _ and -",
+            {result.rescue ? (
+              <div className="rescue">
+                <b>
+                  {t(
+                    "Conservez ce code hors de l’application.",
+                    "Save this code outside the app.",
                   )}
-                />
-              </label>
-            )}
-            {mode === "confirm" && (
-              <>
+                </b>
                 <p>
                   {t(
-                    "Scannez ce QR code dans votre application d’authentification ou saisissez cette clé.",
-                    "Scan with your authenticator app or enter this key.",
+                    "Il ne sera affiché qu’une fois. Il permet de réinitialiser votre mot de passe ou de remplacer un téléphone perdu.",
+                    "Shown once. Use it to reset your password or replace a lost phone.",
                   )}
                 </p>
-                <img width={180} src={result.qr} alt="QR" />
-                <code>{result.secret}</code>
-              </>
-            )}
-            {!["confirm", "logout"].includes(mode) && (
-              <label>
-                {mode === "reset"
-                  ? t("Nouveau mot de passe", "New password")
-                  : t("Mot de passe", "Password")}
-                <input
-                  type="password"
-                  autoComplete={
-                    ["register", "reset"].includes(mode)
-                      ? "new-password"
-                      : "current-password"
-                  }
-                  name="password"
-                  required
-                  minLength={12}
-                  maxLength={128}
-                  placeholder={t(
-                    "12 caractères minimum",
-                    "At least 12 characters",
-                  )}
-                />
-              </label>
-            )}
-            {["disable", "reset", "lost"].includes(mode) && (
-              <label>
-                {t("Code de secours", "Recovery code")}{" "}
-                {mode === "disable" &&
-                  t("(si téléphone perdu)", "(if phone lost)")}
-                <input
-                  type="password"
-                  name="rescue"
-                  required={mode !== "disable"}
-                />
-              </label>
-            )}
-            {(["login", "reset", "confirm", "disable"].includes(mode) ||
-              (mode === "renew" && u?.mfa)) && (
-              <label>
-                {t("Code de l’application", "Authenticator code")}{" "}
-                {(!u || mode === "disable") && t("(si activé)", "(if enabled)")}
-                <input
-                  name="otp"
-                  inputMode="numeric"
-                  pattern="[0-9]{6}"
-                  required={mode === "confirm"}
-                  placeholder="000000"
-                  autoComplete="one-time-code"
-                />
-              </label>
-            )}
-            {mode === "lost" && (
-              <p>
-                {t(
-                  "Le mot de passe et le code de secours désactivent la double authentification. Configurez-la ensuite sur le nouveau téléphone.",
-                  "Your password and recovery code disable two-factor authentication. Set it up again on your new phone.",
-                )}
-              </p>
-            )}
-            {mode === "register" && (
-              <p>
-                {t(
-                  "Votre compte démarre avec une collection distincte de celle de l’invité.",
-                  "Your account starts a separate collection from guest mode.",
-                )}
-              </p>
-            )}
-            <button disabled={busy || !a.ready} className="solid">
-              {busy && <Loader inline />}
-              {actions[mode]}
-            </button>
-            {mode === "login" ? (
-              <div className="loginLinks">
-                <button type="button" onClick={() => change("register")}>
-                  {actions.register}
-                </button>
-                <button type="button" onClick={() => change("lost")}>
-                  {t("Téléphone perdu ?", "Lost phone?")}
-                </button>
-                <button type="button" onClick={() => change("reset")}>
-                  {t("Mot de passe oublié ?", "Forgot password?")}
+                <code>{result.rescue}</code>
+                <button className="solid" onClick={() => change("login")}>
+                  {t("Code sauvegardé", "Saved")}
                 </button>
               </div>
+            ) : u && mode === "login" ? (
+              <div className="security">
+                {(u.provider
+                  ? ["logout"]
+                  : [u.mfa ? "disable" : "setup", "renew", "logout"]
+                ).map((m) => (
+                  <button key={m} onClick={() => change(m)}>
+                    {actions[m]} ↗
+                  </button>
+                ))}
+              </div>
             ) : (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => change("login")}
-              >
-                {t("Retour", "Back")}
-              </button>
+              <form key={mode} onSubmit={submit}>
+                <h2>{actions[mode]}</h2>
+                {mode === "login" && (
+                  <>
+                    <div className="socials">
+                      {socials.map(([id, name, Icon]) => (
+                        <button
+                          key={id}
+                          type="button"
+                          aria-disabled={!a.providers.includes(id)}
+                          onClick={() => {
+                            if (a.providers.includes(id))
+                              location.assign("/api/auth/" + id + "/start");
+                            else
+                              msg(
+                                t(
+                                  "Connexion " +
+                                    name +
+                                    " non configurée sur ce serveur.",
+                                  name +
+                                    " sign-in is not configured on this server.",
+                                ),
+                              );
+                          }}
+                        >
+                          <Icon size={18} />
+                          {name}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="or">
+                      {t("ou par mot de passe", "or with password")}
+                    </div>
+                  </>
+                )}
+                {!u && (
+                  <label>
+                    {t("Nom d’utilisateur", "Username")}
+                    <input
+                      name="name"
+                      autoComplete="username"
+                      required
+                      pattern={"[a-zA-Z0-9_\\-]{3,30}"}
+                      placeholder={t(
+                        "3 à 30 caractères · a-z, 0-9, _ et -",
+                        "3–30 characters · a-z, 0-9, _ and -",
+                      )}
+                    />
+                  </label>
+                )}
+                {mode === "confirm" && (
+                  <>
+                    <p>
+                      {t(
+                        "Scannez ce QR code dans votre application d’authentification ou saisissez cette clé.",
+                        "Scan with your authenticator app or enter this key.",
+                      )}
+                    </p>
+                    <img width={180} src={result.qr} alt="QR" />
+                    <code>{result.secret}</code>
+                  </>
+                )}
+                {!["confirm", "logout"].includes(mode) && (
+                  <label>
+                    {mode === "reset"
+                      ? t("Nouveau mot de passe", "New password")
+                      : t("Mot de passe", "Password")}
+                    <input
+                      type="password"
+                      autoComplete={
+                        ["register", "reset"].includes(mode)
+                          ? "new-password"
+                          : "current-password"
+                      }
+                      name="password"
+                      required
+                      minLength={12}
+                      maxLength={128}
+                      placeholder={t(
+                        "12 caractères minimum",
+                        "At least 12 characters",
+                      )}
+                    />
+                  </label>
+                )}
+                {["disable", "reset", "lost"].includes(mode) && (
+                  <label>
+                    {t("Code de secours", "Recovery code")}{" "}
+                    {mode === "disable" &&
+                      t("(si téléphone perdu)", "(if phone lost)")}
+                    <input
+                      type="password"
+                      name="rescue"
+                      required={mode !== "disable"}
+                    />
+                  </label>
+                )}
+                {(["login", "reset", "confirm", "disable"].includes(mode) ||
+                  (mode === "renew" && u?.mfa)) && (
+                  <label>
+                    {t("Code de l’application", "Authenticator code")}{" "}
+                    {(!u || mode === "disable") &&
+                      t("(si activé)", "(if enabled)")}
+                    <input
+                      name="otp"
+                      inputMode="numeric"
+                      pattern="[0-9]{6}"
+                      required={mode === "confirm"}
+                      placeholder="000000"
+                      autoComplete="one-time-code"
+                    />
+                  </label>
+                )}
+                {mode === "lost" && (
+                  <p>
+                    {t(
+                      "Le mot de passe et le code de secours désactivent la double authentification. Configurez-la ensuite sur le nouveau téléphone.",
+                      "Your password and recovery code disable two-factor authentication. Set it up again on your new phone.",
+                    )}
+                  </p>
+                )}
+                {mode === "register" && (
+                  <label>
+                    {t(
+                      "Pseudo du parrain (facultatif)",
+                      "Sponsor username (optional)",
+                    )}
+                    <input
+                      name="sponsor"
+                      maxLength={60}
+                      autoCapitalize="none"
+                      autoComplete="off"
+                    />
+                  </label>
+                )}
+                {mode === "register" && (
+                  <p>
+                    {t(
+                      "Votre compte démarre avec une collection distincte de celle de l’invité.",
+                      "Your account starts a separate collection from guest mode.",
+                    )}
+                  </p>
+                )}
+                <button disabled={busy || !a.ready} className="solid">
+                  {busy && <Loader inline />}
+                  {actions[mode]}
+                </button>
+                {mode === "login" ? (
+                  <div className="loginLinks">
+                    <button type="button" onClick={() => change("register")}>
+                      {actions.register}
+                    </button>
+                    <button type="button" onClick={() => change("lost")}>
+                      {t("Téléphone perdu ?", "Lost phone?")}
+                    </button>
+                    <button type="button" onClick={() => change("reset")}>
+                      {t("Mot de passe oublié ?", "Forgot password?")}
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => change("login")}
+                  >
+                    {t("Retour", "Back")}
+                  </button>
+                )}
+              </form>
             )}
-          </form>
-        )}
-        {message && <p role="alert">{message}</p>}
-      </section>
-      <section>
-        <h2>
-          {t("Préférences", "Preferences")} {a.saving && <Loader inline />}
-        </h2>
-        <div className="prefRow">
-          {t("Langue", "Language")}
-          <Picker
-            label={t("Langue", "Language")}
-            items={["Français", "English"]}
-            value={a.lang === "en" ? 1 : 0}
-            change={(i) =>
-              a.preferences(i ? "en" : "fr", a.theme).catch(() => msg(network))
-            }
-          />
+            {message && <p role="alert">{message}</p>}
+          </section>
+          <section>
+            <h2>
+              {t("Préférences", "Preferences")} {a.saving && <Loader inline />}
+            </h2>
+            <div className="prefRow">
+              {t("Langue", "Language")}
+              <Picker
+                label={t("Langue", "Language")}
+                items={["Français", "English"]}
+                value={a.lang === "en" ? 1 : 0}
+                change={(i) =>
+                  a
+                    .preferences(i ? "en" : "fr", a.theme)
+                    .catch(() => msg(network))
+                }
+              />
+            </div>
+            <div className="prefRow">
+              {t("Thème", "Theme")}
+              <Picker
+                label={t("Thème", "Theme")}
+                items={[
+                  t("Ivoire", "Ivory"),
+                  t("Carbone", "Carbon"),
+                  t("Système", "System"),
+                ]}
+                value={["light", "dark", "auto"].indexOf(a.theme)}
+                change={(i) =>
+                  a
+                    .preferences(a.lang, ["light", "dark", "auto"][i])
+                    .catch(() => msg(network))
+                }
+              />
+            </div>
+            {children}
+          </section>
         </div>
-        <div className="prefRow">
-          {t("Thème", "Theme")}
-          <Picker
-            label={t("Thème", "Theme")}
-            items={[
-              t("Ivoire", "Ivory"),
-              t("Carbone", "Carbon"),
-              t("Système", "System"),
-            ]}
-            value={["light", "dark", "auto"].indexOf(a.theme)}
-            change={(i) =>
-              a
-                .preferences(a.lang, ["light", "dark", "auto"][i])
-                .catch(() => msg(network))
-            }
-          />
-        </div>
-        {children}
-      </section>
-    </div>
+      )}
+    </>
   );
 }

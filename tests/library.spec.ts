@@ -1,3 +1,4 @@
+import { navigate } from "./navigation";
 import { test, expect, type Page } from "@playwright/test";
 import { TOTP, Secret } from "otpauth";
 import { randomUUID } from "node:crypto";
@@ -79,13 +80,13 @@ test("Compte, double facteur et récupération", async ({ page, request }) => {
 test("Collection invité et filtres", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/studio");
-  await page.locator("nav").getByText("Boosters").click();
+  await navigate(page, "Boosters");
   await page.getByLabel("Ouvrir Science Fiction").click();
   await page.locator(".nextCard").click();
   await expect(page.locator(".filmLabel")).toBeVisible({ timeout: 18000 });
   await page.keyboard.press("Escape");
   await page.reload();
-  await page.locator("nav").getByText("Collection").click();
+  await navigate(page, "Collection");
   await page
     .locator(".libraryHead")
     .getByText("Cartes", { exact: true })
@@ -140,7 +141,7 @@ test("Album, état des variantes et retour du zoom", async ({ page }) => {
     ),
   );
   await page.goto("/studio");
-  await page.locator("nav").getByText("Collection").click();
+  await navigate(page, "Collection");
   await page.getByRole("searchbox").fill("Tr");
   await page
     .locator(".albumEntry")
@@ -183,7 +184,7 @@ test("Les variantes restent ensemble et pivotent en collection", async ({
     ),
   );
   await page.goto("/studio");
-  await page.locator("nav").getByText("Collection").click();
+  await navigate(page, "Collection");
   await page
     .locator(".libraryHead")
     .getByRole("button", { name: "Cartes", exact: true })
@@ -221,7 +222,7 @@ test("Mosaïque locale et voile réservé aux Full Art manquantes", async ({
     ),
   );
   await page.goto("/studio");
-  await page.locator("nav").getByText("Collection").click();
+  await navigate(page, "Collection");
   await page
     .locator(".libraryHead")
     .getByRole("button", { name: "Cartes", exact: true })

@@ -28,6 +28,10 @@ export function database() {
  CREATE TABLE IF NOT EXISTS flows(state TEXT PRIMARY KEY,binding TEXT,provider TEXT,nonce TEXT,verifier TEXT,expiry INTEGER);
  CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY,pass TEXT NOT NULL,rescue TEXT NOT NULL,otp TEXT,last INTEGER DEFAULT 0,lang TEXT,theme TEXT);
  CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,name TEXT,expires INTEGER,pending TEXT,until INTEGER);
+ CREATE TABLE IF NOT EXISTS contacts(a TEXT,b TEXT,sender TEXT,accepted INTEGER,PRIMARY KEY(a,b));
+ CREATE INDEX IF NOT EXISTS by_contact ON contacts(b);
+ CREATE TABLE IF NOT EXISTS referrals(invitee TEXT PRIMARY KEY,sponsor TEXT NOT NULL,active INTEGER DEFAULT 0);
+ CREATE INDEX IF NOT EXISTS by_sponsor ON referrals(sponsor,active);
  CREATE TABLE IF NOT EXISTS missions(name TEXT PRIMARY KEY,progress TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS wallets(name TEXT PRIMARY KEY,day TEXT NOT NULL,free INTEGER NOT NULL,balance INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS showcase(name TEXT PRIMARY KEY,selection TEXT NOT NULL);

@@ -149,3 +149,13 @@ Le studio utilise le flux de code d’autorisation de chaque fournisseur. Les bo
 L’origine doit diriger vers ce serveur avec un stockage persistant. Le retour Apple utilise un POST intersites HTTPS. Un proxy doit laisser passer ce POST et transmettre le nom d’hôte.
 
 Chaque identité externe a sa propre collection. Le rapprochement se fait sur le fournisseur et son identifiant stable. Une même adresse e-mail ne fusionne pas deux comptes. Les sessions durent sept jours. La récupération et la double authentification des comptes externes se règlent chez le fournisseur. Les comptes locaux conservent leurs propres réglages. La capture de démonstration de The Truman Show utilise un inventaire de test isolé.
+
+## Contacts et parrainage
+
+Les comptes connectés disposent de **Profil → Contacts**. Une invitation par pseudo doit être acceptée. Chaque contact peut ensuite consulter le pseudo, la vitrine et les trois compteurs de collection de l’autre. Le serveur ne transmet ni portefeuille ni inventaire détaillé. Supprimer un contact coupe l’accès des deux côtés.
+
+Pour un parrainage, le nouvel utilisateur saisit le pseudo du parrain dans le formulaire de création de compte par mot de passe. Le premier tirage réussi valide définitivement ce filleul. Les inscriptions externes ne comportent pas ce champ. Le parrainage ne crée aucun lien d’amitié automatique.
+
+Dans **Mission**, les paliers cumulables de 1, 3 et 5 filleuls actifs rapportent respectivement 50, 100 et 250 Frames. Au troisième, la récupération crédite également **Duo · HS / 001**. Cette carte peut être consultée dans Collection et épinglée à la vitrine. Elle est exclue des boosters et des objectifs par thème. Les montants sont définis dans `data/contacts.ts`.
+
+Les contacts et parrainages utilisent la même base SQLite que les comptes. Les joueurs doivent utiliser le même serveur. Les migrations sont additives et automatiques. La validation repose sur des comptes distincts et ne vérifie pas l’identité physique des joueurs.

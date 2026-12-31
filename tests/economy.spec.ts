@@ -1,3 +1,4 @@
+import { navigate } from "./navigation";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { deal, filmOdds } from "../data/draw";
@@ -89,12 +90,12 @@ test("Filtres de vitrine, recyclage et lot mixte", async ({ page }, info) => {
   expect(await modal.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
   await page.screenshot({ path: info.outputPath("case.png") });
   await modal.locator(".solid").click();
-  await page.locator("nav").getByText("Collection").click();
+  await navigate(page, "Collection");
   await page.locator(".recycleAction").click();
   await page.locator(".recycleWindow label").first().click();
   await page.locator(".recycleWindow .solid").click();
   await expect(page.locator(".tradeBar .currency").first()).toHaveText("1380");
-  await page.locator("nav").getByText("Boosters").click();
+  await navigate(page, "Boosters");
   await page.getByLabel("Ouvrir Science Fiction").click();
   await page.getByRole("button", { name: "5 boosters", exact: true }).click();
   await expect(page.locator(".bill")).toContainText("240");
@@ -115,7 +116,7 @@ test("Solde insuffisant et zoom minimal", async ({ page }) => {
     ),
   );
   await page.goto("/studio");
-  await page.locator("nav").getByText("Boosters").click();
+  await navigate(page, "Boosters");
   await page.getByLabel("Ouvrir Science Fiction").click();
   await expect(page.locator(".bill")).toContainText("70 Frames", {
     timeout: 15000,
@@ -125,7 +126,7 @@ test("Solde insuffisant et zoom minimal", async ({ page }) => {
     "true",
   );
   await page.keyboard.press("Escape");
-  await page.locator("nav").getByText("Collection").click();
+  await navigate(page, "Collection");
   await page.locator(".albumEntry").first().click();
   await expect(page.locator(".filmBook details")).toHaveCount(0);
   await page.locator(".variants article > .object").first().click();

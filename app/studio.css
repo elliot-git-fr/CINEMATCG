@@ -616,7 +616,7 @@ nav {
   font-weight: 550;
   transition: opacity 0.2s;
 }
-.solid:hover {
+.solid:enabled:hover {
   opacity: 0.82;
 }
 
@@ -2332,4 +2332,142 @@ nav button {
     font-size: 10.5px;
     letter-spacing: -0.04em;
   }
+}
+
+/* Navigation tactile */
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(86vw, 390px);
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  background: var(--bg);
+  overflow: auto;
+}
+.drawer::backdrop {
+  background: #0b0b0c66;
+  opacity: 1;
+}
+.drawer > div {
+  padding: 16px 7% max(24px, env(safe-area-inset-bottom));
+}
+.drawer nav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  margin: 32px 0 0;
+  height: auto;
+}
+.drawer nav button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  font-size: clamp(23px, 6vw, 29px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  padding: 19px 0;
+  height: auto;
+  border-top: 1px solid var(--line);
+}
+.drawer nav button[aria-pressed="true"]::after {
+  content: "";
+  position: static;
+  background: currentColor;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+}
+@media (max-width: 800px) {
+  header .inner {
+    padding: 0;
+    height: 68px;
+    flex-wrap: nowrap;
+  }
+  header .inner > nav {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drawer[open] {
+    animation: slideMenu 0.32s cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+  @keyframes slideMenu {
+    from {
+      transform: translateX(100%);
+    }
+  }
+}
+.claimBar .solid:disabled {
+  opacity: 0.42;
+  transition: none;
+  transform: none;
+  cursor: default;
+}
+.profileTabs {
+  display: flex;
+  margin-top: 30px;
+}
+.profileTabs + .settings {
+  margin-top: 24px;
+}
+.contacts .bookTop {
+  margin-bottom: 20px;
+}
+.contacts p {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 18px 0;
+}
+.contacts form {
+  gap: 12px;
+}
+.contacts input {
+  font-size: 16px;
+}
+.contacts section > div + div {
+  margin-top: 20px;
+}
+.friendRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  min-height: 54px;
+}
+.friendRow > :first-child {
+  min-width: 0;
+  margin-right: auto;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.friendName {
+  overflow-wrap: anywhere;
+}
+.duoArt {
+  display: block;
+  width: 100%;
+  aspect-ratio: 63/88;
+  border-radius: 4%;
+  overflow: hidden;
+}
+.special {
+  margin-bottom: 24px;
+}
+.special summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+.special .displayCards {
+  max-width: 210px;
+  margin-top: 16px;
+  grid-template-columns: 1fr;
+}
+.duoArt g > svg {
+  height: 1.055em;
 }

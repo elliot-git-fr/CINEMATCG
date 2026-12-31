@@ -12,7 +12,7 @@ export function Balance({ a }: { a: Account }) {
   return (
     <div className="walletBar">
       <span>
-        <Frame amount={a.wallet.balance} /> Frames
+        <Frame amount={a.wallet.balance} />
       </span>
       <span>
         {a.wallet.free}{" "}
