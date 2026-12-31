@@ -1,33 +1,37 @@
 import { useEffect, useRef, type ReactNode, type SyntheticEvent } from "react";
+import { artwork, sceneRows, stillFor } from "../data/covers";
 import sample from "../data/sample.json";
 import atlas from "../data/previews.json";
 import { image, type Config } from "../data/model";
 
 const cells = new Map(atlas.paths.map((path, i) => [path, i]));
 type Entry = {
-  film: { posters: string[]; title: string };
+  film: { id: number; posters: string[]; title: string };
   finish: number;
   qty: number;
 };
-const pathOf = (r: Entry) =>
-  (r.finish === 4 && r.film.posters[1]) || r.film.posters[0];
+const pathOf = (r: Entry) => artwork(r.film, r.finish);
 const locked = (r: Entry) => r.finish === 4 && !r.qty;
 const local = (path: string) => "/details" + path.replace(/\.jpg$/, ".webp");
 
 export function crop(r: Entry) {
+  const scene = r.finish !== 4 && stillFor(r.film.id);
   const path = pathOf(r),
-    i = cells.get(path);
+    i = scene ? scene.index : cells.get(path);
+  const columns = scene ? 12 : atlas.columns,
+    rows = scene ? sceneRows : atlas.rows;
   if (i === undefined) return null;
   return (
     <span
       aria-hidden="true"
       className="albumCrop"
       style={{
-        backgroundSize: atlas.columns * 100 + "% " + atlas.rows * 100 + "%",
+        backgroundImage: scene ? "url(/scenes.webp)" : undefined,
+        backgroundSize: columns * 100 + "% " + rows * 100 + "%",
         backgroundPosition:
-          ((i % atlas.columns) * 100) / (atlas.columns - 1) +
+          ((i % columns) * 100) / (columns - 1) +
           "% " +
-          (Math.floor(i / atlas.columns) * 100) / (atlas.rows - 1) +
+          (Math.floor(i / columns) * 100) / (rows - 1) +
           "%",
       }}
     />
@@ -52,7 +56,9 @@ export function openingPoster(
   config: Config,
 ) {
   const original =
-    !cells.has(pathOf(r)) && sample.find((f) => f.id === r.film.id);
+    r.finish === 4 &&
+    !cells.has(pathOf(r)) &&
+    sample.find((f) => f.id === r.film.id);
   return albumPoster(
     r,
     level,
@@ -115,7 +121,7 @@ export function usePosterIntent() {
   useEffect(() => cancel, []);
   return (r: Entry) => {
     const path = pathOf(r);
-    if (locked(r) || !cells.has(path)) return {};
+    if (locked(r) || (r.finish === 4 && !cells.has(path))) return {};
     function warm() {
       cancel();
       const connection = (

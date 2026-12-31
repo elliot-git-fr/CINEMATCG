@@ -1,6 +1,7 @@
 "use client";
 import { offers } from "../../data/economy";
 import { Contacts } from "./Contacts";
+import { Store } from "./Store";
 import { Mission } from "./Mission";
 import { LoaderPreview } from "./LoaderPreview";
 import { DrawContext, English, useText } from "../../art/context";
@@ -21,7 +22,7 @@ import { links, image, type Film, type Config } from "../../data/model";
 function titles(en: boolean) {
   return [
     "Brand",
-    "Boosters",
+    en ? "Store" : "Magasin",
     "Cards",
     "Materials",
     "Film Data",
@@ -225,14 +226,16 @@ export default function Studio({
   useEffect(() => {
     if (new URLSearchParams(location.search).has("auth")) go(8);
   }, []);
+  const [shop, setShop] = useState(0);
   const f = films[index],
     card = tab === 2,
-    pack = tab === 1,
+    pack = tab === 1 && shop === 0,
     res = tab === 5;
   const { main, ready } = usePageReady(tab, a.ready || a.issue);
   const rewards = a.ready && a.goals.available > 0;
   const identity = [0, 2, 3, 5, 9];
   function change(i: number) {
+    setShop(0);
     go(i);
     set(0);
   }
@@ -298,6 +301,15 @@ export default function Studio({
             {tab !== 6 && tab !== 8 && (
               <div className="toolbar">
                 <h1>{tabs[tab]}</h1>
+                {tab === 1 && (
+                  <div className="shopTabs">
+                    <Slide
+                      items={[en ? "Packs" : "Boosters", t("Cartes", "Cards")]}
+                      value={shop}
+                      select={setShop}
+                    />
+                  </div>
+                )}
                 {(card || res || tab === 4) && (
                   <select
                     aria-label="Film"
@@ -316,16 +328,16 @@ export default function Studio({
                 )}
                 {card && (
                   <select
-                    aria-label={t("Affiche", "Poster")}
+                    aria-label={t("Affiche Full Art", "Full Art poster")}
                     value={poster}
                     onChange={(e) => select(+e.target.value)}
                   >
                     <option value="-1">
-                      {t("Affiche auto", "Auto poster")}
+                      {t("Full Art auto", "Auto Full Art")}
                     </option>
                     {f.posters.map((p, i) => (
                       <option key={p} value={i}>
-                        {t("Affiche", "Poster")} {i + 1}
+                        {t("Affiche Full Art", "Full Art poster")} {i + 1}
                       </option>
                     ))}
                   </select>
@@ -394,6 +406,9 @@ export default function Studio({
               />
             )}
             {tab === 0 && <Brand />}
+            {tab === 1 && shop === 1 && (
+              <Store a={a} films={films} config={config} />
+            )}
             {(pack || card || res) && (
               <>
                 <div

@@ -32,7 +32,7 @@ test("Holo visible avant les détails, de la révélation au bilan", async ({
   await page.route("**/t/p/**", (route) => route.abort());
   try {
     await page.goto("/studio");
-    await navigate(page, "Boosters");
+    await navigate(page, "Magasin");
     await page.getByLabel("Ouvrir Original").click();
     await page.locator(".nextCard").click();
     const first = page.locator(".showing .f3");

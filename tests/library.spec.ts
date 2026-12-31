@@ -80,7 +80,7 @@ test("Compte, double facteur et récupération", async ({ page, request }) => {
 test("Collection invité et filtres", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/studio");
-  await navigate(page, "Boosters");
+  await navigate(page, "Magasin");
   await page.getByLabel("Ouvrir Science Fiction").click();
   await page.locator(".nextCard").click();
   await expect(page.locator(".filmLabel")).toBeVisible({ timeout: 18000 });

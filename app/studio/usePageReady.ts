@@ -18,8 +18,17 @@ export function usePageReady(tab: number, accountReady: boolean) {
     };
     // Slow external posters or an offline account service must never block navigation.
     const timeout = window.setTimeout(reveal, 2500);
-    const sheet = new Image();
-    if (tab === 7) sheet.src = "/album.webp";
+    const sources =
+      tab === 7
+        ? ["/album.webp", "/scenes.webp"]
+        : tab === 1
+          ? ["/scenes.webp"]
+          : [];
+    const sheets = sources.map((src) => {
+      const img = new Image();
+      img.src = src;
+      return img;
+    });
     const inspect = () => {
       if (cancelled) return;
       const visible = (el: Element) => {
@@ -48,7 +57,7 @@ export function usePageReady(tab: number, accountReady: boolean) {
       ].filter(visible);
       Promise.allSettled([
         document.fonts.ready,
-        ...(tab === 7 ? [sheet.decode()] : []),
+        ...(tab === 7 ? sheets.map((sheet) => sheet.decode()) : []),
         ...images.map((img) => img.decode()),
       ]).then(() => {
         if (cancelled) return;

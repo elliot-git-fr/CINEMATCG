@@ -645,3 +645,46 @@
     }
   }
 }
+/* A film still and a title set as one cover. The full-bleed illustration stays separate. */
+.card:not(.f4, .back) .poster {
+  overflow: hidden;
+  isolation: isolate;
+}
+.card:not(.f4, .back) .poster :is(img, .albumCrop) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: inherit;
+}
+.coverTitle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: end;
+  padding: 5%;
+  background: linear-gradient(
+    180deg,
+    transparent 42%,
+    #08090b20 53%,
+    #08090bc7 87%,
+    #08090be6
+  );
+  text-align: left;
+  color: #fffaf0;
+  pointer-events: none;
+}
+.coverTitle span {
+  font:
+    820 9cqw/0.95 "Archivo Variable",
+    sans-serif;
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.card:not(.f4, .back) .cardFoot {
+  font-size: 3.3cqw;
+  letter-spacing: 0.04em;
+}
+.card.f3 .iris {
+  width: 100%;
+}

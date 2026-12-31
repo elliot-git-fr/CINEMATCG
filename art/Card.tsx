@@ -1,3 +1,4 @@
+import { artwork, stillFor } from "../data/covers";
 import { useText } from "./context";
 import { useState, type ReactNode } from "react";
 import { finishes } from "./tokens";
@@ -90,6 +91,7 @@ export function Card({
 }: {
   film: Pick<
     Film,
+    | "id"
     | "title"
     | "posters"
     | "date"
@@ -109,14 +111,19 @@ export function Card({
   large?: boolean;
 }) {
   const full = finishes[finish] === "Full Art";
-  const path = f.posters[poster < 0 && full ? 1 : poster] || f.posters[0];
+  const path =
+    full && poster >= 0
+      ? f.posters[poster] || f.posters[0]
+      : artwork(f, finish);
+  const scene = !full && stillFor(f.id);
   const layout = full && !back ? fullArt[path] : undefined;
+  const focus = scene ? scene.focus + "% center" : layout?.focus;
   const code = "CT / " + String(index + 1).padStart(3, "0");
   if (compact && !back)
     return (
       <div className={"card miniature f" + finish}>
         <div className="frame" />
-        <div className="poster" style={{ objectPosition: layout?.focus }}>
+        <div className="poster" style={{ objectPosition: focus }}>
           <Poster
             config={config}
             path={path}
@@ -154,38 +161,71 @@ export function Card({
           </p>
         </div>
       ) : (
-        <div className="poster" style={{ objectPosition: layout?.focus }}>
-          {preview ?? (
-            <Poster
-              eager={large}
-              key={path}
-              config={config}
-              path={path}
-              alt={f.title}
-              size={
-                large ? "min(92vw, 680px)" : "(max-width: 620px) 90vw, 320px"
-              }
-            />
+        <div className="poster" style={{ objectPosition: focus }}>
+          {preview ??
+            (scene ? (
+              <img
+                src={"/details" + scene.path.replace(/\.jpg$/, ".webp")}
+                alt={f.title}
+                loading={large ? "eager" : "lazy"}
+              />
+            ) : (
+              <Poster
+                eager={large}
+                key={path}
+                config={config}
+                path={path}
+                alt={f.title}
+                size={
+                  large ? "min(92vw, 680px)" : "(max-width: 620px) 90vw, 320px"
+                }
+              />
+            ))}
+          {!full && (
+            <div className="coverTitle" aria-hidden>
+              <span
+                style={{
+                  fontSize:
+                    (f.title.length <= 8
+                      ? 13
+                      : f.title.length <= 16
+                        ? 9.8
+                        : f.title.length <= 24
+                          ? 8.3
+                          : f.title.length <= 35
+                            ? 7
+                            : 5.7) + "cqw",
+                }}
+              >
+                {f.title}
+              </span>
+            </div>
           )}
           {finish === 3 && <span className="iris" aria-hidden />}
         </div>
       )}
       {(!full || back) && (
         <div className="cardFoot">
-          <b
-            style={{
-              fontSize:
-                f.title.length > 50
-                  ? "3.05cqw"
-                  : f.title.length > 32
-                    ? "3.5cqw"
-                    : f.title.length > 20
-                      ? "4cqw"
-                      : undefined,
-            }}
-          >
-            {f.title}
-          </b>
+          {!back ? (
+            <span>
+              {f.language.toUpperCase()}　/　{f.runtime} MIN
+            </span>
+          ) : (
+            <b
+              style={{
+                fontSize:
+                  f.title.length > 50
+                    ? "3.05cqw"
+                    : f.title.length > 32
+                      ? "3.5cqw"
+                      : f.title.length > 20
+                        ? "4cqw"
+                        : undefined,
+              }}
+            >
+              {f.title}
+            </b>
+          )}
           {f.date.slice(0, 4)}
         </div>
       )}

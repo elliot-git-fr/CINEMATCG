@@ -79,14 +79,16 @@ function Session({
   const [busy, lock] = useState(false);
   const [ready, setReady] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
-  const sheet = useRef<HTMLImageElement | null>(null);
+  const sheets = useRef<HTMLImageElement[]>([]);
   useEffect(() => {
     // Start while choosing the pack count, before the draw is known.
-    const preview = new Image();
-    preview.fetchPriority = "high";
-    preview.src = "/album.webp";
-    sheet.current = preview;
-    void preview.decode().catch(() => {});
+    sheets.current = ["/scenes.webp", "/album.webp"].map((src) => {
+      const preview = new Image();
+      preview.fetchPriority = "high";
+      preview.src = src;
+      void preview.decode().catch(() => {});
+      return preview;
+    });
   }, []);
   const s = series[index];
   const sealed = current < 0,
@@ -115,8 +117,12 @@ function Session({
           .map((img) => img.decode()),
       );
     const prepared =
-      cards.length && sheet.current
-        ? sheet.current.decode().catch(local)
+      cards.length && sheets.current.length
+        ? Promise.all(
+            sheets.current
+              .filter((_, i) => cards.some((c) => Number(c.finish === 4) === i))
+              .map((img) => img.decode()),
+          ).catch(local)
         : local();
     prepared.then(() => {
       if (!stale) {

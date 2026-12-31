@@ -21,7 +21,7 @@ test("grilles et interactions", async ({ page }, info) => {
   for (const w of [320, 375, 390, 430, 768, 1024, 1440, 1920, 2560]) {
     await page.setViewportSize({ width: w, height: w < 620 ? 844 : 980 });
     for (const name of [
-      "Boosters",
+      "Magasin",
       "Cards",
       "Brand",
       "Materials",
@@ -29,7 +29,7 @@ test("grilles et interactions", async ({ page }, info) => {
     ]) {
       if (["Cards", "Brand", "Materials", "Responsive"].includes(name))
         await navigate(page, "Identity");
-      if (name === "Boosters") await navigate(page, name);
+      if (name === "Magasin") await navigate(page, name);
       else await button(name).click();
       await expect(page.locator("h1")).toHaveText(name);
       expect(
@@ -48,7 +48,7 @@ test("grilles et interactions", async ({ page }, info) => {
       if (
         info.project.name === "chromium" &&
         [390, 1440].includes(w) &&
-        ["Boosters", "Cards"].includes(name)
+        ["Magasin", "Cards"].includes(name)
       ) {
         await page.evaluate(async () => {
           await document.fonts.ready;
@@ -75,7 +75,7 @@ test("grilles et interactions", async ({ page }, info) => {
     }
   }
   await page.setViewportSize({ width: 375, height: 812 });
-  await navigate(page, "Boosters");
+  await navigate(page, "Magasin");
   await expect(page.locator('.pack[aria-busy="false"]')).toHaveCount(12);
   await expect(page.locator(".packTitle").nth(4)).toHaveText("Animation");
   await expect(page.locator(".packTitle").nth(5)).toHaveText("Cinéma français");
@@ -115,7 +115,7 @@ test("100 cartes", async ({ page }) => {
   for (let i = 0; i < 20; i++) {
     await page.locator("select").first().selectOption(String(i));
     await expect(
-      page.locator('.cardSide[aria-hidden="false"] .cardFoot b'),
+      page.locator('.cardSide[aria-hidden="false"] .coverTitle span'),
     ).toHaveText(Array(4).fill(films[i].title));
     await page.locator(".toolbar .modes button").last().click();
     await expect(
@@ -135,7 +135,7 @@ test("survol sans sélection et retour au repos", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/studio");
   await page.waitForLoadState("networkidle");
-  await page.locator("nav").getByText("Boosters").click();
+  await page.locator("nav").getByText("Magasin").click();
   const pack = page.locator(".wrapper").first();
   await expect(pack).toHaveJSProperty("tabIndex", 0);
   await pack.hover({ position: { x: 40, y: 80 } });
@@ -189,7 +189,7 @@ test("le sachet reste invisible tant que la texture manque", async ({
     await route.continue();
   });
   await page.goto("/studio", { waitUntil: "domcontentloaded" });
-  await page.locator("nav").getByText("Boosters").click();
+  await page.locator("nav").getByText("Magasin").click();
   const first = page.locator('.packSide[aria-hidden="false"] .pack.p0');
   try {
     await expect(
@@ -206,7 +206,7 @@ test("le sachet reste invisible tant que la texture manque", async ({
 test("rotation du sachet et zoom sans contour", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/studio");
-  await page.locator("nav").getByText("Boosters").click();
+  await page.locator("nav").getByText("Magasin").click();
   const rotor = page.locator(".packRotor").first();
   const handle = await rotor.elementHandle();
   await page.getByRole("button", { name: "Verso", exact: true }).click();

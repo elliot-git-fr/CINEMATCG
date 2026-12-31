@@ -84,7 +84,7 @@ test("Fiche film et actions circulaires sur mobile", async ({ page }) => {
 test("Taux des six boosters et ouverture au clic", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/studio");
-  await navigate(page, "Boosters");
+  await navigate(page, "Magasin");
   const packs = page.locator(".interactivePack");
   await expect(packs).toHaveCount(6);
   await expect(page.getByTitle("Contenu du booster")).toHaveCount(6);

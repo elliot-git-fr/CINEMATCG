@@ -1,5 +1,7 @@
 "use client";
 import type { ContactList } from "../../data/contacts";
+import { purchase, prices } from "../../data/store";
+import { Information } from "./Information";
 import { missions } from "../../data/missions";
 import {
   useRef,
@@ -190,8 +192,10 @@ export function useAccount() {
     setTheme(t);
   }
   async function transact(
-    action: "draw" | "recycle" | "claim",
+    action: "draw" | "recycle" | "claim" | "buy",
     params: {
+      id?: number;
+      finish?: number;
       series?: number;
       count?: number;
       cost?: number;
@@ -225,6 +229,15 @@ export function useAccount() {
         pieces = batch(params.series!, params.count!);
         saved.inventory = collect(saved.inventory, pieces);
         record(saved.progress, params.series!, pieces);
+      } else if (action === "buy") {
+        const piece = { id: params.id!, finish: params.finish! };
+        saved.wallet = purchase(
+          saved.wallet,
+          saved.inventory,
+          piece,
+          params.cost,
+        );
+        saved.inventory = collect(saved.inventory, [piece]);
       } else if (action === "claim") {
         claim(saved.wallet, saved.inventory, saved.progress);
       } else {
@@ -261,6 +274,8 @@ export function useAccount() {
     profileAlert,
     referrals,
     goals,
+    buy: (id: number, finish: number) =>
+      transact("buy", { id, finish, cost: prices[finish] }),
     claim: () => transact("claim", {}),
     recycle: (tiers: number[], credit: number) =>
       transact("recycle", { tiers, credit }),
@@ -385,17 +400,27 @@ export function Profile({
   }
   return (
     <>
-      {u && !result.rescue && (
+      {!result.rescue && (
         <div className="profileTabs">
           <Slide
-            items={[t("Compte", "Account"), "Contacts"]}
+            items={
+              u
+                ? [
+                    t("Compte", "Account"),
+                    "Contacts",
+                    t("Informations", "Information"),
+                  ]
+                : [t("Compte", "Account"), t("Informations", "Information")]
+            }
             alertAt={a.profileAlert ? 1 : undefined}
-            value={panel}
-            select={pick}
+            value={!u && panel === 2 ? 1 : panel}
+            select={(i) => pick(!u && i === 1 ? 2 : i)}
           />
         </div>
       )}
-      {u && panel === 1 && !result.rescue ? (
+      {panel === 2 && !result.rescue ? (
+        <Information />
+      ) : u && panel === 1 && !result.rescue ? (
         contacts
       ) : (
         <div className="settings" aria-busy={busy || a.saving}>

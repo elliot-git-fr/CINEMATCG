@@ -95,7 +95,7 @@ test("Filtres de vitrine, recyclage et lot mixte", async ({ page }, info) => {
   await page.locator(".recycleWindow label").first().click();
   await page.locator(".recycleWindow .solid").click();
   await expect(page.locator(".tradeBar .currency").first()).toHaveText("1380");
-  await navigate(page, "Boosters");
+  await navigate(page, "Magasin");
   await page.getByLabel("Ouvrir Science Fiction").click();
   await page.getByRole("button", { name: "5 boosters", exact: true }).click();
   await expect(page.locator(".bill")).toContainText("240");
@@ -116,7 +116,7 @@ test("Solde insuffisant et zoom minimal", async ({ page }) => {
     ),
   );
   await page.goto("/studio");
-  await navigate(page, "Boosters");
+  await navigate(page, "Magasin");
   await page.getByLabel("Ouvrir Science Fiction").click();
   await expect(page.locator(".bill")).toContainText("70 Frames", {
     timeout: 15000,

@@ -1,3 +1,4 @@
+import { purchase } from "../../../data/store";
 import { contacts, referrals } from "../../../server/contacts";
 import { progress, record, claim } from "../../../data/missions";
 import {
@@ -180,7 +181,12 @@ export async function POST(req: NextRequest) {
     );
     return response({ ok: true });
   }
-  if (action === "draw" || action === "recycle" || action === "claim") {
+  if (
+    action === "buy" ||
+    action === "draw" ||
+    action === "recycle" ||
+    action === "claim"
+  ) {
     if (!user) return fail("expired", 401);
     const count = body.count ?? 1;
     if (
@@ -216,6 +222,14 @@ export async function POST(req: NextRequest) {
           "INSERT INTO cards VALUES(?,?,1,?) ON CONFLICT(name,code) DO UPDATE SET qty=qty+1,at=excluded.at",
         );
         for (const p of pieces) add.run(user.name, keyOf(p), Date.now());
+      } else if (action === "buy") {
+        const piece = { id: body.id, finish: body.finish };
+        next = purchase(next, state(user).inventory, piece, body.cost);
+        db.prepare("INSERT INTO cards VALUES(?,?,1,?)").run(
+          user.name,
+          keyOf(piece),
+          Date.now(),
+        );
       } else if (action === "claim") {
         const reward = claim(next, state(user).inventory, tracking);
         if (reward)

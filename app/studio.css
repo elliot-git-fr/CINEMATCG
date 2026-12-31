@@ -2519,3 +2519,231 @@ header .icon[data-notice]::before {
   color: var(--ink);
   box-shadow: inset 0 0 0 1px var(--ink);
 }
+
+/* Magasin et informations */
+.profileTabs .modes {
+  width: min(100%, 410px);
+}
+.profileTabs .modes button {
+  padding-inline: 3px;
+}
+.aboutStudio {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(38px, 8vw, 130px);
+  max-width: 1180px;
+  margin-top: 32px;
+}
+.aboutStudio section {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.aboutStudio h2 {
+  font-size: clamp(32px, 3.8vw, 64px);
+  line-height: 1;
+  letter-spacing: -0.06em;
+  max-width: 15ch;
+  margin: 28px 0 36px;
+  text-wrap: balance;
+}
+.aboutStudio h3 {
+  font-size: 20px;
+  letter-spacing: -0.04em;
+}
+.aboutStudio p {
+  color: var(--muted);
+  max-width: 55ch;
+  line-height: 1.55;
+  margin: 6px 0 24px;
+}
+.studioSignature {
+  display: flex;
+  align-items: center;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.07em;
+  gap: 6px;
+  margin: 32px 0;
+}
+.aboutStudio .creditLine {
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.marketHeading,
+.listing > span,
+.balanceAfter,
+.buyOptions button,
+.purchase {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.marketHeading h2 {
+  letter-spacing: -0.05em;
+  font-size: clamp(22px, 2.1vw, 36px);
+}
+.singles .filters {
+  grid-template-columns: minmax(0, 1fr) repeat(2, auto);
+  margin: 18px 0 32px;
+}
+.singles .filters input {
+  grid-column: auto;
+}
+.marketGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(185px, 42%), 1fr));
+  gap: 40px 2vw;
+}
+.listing {
+  min-width: 0;
+  text-align: left;
+  align-self: start;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+}
+.listing > strong {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.035em;
+  margin: 15px 0 4px;
+}
+.listing > span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.listing .currency {
+  color: var(--ink);
+  font-weight: 550;
+}
+.listing:is(:hover, :focus-visible) > strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sealedPrint {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 63/88;
+  container-type: inline-size;
+  border-radius: 4% / 2.86%;
+  background:
+    radial-gradient(ellipse at 38% 30%, #303032, transparent 75%), #121214;
+  color: #edeae4;
+}
+.sealedPrint::before {
+  content: "";
+  position: absolute;
+  inset: 3%;
+  border: 1px solid #ffffff36;
+  border-radius: 2.5%;
+}
+.sealedPrint > svg {
+  width: 37%;
+  opacity: 0.85;
+}
+.sealedPrint > span {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  position: absolute;
+  bottom: 10%;
+  font: 5cqw var(--mono);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+.studio .sale {
+  width: min(94vw, 800px);
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 12px;
+}
+.saleGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(20px, 4vw, 48px);
+  align-items: center;
+  padding-top: 10px;
+}
+.saleGrid > div {
+  min-width: 0;
+}
+.saleGrid h2 {
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+.buyOptions {
+  margin: 18px 0;
+}
+.buyOptions button {
+  width: 100%;
+  font-size: 15px;
+  min-height: 42px;
+  padding: 8px 12px;
+  color: var(--muted);
+  border-radius: 6px;
+}
+.buyOptions button:enabled:hover {
+  background: var(--panel);
+}
+.buyOptions button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 650;
+  background: var(--panel);
+}
+.balanceAfter {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 14px 0;
+}
+.purchase {
+  width: 100%;
+  justify-content: center;
+}
+.sale .movieMeta {
+  margin: 20px 0 0;
+}
+@media (max-width: 740px) {
+  .aboutStudio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shopTabs {
+    order: 2;
+    width: 100%;
+  }
+  .singles .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .singles .filters input {
+    grid-column: span 2;
+  }
+  .marketGrid {
+    gap: 26px 4vw;
+  }
+  .listing > span {
+    font-size: 12px;
+  }
+  .profileTabs button[data-notice]::before {
+    top: 3px;
+    right: 3px;
+  }
+}
+@media (max-width: 580px) {
+  .saleGrid {
+    grid-template-columns: 1fr;
+  }
+  .saleGrid > div:first-child {
+    width: min(50vw, 23svh);
+    margin: auto;
+  }
+  .buyOptions button {
+    min-height: 39px;
+  }
+  .sale .bookTop {
+    padding: 7px 0;
+  }
+}
