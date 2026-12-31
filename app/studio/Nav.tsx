@@ -1,7 +1,14 @@
+import { present } from "../../art/Inspect";
 import { LuMenu, LuX } from "react-icons/lu";
 import { useText } from "../../art/context";
 import { useState, useLayoutEffect, useRef, type ReactNode } from "react";
-export function Nav({ children }: { children: ReactNode }) {
+export function Nav({
+  children,
+  notice,
+}: {
+  children: ReactNode;
+  notice: boolean;
+}) {
   const ref = useRef<HTMLElement>(null);
   const t = useText(),
     drawer = useRef<HTMLDialogElement>(null);
@@ -46,11 +53,15 @@ export function Nav({ children }: { children: ReactNode }) {
       <>
         <button
           className="icon"
+          data-notice={notice || undefined}
+          aria-description={
+            notice ? t("Nouvelles activités", "New activity") : undefined
+          }
           aria-label="Menu"
           aria-expanded={open}
           aria-controls="mobileMenu"
           onClick={() => {
-            drawer.current?.showModal();
+            present(drawer.current);
             setOpen(true);
           }}
         >

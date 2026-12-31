@@ -167,6 +167,7 @@ export function Card({
               }
             />
           )}
+          {finish === 3 && <span className="iris" aria-hidden />}
         </div>
       )}
       {(!full || back) && (

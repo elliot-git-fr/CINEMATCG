@@ -1,11 +1,9 @@
-import { request } from "./account";
-import type { ContactList } from "../../data/contacts";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { LuCheck, LuArrowUpRight } from "react-icons/lu";
 import { Frame } from "../../art/Frame";
 import { useText } from "../../art/context";
 import { series } from "../../art/tokens";
-import { missions } from "../../data/missions";
+
 import type { Account } from "./account";
 
 export function Mission({
@@ -20,29 +18,10 @@ export function Mission({
   const t = useText();
   const [busy, lock] = useState(false),
     [message, notify] = useState("");
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    if (!a.user) return;
-    let active = true;
-    const refresh = () =>
-      request<ContactList>({ action: "contacts", op: "list" })
-        .then((data) => {
-          if (active) setCount(data.referrals);
-        })
-        .catch(() => {});
-    refresh();
-    window.addEventListener("focus", refresh);
-    return () => {
-      active = false;
-      window.removeEventListener("focus", refresh);
-    };
-  }, [a.user]);
-  const referrals = Math.max(count, a.tracking?.referrals ?? 0);
-  const { sponsors, objectives, collections, bonus, available } = missions(
-    a.wallet,
-    a.inventory,
-    a.tracking ? { ...a.tracking, referrals } : undefined,
-  );
+  const {
+    referrals,
+    goals: { sponsors, objectives, collections, bonus, available },
+  } = a;
   const labels = {
     visit: t("Passer au studio", "Visit the studio"),
     open: t("Ouvrir un booster", "Open a pack"),

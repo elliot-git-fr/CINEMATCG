@@ -31,20 +31,31 @@ import { useText } from "../../art/context";
 
 export function Slide({
   items,
+  alertAt,
   value,
   select,
 }: {
   items: string[];
+  alertAt?: number;
   value: number;
   select: (i: number) => void;
 }) {
+  const t = useText();
   return (
     <div
       className="modes"
       style={{ "--n": items.length, "--pos": value } as CSSProperties}
     >
       {items.map((m, i) => (
-        <button key={m} aria-pressed={i === value} onClick={() => select(i)}>
+        <button
+          key={m}
+          data-notice={alertAt === i || undefined}
+          aria-description={
+            alertAt === i ? t("Nouvelles activités", "New activity") : undefined
+          }
+          aria-pressed={i === value}
+          onClick={() => select(i)}
+        >
           {m}
         </button>
       ))}

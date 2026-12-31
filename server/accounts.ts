@@ -32,6 +32,21 @@ export function database() {
  CREATE INDEX IF NOT EXISTS by_contact ON contacts(b);
  CREATE TABLE IF NOT EXISTS referrals(invitee TEXT PRIMARY KEY,sponsor TEXT NOT NULL,active INTEGER DEFAULT 0);
  CREATE INDEX IF NOT EXISTS by_sponsor ON referrals(sponsor,active);
+ CREATE TABLE IF NOT EXISTS notices(id INTEGER PRIMARY KEY AUTOINCREMENT,recipient TEXT NOT NULL,actor TEXT NOT NULL,kind TEXT NOT NULL);
+ CREATE INDEX IF NOT EXISTS by_recipient ON notices(recipient,id);
+ CREATE TRIGGER IF NOT EXISTS on_referral AFTER INSERT ON referrals BEGIN
+ INSERT INTO notices(recipient,actor,kind) VALUES(new.sponsor,new.invitee,'joined');
+ END;
+ CREATE TRIGGER IF NOT EXISTS on_activation AFTER UPDATE OF active ON referrals WHEN old.active=0 AND new.active=1 BEGIN
+ DELETE FROM notices WHERE recipient=new.sponsor AND actor=new.invitee AND kind='joined';
+ INSERT INTO notices(recipient,actor,kind) VALUES(new.sponsor,new.invitee,'active');
+ END;
+ CREATE TRIGGER IF NOT EXISTS on_accept AFTER UPDATE OF accepted ON contacts WHEN old.accepted=0 AND new.accepted=1 BEGIN
+ INSERT INTO notices(recipient,actor,kind) VALUES(new.sender,CASE WHEN new.sender=new.a THEN new.b ELSE new.a END,'accepted');
+ END;
+ CREATE TRIGGER IF NOT EXISTS on_remove AFTER DELETE ON contacts BEGIN
+ DELETE FROM notices WHERE recipient=old.sender AND actor=CASE WHEN old.sender=old.a THEN old.b ELSE old.a END AND kind='accepted';
+ END;
  CREATE TABLE IF NOT EXISTS missions(name TEXT PRIMARY KEY,progress TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS wallets(name TEXT PRIMARY KEY,day TEXT NOT NULL,free INTEGER NOT NULL,balance INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS showcase(name TEXT PRIMARY KEY,selection TEXT NOT NULL);

@@ -2468,3 +2468,50 @@ nav button {
   margin-top: 16px;
   grid-template-columns: 1fr;
 }
+
+/* Indicateurs sans déplacement du libellé */
+button[data-notice] {
+  position: relative;
+}
+button[data-notice]::before {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #db552c;
+  pointer-events: none;
+  top: calc(50% - 12px);
+  right: -9px;
+}
+header .icon[data-notice]::before {
+  top: 5px;
+  right: 3px;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.profileTabs button[data-notice]::before {
+  top: 7px;
+  right: 7px;
+}
+.drawer nav button[data-notice]::before {
+  right: 22px;
+  top: calc(50% - 3.5px);
+}
+.drawer .bookTop button:hover:not(:active) {
+  background: transparent;
+  color: inherit;
+}
+.contacts .inbox {
+  margin: 0 0 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  max-height: 265px;
+  overflow: auto;
+}
+.contacts .inbox p {
+  margin: 0 0 12px;
+  line-height: 1.4;
+}
+.contacts .inbox b {
+  color: var(--ink);
+}

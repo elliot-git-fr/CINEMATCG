@@ -15,7 +15,14 @@ export function contacts(
   name: string,
 ): ContactList | Portrait | null {
   const db = database();
-  if (op !== "list") {
+  if (op === "seen") {
+    const through = Number(name);
+    if (!Number.isSafeInteger(through) || through < 1) return null;
+    db.prepare("DELETE FROM notices WHERE recipient=? AND id<=?").run(
+      me,
+      through,
+    );
+  } else if (op !== "list") {
     if (!name || name === me || name.length > 60) return null;
     const pair = [me, name].sort();
     const row = db
@@ -65,6 +72,11 @@ export function contacts(
     } else return null;
   }
   const list: ContactList = {
+    notices: db
+      .prepare(
+        "SELECT id,actor,kind FROM notices WHERE recipient=? ORDER BY id DESC",
+      )
+      .all(me) as ContactList["notices"],
     incoming: [],
     outgoing: [],
     friends: [],

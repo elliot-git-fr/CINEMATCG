@@ -39,11 +39,20 @@ test("Contacts privés, parrainages et vitrine hors série", async ({
   await page.goto("/studio");
   await expect(page.locator(".walletBar")).not.toContainText("Frames");
   await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.locator(".drawer")).toBeFocused();
+  await expect(page.locator("nav button[data-notice]")).toHaveCount(2);
   await page.screenshot({ path: info.outputPath("menu.png") });
   await page.keyboard.press("Escape");
   await navigate(page, "Profil");
   await page.getByRole("button", { name: "Contacts" }).click();
+  await expect(page.locator(".inbox p")).toHaveCount(5);
+  await expect(page.locator(".inbox")).toContainText(friends[4].name);
+  await expect(page.locator(".inbox")).toContainText("Parrainage validé");
+  await page.getByText("Marquer comme lu").click();
+  await expect(page.locator(".inbox")).toHaveCount(0);
+  await expect(page.locator(".profileTabs [data-notice]")).toHaveCount(1);
   await page.getByText("Accepter").click();
+  await expect(page.locator(".profileTabs [data-notice]")).toHaveCount(0);
   await expect(page.getByText("Amis", { exact: true })).toBeVisible();
   await page.screenshot({
     path: info.outputPath("contacts.png"),
@@ -60,6 +69,7 @@ test("Contacts privés, parrainages et vitrine hors série", async ({
     "transition-duration",
     "0s",
   );
+  await expect(page.locator("header [data-notice]")).toHaveCount(0);
   expect((await send("claim")).status()).toBe(409);
   await navigate(page, "Accueil");
   await page.locator(".caseBar button").click();
@@ -68,6 +78,10 @@ test("Contacts privés, parrainages et vitrine hors série", async ({
   await expect(page.locator(".displayCards .duoArt")).toBeVisible();
   await send("logout");
   await send("login", friends[0]);
+  expect((await (await contact("list", "")).json()).notices[0]).toMatchObject({
+    kind: "accepted",
+    actor: parent.name,
+  });
   const profile = await (await contact("view", parent.name)).json();
   expect(profile).toEqual({
     name: parent.name,

@@ -561,3 +561,88 @@
     transition: transform 0.58s cubic-bezier(0.36, 0.03, 0.19, 1);
   }
 }
+
+/* Film dichroïque limité à la surface imprimée. */
+.f3:not(.back, .miniature) .poster {
+  isolation: isolate;
+  overflow: hidden;
+}
+.f3:not(.back, .miniature) .poster > :is(img, .albumCrop) {
+  filter: saturate(1.13) contrast(1.035);
+}
+.iris {
+  position: absolute;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 2/3;
+  max-width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: color-dodge;
+  opacity: 0.54;
+}
+.iris::before,
+.iris::after {
+  content: "";
+  position: absolute;
+  inset: -42%;
+  transform: translate3d(var(--ix, 0%), var(--iy, 0%), 0);
+}
+.iris::before {
+  background:
+    radial-gradient(ellipse 32% 48% at 50% 50%, #fff2, transparent 70%),
+    repeating-linear-gradient(
+      124deg,
+      #975bde55 0%,
+      #4988fb88 7%,
+      #50edd582 12%,
+      #f4cb7777 15%,
+      #f076b680 20%,
+      transparent 26%,
+      #975bde55 34%
+    );
+  mask-image:
+    radial-gradient(ellipse 54% 26% at 47% 42%, black, transparent),
+    linear-gradient(
+      123deg,
+      transparent 31%,
+      black 42%,
+      #0002 51%,
+      black 66%,
+      transparent 74%
+    );
+}
+.iris::after {
+  background: radial-gradient(
+    ellipse 7% 48% at 48% 49%,
+    #fff8,
+    transparent 82%
+  );
+  transform: translate3d(var(--ix, 0%), var(--iy, 0%), 0) rotate(34deg);
+  mask-image: repeating-linear-gradient(
+    90deg,
+    black 0,
+    transparent 0.36cqw,
+    black 0.57cqw
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .showing .face .iris,
+  dialog[open] .cardRotor:not([data-back="true"]) .iris {
+    animation: foilCatch 1.15s ease-out backwards;
+  }
+  .showing .face .iris {
+    animation-delay: calc(var(--wait, 0s) + 0.17s);
+  }
+  @keyframes foilCatch {
+    0% {
+      opacity: 0.42;
+    }
+    35% {
+      opacity: 0.96;
+    }
+    100% {
+      opacity: 0.54;
+    }
+  }
+}

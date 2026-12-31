@@ -5,6 +5,11 @@ export const referralGoals = [
   { target: 5, amount: 250 },
 ];
 export type ContactList = {
+  notices: {
+    id: number;
+    actor: string;
+    kind: "joined" | "active" | "accepted";
+  }[];
   incoming: string[];
   outgoing: string[];
   friends: string[];

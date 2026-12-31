@@ -159,3 +159,15 @@ Pour un parrainage, le nouvel utilisateur saisit le pseudo du parrain dans le fo
 Dans **Mission**, les paliers cumulables de 1, 3 et 5 filleuls actifs rapportent respectivement 50, 100 et 250 Frames. Au troisième, la récupération crédite également **Duo · HS / 001**. Cette carte peut être consultée dans Collection et épinglée à la vitrine. Elle est exclue des boosters et des objectifs par thème. Les montants sont définis dans `data/contacts.ts`.
 
 Les contacts et parrainages utilisent la même base SQLite que les comptes. Les joueurs doivent utiliser le même serveur. Les migrations sont additives et automatiques. La validation repose sur des comptes distincts et ne vérifie pas l’identité physique des joueurs.
+
+## Notifications et crédit de test
+
+La pastille Mission indique un gain à récupérer, y compris au renouvellement quotidien. Profil → Contacts affiche les invitations en attente, les invitations acceptées et les nouveaux parrainages. Les événements sont conservés dans SQLite jusqu’à leur lecture. Les invitations disparaissent à la réponse. Quand le studio est visible, la liste est actualisée toutes les 30 secondes et au retour au premier plan. Aucune permission de notification système n’est nécessaire.
+
+Pour une dotation de test unique sur un compte existant, exécuter sur le serveur, depuis la racine du projet, en remplaçant le pseudo et en utilisant le même répertoire de données que l'application.
+
+```sh
+npm run credit -- pseudo 500000
+```
+
+La commande utilise la variable d’environnement du terminal `CINETYPE_DATA_DIR` ou, par défaut, le dossier local `.cinetype`. Le montant est un entier compris entre 1 et 1 000 000. Le registre `test_grants` empêche un second versement pour ce compte sur la même base. Aucune route HTTP ne permet de distribuer des crédits. Le mode de test invité est indépendant et peut rester désactivé.

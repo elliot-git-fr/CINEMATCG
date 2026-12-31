@@ -1,5 +1,14 @@
 "use client";
-import { useState, useEffect, type FormEvent } from "react";
+import type { ContactList } from "../../data/contacts";
+import { missions } from "../../data/missions";
+import {
+  useRef,
+  useMemo,
+  useCallback,
+  useState,
+  useEffect,
+  type FormEvent,
+} from "react";
 import { collect, batch, type Piece, type Inventory } from "../../data/draw";
 import { today, quote, spend, salvage, type Wallet } from "../../data/economy";
 import { progress, record, claim, type Progress } from "../../data/missions";
@@ -98,7 +107,50 @@ export function useAccount() {
       window.removeEventListener("storage", sync);
     };
   }, [user, wallet.day]);
+  const [contacts, setContacts] = useState<ContactList>();
+  const sequence = useRef(0);
+  const syncContacts = useCallback(async (op = "list", name = "") => {
+    const seq = ++sequence.current;
+    const next = await request<ContactList>({ action: "contacts", op, name });
+    if (seq === sequence.current)
+      setContacts((old) =>
+        JSON.stringify(old) === JSON.stringify(next) ? old : next,
+      );
+  }, []);
+  useEffect(() => {
+    if (!user) return;
+    const refresh = () => {
+      if (!document.hidden) void syncContacts().catch(() => {});
+    };
+    refresh();
+    const timer = setInterval(refresh, 30000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      sequence.current++;
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [user, syncContacts]);
+  const referrals = Math.max(
+    contacts?.referrals ?? 0,
+    tracking?.referrals ?? 0,
+  );
+  const goals = useMemo(
+    () =>
+      missions(
+        wallet,
+        inventory,
+        tracking ? { ...tracking, referrals } : undefined,
+      ),
+    [wallet, inventory, tracking, referrals],
+  );
+  const profileAlert = !!(
+    contacts?.incoming.length || contacts?.notices.length
+  );
   function apply(data: Result) {
+    if (data.user?.name !== user?.name) setContacts(undefined);
     if (data.providers) enable(data.providers);
     setUser(data.user);
     display(
@@ -204,6 +256,11 @@ export function useAccount() {
     inventory,
     wallet,
     tracking,
+    contacts,
+    syncContacts,
+    profileAlert,
+    referrals,
+    goals,
     claim: () => transact("claim", {}),
     recycle: (tiers: number[], credit: number) =>
       transact("recycle", { tiers, credit }),
@@ -332,6 +389,7 @@ export function Profile({
         <div className="profileTabs">
           <Slide
             items={[t("Compte", "Account"), "Contacts"]}
+            alertAt={a.profileAlert ? 1 : undefined}
             value={panel}
             select={pick}
           />

@@ -230,6 +230,7 @@ export default function Studio({
     pack = tab === 1,
     res = tab === 5;
   const { main, ready } = usePageReady(tab, a.ready || a.issue);
+  const rewards = a.ready && a.goals.available > 0;
   const identity = [0, 2, 3, 5, 9];
   function change(i: number) {
     go(i);
@@ -245,10 +246,22 @@ export default function Studio({
                 <Mark />
                 {brand}
               </button>
-              <Nav>
+              <Nav notice={rewards || a.profileAlert}>
                 {[6, 1, 7, 10, 0, 8].map((i) => (
                   <button
                     key={i}
+                    data-notice={
+                      (i === 10 && rewards) ||
+                      (i === 8 && a.profileAlert) ||
+                      undefined
+                    }
+                    aria-description={
+                      i === 10 && rewards
+                        ? t("Récompenses à récupérer", "Rewards available")
+                        : i === 8 && a.profileAlert
+                          ? t("Nouvelles activités", "New activity")
+                          : undefined
+                    }
                     aria-pressed={
                       i === 0 ? tab === 4 || identity.includes(tab) : tab === i
                     }
@@ -356,7 +369,13 @@ export default function Studio({
                 a={a}
                 contacts={
                   a.user && (
-                    <Contacts me={a.user.name} films={films} config={config} />
+                    <Contacts
+                      list={a.contacts}
+                      sync={a.syncContacts}
+                      me={a.user.name}
+                      films={films}
+                      config={config}
+                    />
                   )
                 }
               >

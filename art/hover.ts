@@ -33,6 +33,14 @@ function follow(root: HTMLElement) {
       lift = active;
       last = 0;
     }
+    for (const iris of body.querySelectorAll<HTMLElement>(".iris")) {
+      if (settled && !active) iris.removeAttribute("style");
+      else {
+        iris.style.setProperty("--ix", -x * 16 + y * 5 + "%");
+        iris.style.setProperty("--iy", -y * 10 + x * 3 + "%");
+        iris.style.opacity = String(0.54 + lift * 0.26);
+      }
+    }
     const shines = body.querySelectorAll<HTMLElement>(".glare");
     for (const spectrum of body.querySelectorAll<HTMLElement>(".diffraction"))
       spectrum.style.transform =

@@ -2,6 +2,7 @@
   "name": "cinematcg-studio",
   "version": "1.0.0",
   "scripts": {
+    "credit": "tsx scripts/credit.ts",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

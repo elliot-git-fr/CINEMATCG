@@ -8,17 +8,20 @@ import { request } from "./account";
 
 export function Contacts({
   me,
+  list,
+  sync,
   films,
   config,
 }: {
   me: string;
+  list?: ContactList;
+  sync: (op: string, name: string) => Promise<void>;
   films: Film[];
   config: Config;
 }) {
   const t = useText();
   const [copied, setCopied] = useState(false);
-  const [list, update] = useState<ContactList>(),
-    [portrait, view] = useState<Portrait>(),
+  const [portrait, view] = useState<Portrait>(),
     [name, setName] = useState(""),
     [busy, lock] = useState(true),
     [error, warn] = useState(false);
@@ -28,7 +31,7 @@ export function Contacts({
     try {
       const data = { action: "contacts", op, name };
       if (op === "view") view(await request<Portrait>(data));
-      else update(await request<ContactList>(data));
+      else await sync(op, name);
       if (op === "invite") setName("");
     } catch {
       warn(true);
@@ -92,6 +95,38 @@ export function Contacts({
             <LuRefreshCw size={17} />
           </button>
         </div>
+        {!!list?.notices.length && (
+          <div className="inbox" role="status">
+            {list.notices.map((n) => (
+              <p key={n.id}>
+                <b>{n.actor}</b>{" "}
+                {
+                  {
+                    joined: t(
+                      "a utilisé votre code de parrainage.",
+                      "used your referral code.",
+                    ),
+                    active: t(
+                      "a ouvert son premier booster. Parrainage validé.",
+                      "opened their first pack. Referral confirmed.",
+                    ),
+                    accepted: t(
+                      "a accepté votre invitation.",
+                      "accepted your request.",
+                    ),
+                  }[n.kind]
+                }
+              </p>
+            ))}
+            <button
+              className="under"
+              disabled={busy}
+              onClick={() => run("seen", String(list.notices[0].id))}
+            >
+              {t("Marquer comme lu", "Mark as read")}
+            </button>
+          </div>
+        )}
         <form
           onSubmit={(e) => {
             e.preventDefault();
