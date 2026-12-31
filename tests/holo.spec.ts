@@ -23,7 +23,14 @@ test("Holo, lumière sur le recto uniquement et pastille de mission", async ({
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await zoom.locator(".object").hover({ position: { x: 90, y: 100 } });
   await expect(iris).toHaveAttribute("style", /--ix/);
+  await expect(zoom.locator(".cardSide[aria-hidden=true]")).toHaveCSS(
+    "visibility",
+    "hidden",
+  );
   await zoom.screenshot({ path: info.outputPath("holo.png") });
+  await zoom.locator(".modalbar button").first().click();
+  await expect(zoom.locator(".cardSide:first-child")).toBeHidden();
+  await expect(zoom.locator(".cardSide:last-child")).toBeVisible();
   await page.keyboard.press("Escape");
   await badge.click();
   await page.locator(".claimBar button").click();

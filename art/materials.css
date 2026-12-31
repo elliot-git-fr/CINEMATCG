@@ -693,3 +693,22 @@
 .card.f3 .iris {
   width: 100%;
 }
+/* Backface culling alone can fail when WebKit flattens the filtered parent. */
+.cardSide[aria-hidden="true"],
+.packSide[aria-hidden="true"] {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cardSide,
+  .packSide {
+    /* The rotor reaches 90 degrees at 32% of its 580 ms curve. */
+    transition: visibility 0s 186ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.cardRotor, .packRotor)[data-back],
+  :is(.cardRotor, .packRotor) > :is(.cardSide, .packSide) {
+    transform: none;
+    transform-style: flat;
+  }
+}

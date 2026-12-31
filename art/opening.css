@@ -775,3 +775,23 @@ dialog.opening {
   position: absolute;
   left: 16px;
 }
+.showing .blind {
+  animation: hideBack 0.34s var(--wait) steps(1, end) both;
+}
+@keyframes hideBack {
+  0% {
+    visibility: visible;
+  }
+  50%,
+  100% {
+    visibility: hidden;
+  }
+}
+.depart .blind {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .recapRow .object {
+    animation: none;
+  }
+}

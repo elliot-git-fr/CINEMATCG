@@ -83,6 +83,9 @@ test("Magasin, révélation après achat et informations mobile", async ({
   await expect(
     page.locator('.listing .cardRotor[data-back="false"]'),
   ).toHaveCount(180);
+  await expect(
+    page.locator(".listing .cardSide:last-child").first(),
+  ).toBeHidden();
   await page.screenshot({ path: info.outputPath("store.png") });
   await page.getByRole("searchbox").fill("vertigo");
   await page.locator(".listing").click();

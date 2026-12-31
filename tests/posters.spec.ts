@@ -46,6 +46,7 @@ test("Holo visible avant les détails, de la révélation au bilan", async ({
     const summary = page.locator(".recap");
     await expect(summary.locator(".f3 .albumCrop:visible")).toHaveCount(3);
     await expect(summary.locator(".f3 .iris")).toHaveCount(3);
+    await expect(summary.locator(".object").first()).toHaveCSS("opacity", "1");
     await page.screenshot({ path: info.outputPath("recap.png") });
     release();
     await expect(summary.locator(".f3 .progressive[data-ready]")).toHaveCount(
