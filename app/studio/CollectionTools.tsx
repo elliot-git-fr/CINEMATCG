@@ -1,7 +1,7 @@
 import { useRef, useState, useMemo } from "react";
 import { LuInfo, LuX, LuArrowUpRight, LuPlus, LuCheck } from "react-icons/lu";
 import { useText } from "../../art/context";
-import { present } from "../../art/Inspect";
+import { Inspect, present } from "../../art/Inspect";
 import { finishes, series } from "../../art/tokens";
 import { Card } from "../../art/Card";
 import { Picker } from "./Picker";
@@ -236,29 +236,33 @@ export function Showcase({
         <div className="displayCards">
           {Array.from({ length: 3 }, (_, i) => {
             const r = owned.find((r) => r.key === selected[i]);
-            return (
-              <button
-                key={i}
-                onClick={edit}
-                aria-label={
-                  r
-                    ? r.film.title + " · " + finishes[r.finish]
-                    : t("Ajouter une carte", "Add a card") + " " + (i + 1)
-                }
-              >
-                {r ? (
-                  <Card
-                    {...r}
-                    config={config}
-                    poster={-1}
-                    back={false}
-                    large
-                    preview={albumPoster(r, "zoom", config)}
-                  />
-                ) : (
+            if (!r)
+              return (
+                <span className="emptySlot" key={i} aria-hidden>
                   <LuPlus size={21} strokeWidth={1.4} />
-                )}
-              </button>
+                </span>
+              );
+            const render = (back: boolean) => (
+              <Card
+                {...r}
+                config={config}
+                poster={-1}
+                back={back}
+                large
+                preview={back ? undefined : albumPoster(r, "zoom", config)}
+              />
+            );
+            return (
+              <Inspect
+                key={r.key}
+                quantity={r.qty}
+                filmTitle={r.film.title}
+                label={finishes[r.finish]}
+                caption={r.film.title}
+                thumbnail={render(false)}
+                render={render}
+                info={<FilmInfo film={r.film} zoom />}
+              />
             );
           })}
         </div>

@@ -2,6 +2,7 @@
 import { useState, useEffect, type FormEvent } from "react";
 import { collect, batch, type Piece, type Inventory } from "../../data/draw";
 import { today, quote, spend, salvage, type Wallet } from "../../data/economy";
+import { progress, record, claim, type Progress } from "../../data/missions";
 type User = {
   provider?: string;
   name: string;
@@ -12,6 +13,7 @@ type User = {
 type Result = {
   guestTestCredit?: boolean;
   wallet?: Wallet;
+  progress?: Progress;
   user: User | null;
   inventory: Inventory;
   showcase?: string[];
@@ -49,8 +51,10 @@ async function request(data?: object): Promise<Result> {
 }
 function guest(testCredit = false) {
   const saved = JSON.parse(localStorage.getItem("ct.game") || "null");
+  const wallet = today(saved?.wallet);
   const game = {
-    wallet: today(saved?.wallet),
+    wallet,
+    progress: progress(wallet.day, saved?.progress),
     inventory: (saved?.inventory ??
       JSON.parse(localStorage.getItem("ct.guest") || "{}")) as Inventory,
     credited: saved?.credited === true,
@@ -64,6 +68,7 @@ function guest(testCredit = false) {
 }
 export function useAccount() {
   const [wallet, setWallet] = useState(() => today());
+  const [tracking, track] = useState<Progress>();
   const [showcase, display] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [providers, enable] = useState<string[]>([]);
@@ -84,6 +89,7 @@ export function useAccount() {
         const saved = guest();
         setWallet(saved.wallet);
         setInventory(saved.inventory);
+        track(saved.progress);
       }
     };
     window.addEventListener("storage", sync);
@@ -103,6 +109,7 @@ export function useAccount() {
     const game = data.user ? data : guest(data.guestTestCredit);
     setWallet(today(game.wallet));
     setInventory(game.inventory);
+    track(game.progress);
     setTheme(data.user?.theme || localStorage.getItem("ct.theme") || "light");
     setLang(data.user?.lang || localStorage.getItem("ct.lang") || "fr");
     setReady(true);
@@ -131,7 +138,7 @@ export function useAccount() {
     setTheme(t);
   }
   async function transact(
-    action: "draw" | "recycle",
+    action: "draw" | "recycle" | "claim",
     params: {
       series?: number;
       count?: number;
@@ -146,6 +153,7 @@ export function useAccount() {
         const result = await request({ action, ...params });
         setWallet(result.wallet!);
         setInventory(result.inventory);
+        track(result.progress);
         return result.pieces ?? [];
       } catch (e) {
         if (e instanceof Error && e.message === "price") apply(await request());
@@ -164,6 +172,9 @@ export function useAccount() {
         );
         pieces = batch(params.series!, params.count!);
         saved.inventory = collect(saved.inventory, pieces);
+        record(saved.progress, params.series!, pieces);
+      } else if (action === "claim") {
+        claim(saved.wallet, saved.inventory, saved.progress);
       } else {
         const result = salvage(saved.inventory, params.tiers!);
         if (!result.credit || result.credit !== params.credit)
@@ -174,6 +185,7 @@ export function useAccount() {
       localStorage.setItem("ct.game", JSON.stringify(saved));
       setWallet(saved.wallet);
       setInventory(saved.inventory);
+      track(saved.progress);
       return pieces;
     };
     return navigator.locks
@@ -191,6 +203,8 @@ export function useAccount() {
     user,
     inventory,
     wallet,
+    tracking,
+    claim: () => transact("claim", {}),
     recycle: (tiers: number[], credit: number) =>
       transact("recycle", { tiers, credit }),
     showcase,

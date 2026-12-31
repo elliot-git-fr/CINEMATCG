@@ -1,3 +1,4 @@
+import { progress, record, claim } from "../../../data/missions";
 import {
   today,
   spend,
@@ -50,8 +51,15 @@ function wallet(name: string) {
       .get(name) as Wallet | undefined,
   );
 }
+function playerProgress(name: string, day: string) {
+  const row = database()
+    .prepare("SELECT progress FROM missions WHERE name=?")
+    .get(name);
+  return progress(day, row ? JSON.parse(String(row.progress)) : undefined);
+}
 function state(u?: User) {
   if (!u) return { user: null, inventory: {} };
+  const current = wallet(u.name);
   const cards = database()
     .prepare("SELECT * FROM cards WHERE name=?")
     .all(u.name);
@@ -65,7 +73,8 @@ function state(u?: User) {
       lang: u.lang,
       theme: u.theme,
     },
-    wallet: wallet(u.name),
+    wallet: current,
+    progress: playerProgress(u.name, current.day),
     showcase: JSON.parse(
       String(
         database()
@@ -160,7 +169,7 @@ export async function POST(req: NextRequest) {
     );
     return response({ ok: true });
   }
-  if (action === "draw" || action === "recycle") {
+  if (action === "draw" || action === "recycle" || action === "claim") {
     if (!user) return fail("expired", 401);
     const count = body.count ?? 1;
     if (
@@ -183,14 +192,18 @@ export async function POST(req: NextRequest) {
     db.exec("BEGIN IMMEDIATE");
     try {
       let next = wallet(user.name);
+      const tracking = playerProgress(user.name, next.day);
       let pieces;
       if (action === "draw") {
         next = spend(next, series, count, body.cost);
         pieces = batch(series, count, () => randomInt(1000000) / 1000000);
+        record(tracking, series, pieces);
         const add = db.prepare(
           "INSERT INTO cards VALUES(?,?,1,?) ON CONFLICT(name,code) DO UPDATE SET qty=qty+1,at=excluded.at",
         );
         for (const p of pieces) add.run(user.name, keyOf(p), Date.now());
+      } else if (action === "claim") {
+        claim(next, state(user).inventory, tracking);
       } else {
         const { credit } = salvage(state(user).inventory, tiers);
         if (!credit || credit !== body.credit) throw Error("price");
@@ -200,6 +213,10 @@ export async function POST(req: NextRequest) {
         for (const tier of tiers) update.run(user.name, "%-" + tier);
         next.balance += credit;
       }
+      db.prepare("INSERT OR REPLACE INTO missions VALUES(?,?)").run(
+        user.name,
+        JSON.stringify(tracking),
+      );
       db.prepare(
         "INSERT OR REPLACE INTO wallets(name,day,free,balance) VALUES(?,?,?,?)",
       ).run(user.name, next.day, next.free, next.balance);

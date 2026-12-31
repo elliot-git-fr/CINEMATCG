@@ -427,13 +427,13 @@ footer {
   }
   nav {
     display: grid;
-    grid-template-columns: repeat(5, auto);
+    grid-template-columns: repeat(6, auto);
     height: 48px;
     gap: 0;
     margin: 8px 0;
   }
   nav button {
-    font-size: clamp(11px, 3.2vw, 14px);
+    font-size: clamp(11px, 3.05vw, 14px);
   }
   nav button[aria-pressed="true"]:after {
     left: 18%;
@@ -1731,7 +1731,8 @@ nav button {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(8px, 1vw, 18px);
 }
-.displayCards button {
+.displayCards .tile,
+.displayCards .emptySlot {
   aspect-ratio: 63/88;
   display: grid;
   place-items: center;
@@ -1741,7 +1742,7 @@ nav button {
   color: var(--muted);
   box-shadow: inset 0 0 0 1px var(--line);
 }
-.displayCards button:hover {
+.displayCards .tile:hover {
   color: var(--ink);
   box-shadow: inset 0 0 0 1px var(--ink);
 }
@@ -1830,11 +1831,12 @@ nav button {
   }
 }
 
-.displayCards .card {
+.displayCards .tile .card {
   width: 100%;
   box-shadow: 0 6px 12px #100f131a;
 }
-.displayCards button {
+.displayCards .tile,
+.displayCards .emptySlot {
   width: 100%;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -2131,5 +2133,203 @@ nav button {
   .pinned {
     min-height: 0;
     padding: 4px 0;
+  }
+}
+.displayCards article {
+  min-width: 0;
+}
+.displayCards .tile {
+  cursor: zoom-in;
+}
+.editions small {
+  letter-spacing: 0.015em;
+  font-size: clamp(10px, 0.78vw, 12px);
+}
+.mission {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px clamp(36px, 7vw, 124px);
+  padding-bottom: 32px;
+}
+.missionHead,
+.missionFoot,
+.claimBar,
+.taskReward,
+.taskMark,
+.mission .under,
+.mission .solid,
+.setPrize {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.missionHead,
+.missionFoot,
+.claimBar {
+  justify-content: space-between;
+}
+.mission h2 {
+  font-size: clamp(24px, 2.2vw, 38px);
+  letter-spacing: -0.055em;
+  font-weight: 650;
+}
+.mission p {
+  margin: 16px 0 20px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 62ch;
+}
+.mission small {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.progressTrack {
+  height: 3px;
+  background: var(--line);
+  margin: 24px 0 10px;
+}
+.progressTrack div {
+  height: 100%;
+  background: var(--ink);
+}
+.taskLine,
+.setLine {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 70px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(15px, 1.14vw, 19px);
+  font-weight: 550;
+  letter-spacing: -0.025em;
+  padding: 12px 0;
+}
+.taskMark {
+  border: 1px solid var(--line);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  justify-content: center;
+  color: var(--muted);
+  font: 11px var(--mono);
+}
+.taskMark[data-done="true"] {
+  color: var(--bg);
+  background: var(--ink);
+  border-color: transparent;
+  font-size: 17px;
+}
+.taskReward,
+.setPrize {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.taskLine small {
+  white-space: nowrap;
+}
+.taskLine.bonusLine {
+  border-bottom: 0;
+  font-weight: 650;
+}
+.missionFoot {
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.setLine {
+  min-height: 66px;
+}
+.setLine img {
+  width: 62px;
+  height: 40px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.setLine > span:nth-child(2) small {
+  display: block;
+  margin-top: 5px;
+  font-size: 10px;
+}
+.setPrize {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+.setLine:hover > span:nth-child(2) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.claimBar {
+  grid-column: 1/-1;
+  grid-row: 1;
+  border-block: 1px solid var(--line);
+  padding: 16px 0;
+  gap: 14px;
+}
+.claimBar > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.claimBar > [role="status"] {
+  font-size: 14px;
+  color: var(--muted);
+}
+.claimBar button {
+  white-space: nowrap;
+}
+@media (max-width: 850px) {
+  .mission {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .claimBar {
+    flex-wrap: wrap;
+  }
+  .claimBar > [role="status"] {
+    order: 3;
+    width: 100%;
+  }
+  .claimBar > [role="status"]:empty {
+    display: none;
+  }
+}
+@media (max-width: 500px) {
+  .mission small {
+    font-size: 10px;
+  }
+  .taskLine,
+  .setLine {
+    gap: 10px;
+    min-height: 62px;
+  }
+  .setLine img {
+    width: 42px;
+    height: 38px;
+  }
+  .claimBar > span:first-child {
+    flex-direction: column;
+    align-items: start;
+    gap: 4px;
+  }
+  .claimBar .solid {
+    font-size: 14px;
+    padding: 13px 15px;
+  }
+  .taskLine small {
+    display: block;
+    margin-top: 3px;
+  }
+  .editions small {
+    letter-spacing: -0.025em;
+  }
+}
+@media (max-width: 360px) {
+  nav button {
+    font-size: 10.5px;
+    letter-spacing: -0.04em;
   }
 }

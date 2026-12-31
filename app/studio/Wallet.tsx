@@ -4,24 +4,15 @@ import { useText } from "../../art/context";
 import { Frame } from "../../art/Frame";
 import { present } from "../../art/Inspect";
 import { finishes } from "../../art/tokens";
-import { offers, quote, returns, salvage } from "../../data/economy";
+import { returns, salvage } from "../../data/economy";
 import type { Account } from "./account";
 
 export function Balance({ a }: { a: Account }) {
   const t = useText();
-  const available = offers.map((_, i) => quote(a.wallet, i, 1).available);
-  const min = Math.min(...available),
-    max = Math.max(...available);
   return (
     <div className="walletBar">
       <span>
         <Frame amount={a.wallet.balance} /> Frames
-      </span>
-      <span>
-        {min === max ? min : min + "–" + max}{" "}
-        {max === 1
-          ? t("booster disponible", "pack available")
-          : t("boosters disponibles", "packs available")}
       </span>
       <span>
         {a.wallet.free}{" "}

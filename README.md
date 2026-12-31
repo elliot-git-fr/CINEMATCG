@@ -94,6 +94,16 @@ Les offres de `data/economy.ts` précisent le prix, les taux et l’accès aux g
 
 Dans `data/draw.ts`, `ceilings` permet de limiter un film aux finitions allant de Standard à un plafond inclus (0 à 4). La somme des taux d’une offre doit valoir 100. Prévoir au moins cinq films éligibles par rareté active pour permettre cinq tirages indépendants sans répéter un film. La modale calcule ses taux sur les compositions possibles en tenant compte des films déjà attribués. Un plafond ne change pas la probabilité globale d’une rareté.
 
+### Probabilités par film
+
+Pour chaque finition, le tirage attribue un poids de 1 au film rare de chaque thème et de 4 aux autres. Les films rares de cette version sont Pulp Fiction, Interstellar, The Shining, The Godfather, WALL·E et La Haine. Modifier la liste `featured` de `data/draw.ts` pour changer cette sélection. La modale tient compte des tirages sans remise. Dans Original, un booster a environ 4,52 % de chances de contenir Pulp Fiction et 17,09 % de contenir Kill Bill Vol. 1, toutes finitions confondues.
+
+## Mission
+
+Les cinq objectifs du jour valent 10 Frames chacun. Visiter le studio, ouvrir un booster, tirer dix cartes, ouvrir deux thèmes différents et utiliser les trois gratuités débloquent ensemble un bonus de 50 Frames. Pour atteindre les 100 Frames sans dépenser de monnaie, répartir les trois gratuités entre au moins deux thèmes. Les lots sont pris en compte dès le tirage.
+
+**Récupérer** crédite toutes les récompenses disponibles. Les objectifs quotidiens et les gains du jour non récupérés expirent à minuit UTC. Les paliers de collection restent disponibles jusqu’au retrait. Chaque thème rapporte 25, 50 puis 100 Frames à 10, 20 puis 30 films distincts, et 250 Frames pour toutes les variantes. Les doubles ne comptent jamais deux fois. Les comptes enregistrent progression et versements dans la même transaction SQLite. Les invités conservent leurs données dans le navigateur.
+
 ## Simulation d’ouverture
 
 Dans Boosters, activer le sachet animé au clic, au toucher ou au clavier, puis choisir 1, 5 ou 10 boosters. Cliquer sur le sachet ou sur le bouton d’ouverture lance le tirage du lot sélectionné. Révéler les cartes une à une au clic, au toucher ou avec la flèche droite. **Tout révéler** permet de passer au récapitulatif en cours de route. Le bouton du haut-parleur mémorise le réglage sonore sur ce navigateur. Échap ferme la simulation.
@@ -104,7 +114,7 @@ Pour le transfert, passer à `Opening` les propriétés `trigger` (fonction rece
 
 ## Vitrine et fiche film
 
-**Profil → Ma vitrine → Personnaliser** permet de choisir jusqu’à trois variantes obtenues. L’accueil les affiche dans l’ordre de sélection avec les mêmes images progressives que le zoom. Les comptes enregistrent leur sélection dans SQLite après vérification de la propriété de chaque carte. La vitrine invitée reste sur le navigateur.
+**Profil → Ma vitrine → Personnaliser** permet de choisir jusqu’à trois variantes obtenues. L’accueil les affiche dans l’ordre de sélection. Cliquer sur un favori ouvre le zoom avec retournement et liens externes. Utiliser **Personnaliser** pour modifier la sélection. Les comptes enregistrent leur sélection dans SQLite après vérification de la propriété de chaque carte. La vitrine invitée reste sur le navigateur.
 
 Dans **Collection**, les vues Booster et Cartes donnent accès aux liens Letterboxd, IMDb et TMDb. Retourner la carte pour lire le synopsis. **Identity → Cards** conserve la fiche technique des 20 films du laboratoire.
 

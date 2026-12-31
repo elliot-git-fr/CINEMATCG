@@ -1,3 +1,4 @@
+import { collectionStats } from "../../data/missions";
 import { Frame } from "../../art/Frame";
 import { Balance, Recycle } from "./Wallet";
 import { albumPoster, crop, usePosterIntent } from "./AlbumPoster";
@@ -177,8 +178,7 @@ export function Library({
   const owned = rows.filter((r) => r.qty),
     total = owned.length,
     duplicates = owned.reduce((n, r) => n + r.qty - 1, 0);
-  const count = (i: number) =>
-    new Set(owned.filter((r) => r.series === i).map((r) => r.index)).size;
+  const totals = useMemo(() => collectionStats(a.inventory), [a.inventory]);
   const stats = (
     <div className="stats">
       <div>
@@ -226,11 +226,16 @@ export function Library({
         </section>
         <div className="sectionTitle">
           <h2>{t("Par booster", "By pack")}</h2>
-          <small>{t("Films obtenus", "Films collected")}</small>
+          <small>{t("Films · Variantes", "Films · Variants")}</small>
         </div>
         <div className="editions">
           {series.map((s, i) => {
-            const filmsInPack = movies.filter((r) => r.series === i).length;
+            const {
+              films: found,
+              total: filmsInPack,
+              variants,
+              capacity,
+            } = totals[i];
             return (
               <button
                 key={i}
@@ -252,7 +257,7 @@ export function Library({
                   <img src={"/motif" + i + ".svg"} alt="" />
                 </span>
                 <small>
-                  0{i + 1}　·　{count(i)} / {filmsInPack}
+                  0{i + 1} · {found}/{filmsInPack} · {variants}/{capacity}
                 </small>
                 <strong>
                   {s.name}{" "}
@@ -270,9 +275,7 @@ export function Library({
                   </i>
                 </strong>
                 <div>
-                  <div
-                    style={{ width: (count(i) * 100) / filmsInPack + "%" }}
-                  />
+                  <div style={{ width: (found * 100) / filmsInPack + "%" }} />
                 </div>
               </button>
             );

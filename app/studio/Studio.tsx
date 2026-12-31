@@ -1,5 +1,6 @@
 "use client";
 import { offers } from "../../data/economy";
+import { Mission } from "./Mission";
 import { LoaderPreview } from "./LoaderPreview";
 import { DrawContext, English, useText } from "../../art/context";
 import { useAccount, Profile } from "./account";
@@ -28,6 +29,7 @@ function titles(en: boolean) {
     "Collection",
     en ? "Profile" : "Profil",
     "Loader",
+    "Mission",
   ];
 }
 function Brand() {
@@ -243,7 +245,7 @@ export default function Studio({
                 {brand}
               </button>
               <Nav>
-                {[6, 1, 7, 0, 8].map((i) => (
+                {[6, 1, 7, 10, 0, 8].map((i) => (
                   <button
                     key={i}
                     aria-pressed={
@@ -354,6 +356,16 @@ export default function Studio({
               </Profile>
             )}
             {tab === 9 && <LoaderPreview />}
+            {tab === 10 && (
+              <Mission
+                a={a}
+                go={() => change(1)}
+                view={(i) => {
+                  setFilter(i);
+                  change(7);
+                }}
+              />
+            )}
             {tab === 0 && <Brand />}
             {(pack || card || res) && (
               <>

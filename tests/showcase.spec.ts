@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import films from "../data/sample.json";
-import { catalogue } from "../data/draw";
+import { filmOdds, catalogue } from "../data/draw";
 test("Vitrine liée au compte et limitée aux cartes obtenues", async ({
   request,
 }) => {
@@ -81,11 +81,19 @@ test("Taux des six boosters et ouverture au clic", async ({ page }) => {
   const packs = page.locator(".interactivePack");
   await expect(packs).toHaveCount(6);
   await expect(page.getByTitle("Contenu du booster")).toHaveCount(6);
-  for (const b of await page.getByTitle("Contenu du booster").all()) {
+  for (const [i, b] of (
+    await page.getByTitle("Contenu du booster").all()
+  ).entries()) {
     await b.click();
     const modal = page.locator(".toolWindow[open]");
     await expect(modal.locator("tbody tr")).toHaveCount(30);
-    await expect(modal.locator("tbody tr").first()).toContainText("16,667");
+    const row = catalogue(films).find((r) => r.series === i)!;
+    const expected = filmOdds(i)
+      .get(row.film.id)!
+      .reduce((sum, p) => sum + p, 0);
+    await expect(modal.locator("tbody tr").first()).toContainText(
+      (expected * 100).toLocaleString("fr-FR", { maximumFractionDigits: 3 }),
+    );
     expect(await modal.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
     await page.keyboard.press("Escape");
   }

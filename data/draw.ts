@@ -32,6 +32,9 @@ export function roll(weights: number[], random = Math.random) {
   for (const [i, w] of weights.entries()) if ((n -= w) < 0) return i;
   throw Error("Invalid distribution");
 }
+// One featured film per set has one quarter of the normal draw weight.
+const featured = new Set([680, 157336, 694, 238, 10681, 406]);
+export const weight = (id: number) => (featured.has(id) ? 1 : 4);
 export function deal(series: number, random = Math.random): Piece[] {
   const pool = new Set(groups[series]);
   // Reserve scarce families first so a standard pick cannot consume a rare slot.
@@ -43,7 +46,8 @@ export function deal(series: number, random = Math.random): Piece[] {
       const possible = Array.from(pool).filter((id) => eligible(id, finish));
       if (!possible.length)
         throw Error("Each active family needs at least five films");
-      const id = possible[Math.floor(random() * possible.length)];
+      let ticket = random() * possible.reduce((sum, id) => sum + weight(id), 0);
+      const id = possible.find((id) => (ticket -= weight(id)) < 0)!;
       pool.delete(id);
       return { id, finish };
     })
@@ -63,39 +67,54 @@ export function batch(series: number, count: number, random = Math.random) {
   return Array.from({ length: count }, () => deal(series, random)).flat();
 }
 
-// For each possible composition, rarer films leave the pool first.
-// A film still available has equal odds among the remaining eligible IDs.
+// Within one eligibility and weight class the films are interchangeable.
+// Enumerate finish compositions, then follow the same weighted removals as deal.
 export function filmOdds(series: number) {
   const pool = groups[series],
-    weights = offers[series].rates;
-  const sizes = weights.map(
-    (_, i) => pool.filter((id) => eligible(id, i)).length,
-  );
-  const result = new Map(pool.map((id) => [id, weights.map(() => 0)]));
-  const counts = weights.map(() => 0);
+    rates = offers[series].rates;
+  const buckets = new Map<string, number[]>();
+  for (const id of pool) {
+    const key = weight(id) + ":" + (ceilings[id] ?? 4);
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key)!.push(id);
+  }
+  const classes = [...buckets.values()].map((ids) => ({
+    ids,
+    left: ids.length,
+    odds: rates.map(() => 0),
+    weight: weight(ids[0]),
+  }));
+  const tiers: number[] = [],
+    counts = rates.map(() => 0);
+  function pick(slot: number, prob: number) {
+    if (slot < 0) return;
+    const tier = tiers[slot];
+    const possible = classes.filter((c) => c.left && eligible(c.ids[0], tier));
+    const total = possible.reduce((s, c) => s + c.left * c.weight, 0);
+    for (const c of possible) {
+      const chance = (prob * c.left * c.weight) / total;
+      c.odds[tier] += chance / c.ids.length;
+      c.left--;
+      pick(slot - 1, chance);
+      c.left++;
+    }
+  }
   function visit(left: number, last: number, prob: number) {
-    if (left) {
-      for (let i = last; i < weights.length; i++) {
-        if (!weights[i]) continue;
-        counts[i]++;
-        visit(left - 1, i, (prob * left * weights[i]) / (100 * counts[i]));
-        counts[i]--;
-      }
+    if (!left) {
+      pick(packSize - 1, prob);
       return;
     }
-    for (const [id, row] of result) {
-      let remain = prob,
-        removed = 0;
-      for (let i = weights.length - 1; i >= 0; i--) {
-        if (counts[i] && eligible(id, i)) {
-          const chance = (remain * counts[i]) / (sizes[i] - removed);
-          row[i] += chance;
-          remain -= chance;
-        }
-        removed += counts[i];
-      }
+    for (let i = last; i < rates.length; i++) {
+      if (!rates[i]) continue;
+      tiers.push(i);
+      counts[i]++;
+      visit(left - 1, i, (prob * left * rates[i]) / (100 * counts[i]));
+      counts[i]--;
+      tiers.pop();
     }
   }
   visit(packSize, 0, 1);
-  return result;
+  return new Map(
+    classes.flatMap((c) => c.ids.map((id) => [id, c.odds] as const)),
+  );
 }
