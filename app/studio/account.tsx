@@ -1,6 +1,7 @@
 "use client";
 import type { ContactList } from "../../data/contacts";
 import { purchase, prices } from "../../data/store";
+import { LuCoffee, LuArrowUpRight } from "react-icons/lu";
 import { Information } from "./Information";
 import { missions } from "../../data/missions";
 import {
@@ -298,6 +299,37 @@ export function useAccount() {
 }
 export type Account = ReturnType<typeof useAccount>;
 import { Slide } from "./Library";
+function Coffee() {
+  const t = useText();
+  const handle = process.env.NEXT_PUBLIC_COFFEE_HANDLE;
+  const url =
+    handle && /^[a-zA-Z0-9_-]+$/.test(handle)
+      ? "https://buymeacoffee.com/" + handle
+      : null;
+  return (
+    <div className="coffee">
+      <LuCoffee size={21} aria-hidden />
+      <div>
+        <strong>{t("Soutenir Cinétype", "Support Cinétype")}</strong>
+        <p>
+          {t(
+            "Un café pour m’aider à faire vivre le projet.",
+            "Buy me a coffee to help keep the project going.",
+          )}
+        </p>
+        {url ? (
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            Buy Me a Coffee <LuArrowUpRight aria-hidden />
+          </a>
+        ) : (
+          <span>
+            Buy Me a Coffee · {t("Bientôt disponible", "Coming soon")}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
 export function Profile({
   contacts,
   a,
@@ -682,6 +714,7 @@ export function Profile({
               />
             </div>
             {children}
+            <Coffee />
           </section>
         </div>
       )}

@@ -168,7 +168,7 @@ test("survol sans sélection et retour au repos", async ({ page }) => {
   );
   await expect(
     card.locator('.cardSide[aria-hidden="false"] .diffraction'),
-  ).not.toHaveCSS("transform", "none");
+  ).toHaveAttribute("style", /--foil-angle/);
   const before = await card
     .locator(".physical")
     .evaluate((el) => getComputedStyle(el).transform);

@@ -326,9 +326,10 @@
   background: var(--metal);
   color: #141414;
 }
-.f3 {
+.f3,
+.diffraction {
   --metal: conic-gradient(
-    from 25deg,
+    from var(--foil-angle, 25deg),
     #f9f2d4,
     #97e8df 10%,
     #a1acfb 19%,
@@ -358,25 +359,25 @@
   inset: 6.5% 2% 8.5%;
   background: #101011;
 }
+/* Keep the foil within the rounded edge, even when WebKit promotes the glare. */
+.card.f3 {
+  clip-path: inset(0 round 4% / 2.86%);
+}
 .diffraction {
   position: absolute;
-  inset: -50%;
-  background: var(--metal);
-  pointer-events: none;
-}
-.f3 .frame::after {
-  content: "";
-  position: absolute;
-  inset: -2cqw;
-  border-radius: 4cqw;
+  inset: 0;
+  border-radius: inherit;
   padding: 2cqw;
-  background: repeating-linear-gradient(
-    124deg,
-    #fff8,
-    transparent 0.6cqw,
-    #fff1 1cqw,
-    transparent 2.8cqw
-  );
+  background:
+    repeating-linear-gradient(
+      124deg,
+      #fff6,
+      transparent 0.6cqw,
+      #fff1 1cqw,
+      transparent 2.8cqw
+    ),
+    var(--metal);
+  pointer-events: none;
   mask:
     linear-gradient(black 0 0) content-box,
     linear-gradient(black 0 0);
@@ -566,8 +567,12 @@
   isolation: isolate;
   overflow: hidden;
 }
-.f3:not(.back, .miniature) .poster > :is(img, .albumCrop) {
-  filter: saturate(1.13) contrast(1.035);
+.card.f3:not(.back) .poster {
+  background-size: cover;
+  background-position: center;
+}
+.f3 .iris {
+  filter: saturate(1.13);
 }
 .iris {
   position: absolute;

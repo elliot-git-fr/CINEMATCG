@@ -1,4 +1,4 @@
-import { artwork, stillFor } from "../data/covers";
+import { artwork, stillFor, holoProof } from "../data/covers";
 import { useText } from "./context";
 import { useState, type ReactNode } from "react";
 import { finishes } from "./tokens";
@@ -117,13 +117,16 @@ export function Card({
       : artwork(f, finish);
   const scene = !full && stillFor(f.id);
   const layout = full && !back ? fullArt[path] : undefined;
-  const focus = scene ? scene.focus + "% center" : layout?.focus;
+  const posterStyle = {
+    objectPosition: scene ? scene.focus + "% center" : layout?.focus,
+    backgroundImage: !back && finish === 3 ? holoProof(path) : undefined,
+  };
   const code = "CT / " + String(index + 1).padStart(3, "0");
   if (compact && !back)
     return (
       <div className={"card miniature f" + finish}>
         <div className="frame" />
-        <div className="poster" style={{ objectPosition: focus }}>
+        <div className="poster" style={posterStyle}>
           <Poster
             config={config}
             path={path}
@@ -161,7 +164,7 @@ export function Card({
           </p>
         </div>
       ) : (
-        <div className="poster" style={{ objectPosition: focus }}>
+        <div className="poster" style={posterStyle}>
           {preview ??
             (scene ? (
               <img

@@ -51,8 +51,8 @@ export function Information() {
         </p>
         <p>
           {t(
-            "Je me sers de l’intelligence artificielle pour écrire du code, essayer des idées et corriger des bugs. Je choisis la direction artistique et je teste le résultat. Un reflet qui masque un visage, une carte qui reste trop longtemps sur la tranche… c’est souvent sur ces détails que je reviens.",
-            "I use AI to write code, try out ideas and fix bugs. I choose the art direction and test the results. A reflection hiding a face, a card lingering on its edge… those are the details I keep coming back to.",
+            "L’intelligence artificielle m’aide à écrire le code et à explorer différentes pistes. Pour les cartes, je pars d’une question toute simple. Quelle image de ce film est restée en tête après la séance ? C’est ce souvenir qui guide mes choix, du cadrage à la finition.",
+            "I use AI to help write code and explore ideas. For each card, I start with a simple question. Which image stayed with me after the credits rolled? That memory guides my choices, from the framing to the finish.",
           )}
         </p>
         <div className="studioSignature">

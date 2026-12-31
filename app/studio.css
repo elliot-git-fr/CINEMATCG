@@ -2747,3 +2747,30 @@ header .icon[data-notice]::before {
     padding: 7px 0;
   }
 }
+.coffee {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-top: 26px;
+  padding-block: 22px;
+  border-top: 1px solid var(--line);
+}
+.coffee strong {
+  font-size: 18px;
+  letter-spacing: -0.04em;
+}
+.coffee p,
+.coffee span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.coffee p {
+  margin: 5px 0 14px;
+  line-height: 1.45;
+}
+.coffee a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-underline-offset: 4px;
+}

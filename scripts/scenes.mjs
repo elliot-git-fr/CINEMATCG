@@ -1,5 +1,5 @@
 // Cache landscape stills and build the local cover sheet.
-import { readFile, mkdir, access } from "node:fs/promises";
+import { readFile, writeFile, mkdir, access } from "node:fs/promises";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import sharp from "sharp";
@@ -49,6 +49,7 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: 8 }, worker));
 const tiles = [];
+const proofs = {};
 const columns = 12,
   width = 112,
   height = 140;
@@ -66,6 +67,10 @@ for (const [i, { path, focus }] of scenes.entries()) {
     .resize(width, height)
     .png()
     .toBuffer();
+  // An embedded first paint for Holo, independent of the atlas and detail requests.
+  proofs[path] = (
+    await sharp(input).resize(56, 70).webp({ quality: 60 }).toBuffer()
+  ).toString("base64");
   tiles.push({
     input,
     left: (i % columns) * width,
@@ -83,3 +88,5 @@ await sharp({
   .composite(tiles)
   .webp({ quality: 79 })
   .toFile("public/scenes.webp");
+
+await writeFile("data/proofs.json", JSON.stringify(proofs, null, 2) + "\n");

@@ -355,7 +355,7 @@ export default function Studio({
                     />
                   </label>
                 )}
-                {(pack || card) && (
+                {(tab === 1 || card) && (
                   <Slide
                     items={en ? ["Front", "Back"] : ["Recto", "Verso"]}
                     value={mode}
@@ -407,7 +407,7 @@ export default function Studio({
             )}
             {tab === 0 && <Brand />}
             {tab === 1 && shop === 1 && (
-              <Store a={a} films={films} config={config} />
+              <Store back={mode === 1} a={a} films={films} config={config} />
             )}
             {(pack || card || res) && (
               <>

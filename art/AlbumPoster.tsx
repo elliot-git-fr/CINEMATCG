@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode, type SyntheticEvent } from "react";
-import { artwork, sceneRows, stillFor } from "../data/covers";
+import { artwork, holoProof, sceneRows, stillFor } from "../data/covers";
 import sample from "../data/sample.json";
 import atlas from "../data/previews.json";
 import { image, type Config } from "../data/model";
@@ -14,25 +14,32 @@ const pathOf = (r: Entry) => artwork(r.film, r.finish);
 const locked = (r: Entry) => r.finish === 4 && !r.qty;
 const local = (path: string) => "/details" + path.replace(/\.jpg$/, ".webp");
 
-export function crop(r: Entry) {
+export function crop(r: Entry, miniature = false) {
   const scene = r.finish !== 4 && stillFor(r.film.id);
   const path = pathOf(r),
     i = scene ? scene.index : cells.get(path);
   const columns = scene ? 12 : atlas.columns,
     rows = scene ? sceneRows : atlas.rows;
   if (i === undefined) return null;
+  const proof = miniature && r.finish === 3 ? holoProof(path) : undefined;
   return (
     <span
       aria-hidden="true"
       className="albumCrop"
       style={{
-        backgroundImage: scene ? "url(/scenes.webp)" : undefined,
-        backgroundSize: columns * 100 + "% " + rows * 100 + "%",
+        backgroundImage: proof
+          ? "url(/scenes.webp)," + proof
+          : scene
+            ? "url(/scenes.webp)"
+            : undefined,
+        backgroundSize:
+          columns * 100 + "% " + rows * 100 + "%" + (proof ? ",100% 100%" : ""),
         backgroundPosition:
           ((i % columns) * 100) / (columns - 1) +
           "% " +
           (Math.floor(i / columns) * 100) / (rows - 1) +
-          "%",
+          "%" +
+          (proof ? ",center" : ""),
       }}
     />
   );

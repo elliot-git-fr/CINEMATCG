@@ -43,8 +43,10 @@ function follow(root: HTMLElement) {
     }
     const shines = body.querySelectorAll<HTMLElement>(".glare");
     for (const spectrum of body.querySelectorAll<HTMLElement>(".diffraction"))
-      spectrum.style.transform =
-        active || !settled ? `rotate(${x * 41 + y * 29}deg)` : "";
+      spectrum.style.setProperty(
+        "--foil-angle",
+        active || !settled ? `${25 + x * 41 + y * 29}deg` : "",
+      );
     if (settled && !active) {
       body.style.removeProperty("transform");
       for (const shine of shines) shine.removeAttribute("style");

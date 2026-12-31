@@ -369,7 +369,7 @@ export function Library({
   }
   type Row = (typeof rows)[number];
   function miniature(r: Row) {
-    const thumb = crop(r);
+    const thumb = crop(r, true);
     return thumb ? (
       <span className={"tinyArt f" + r.finish}>{thumb}</span>
     ) : (

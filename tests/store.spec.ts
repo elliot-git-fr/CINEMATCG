@@ -70,8 +70,19 @@ test("Magasin, révélation après achat et informations mobile", async ({
   await page.route("**/t/p/**", (route) => route.abort());
   await page.goto("/studio");
   await navigate(page, "Magasin");
+  const tabs = page.locator(".shopTabs");
+  const start = await tabs.boundingBox();
   await page.getByRole("button", { name: "Cartes", exact: true }).click();
   await expect(page.locator(".listing")).toHaveCount(180);
+  expect(await tabs.boundingBox()).toEqual(start);
+  await page.getByRole("button", { name: "Verso", exact: true }).click();
+  await expect(
+    page.locator('.listing .cardRotor[data-back="true"]'),
+  ).toHaveCount(180);
+  await page.getByRole("button", { name: "Recto", exact: true }).click();
+  await expect(
+    page.locator('.listing .cardRotor[data-back="false"]'),
+  ).toHaveCount(180);
   await page.screenshot({ path: info.outputPath("store.png") });
   await page.getByRole("searchbox").fill("vertigo");
   await page.locator(".listing").click();
@@ -101,6 +112,7 @@ test("Magasin, révélation après achat et informations mobile", async ({
   await page.screenshot({ path: info.outputPath("mobile.png") });
   await page.keyboard.press("Escape");
   await navigate(page, "Profil");
+  await expect(page.locator(".coffee")).toContainText("Buy Me a Coffee");
   await page.getByRole("button", { name: "Informations" }).click();
   await expect(page.locator(".aboutStudio")).toContainText(
     "intelligence artificielle",

@@ -2,6 +2,10 @@
 
 Laboratoire autonome de direction artistique, phase 01. Le nom de travail **Cinétype** est défini dans `art/tokens.ts`. Le serveur Node utilise SQLite pour les comptes et les collections. Aucun service de base de données externe n’est nécessaire.
 
+## Soutien du projet
+
+Dans Profil → Compte, le bloc Buy Me a Coffee reste en attente tant que `NEXT_PUBLIC_COFFEE_HANDLE` est vide. Avant la compilation, définir cet identifiant public dans `.env.local` pour activer le lien vers la page officielle du créateur. Les paiements sont gérés par Buy Me a Coffee.
+
 ## Démarrer sur macOS ou Windows
 
 Installer Node.js 24 LTS et Git. Dans le dossier du projet, exécuter les commandes suivantes.
@@ -41,7 +45,7 @@ Les mots de passe sont dérivés avec scrypt et un sel individuel. Le serveur st
 
 - **Brand** présente les trois signatures, les couleurs, les caractères et les motifs. Les textures se comparent aussi dans **Materials**.
 - **Magasin → Boosters** montre les six séries. Le sélecteur Recto / Verso fait pivoter les six sachets ensemble. Les trois commandes permettent de retourner le sachet, de l’agrandir ou de consulter ses 30 films. La modale donne les taux par carte et les probabilités par film pour un booster complet. Utiliser la flèche pour retourner la pièce agrandie. Échap ferme la vue.
-- **Magasin → Cartes** regroupe les variantes manquantes par film. La recherche accepte un titre ou un numéro. Les filtres combinent booster et rareté. La fiche présente le prix et le solde après achat. Une Full Art conserve une couverture fermée jusqu’à la confirmation du paiement en Frames. Les fichiers publics et les aperçus du laboratoire Identity restent consultables.
+- **Magasin → Cartes** conserve le sélecteur Recto / Verso pour retourner toute la grille et regroupe les variantes manquantes par film. La recherche accepte un titre ou un numéro. Les filtres combinent booster et rareté. La fiche présente le prix et le solde après achat. Une Full Art conserve une couverture fermée jusqu’à la confirmation du paiement en Frames. Les fichiers publics et les aperçus du laboratoire Identity restent consultables.
 - Les prix sont définis dans `data/store.ts`. Standard coûte 50 Frames, Silver 125, Gold 250, Holo 500 et Full Art 1 000. Un achat ajoute un seul exemplaire, sans consommer d’ouverture gratuite ni avancer les objectifs de tirage. Le serveur vérifie la disponibilité, le prix et le solde dans la même transaction que l’ajout de la carte. En mode invité, les données restent sur le navigateur.
 - **Profil → Informations** présente le fonctionnement du jeu et la démarche de création en français et en anglais.
 - **Cards** compare les cinq traitements du film choisi. En mode automatique, Full Art utilise la seconde affiche si elle existe. Le choix de l’affiche concerne uniquement la Full Art. Les quatre autres finitions utilisent une scène du film et son titre composé en Archivo. Le bouton de fiche ouvre **Film Data**, avec les liens externes et les images sources. Cliquer sur une image ouvre sa résolution originale.
@@ -127,7 +131,7 @@ Dans **Collection**, la vue Booster présente 180 films répartis par défaut en
 
 ### Vignettes et voile Full Art
 
-Les 180 scènes TMDB de `data/scenes.json` sont associées aux identifiants des films. Le champ `focus` règle la position horizontale du recadrage en pourcentage. Après une modification, lancer `node scripts/scenes.mjs` avec curl et sharp pour récupérer les images manquantes dans `public/details/` et reconstruire la planche `public/scenes.webp`. Conserver cette planche avec le manifeste et les images détaillées.
+Les 180 scènes TMDB de `data/scenes.json` sont associées aux identifiants des films. Le champ `focus` règle la position horizontale du recadrage en pourcentage. Après une modification, lancer `node scripts/scenes.mjs` avec curl et sharp pour récupérer les images manquantes dans `public/details/` et reconstruire la planche `public/scenes.webp`. La commande génère aussi les aperçus WebP de 56 × 70 pixels dans `data/proofs.json`. Les Holo les affichent sous les images progressives, même si les requêtes sont bloquées. Conserver ces fichiers avec le manifeste et les images détaillées.
 
 La planche locale `public/album.webp` rassemble les 183 visuels du catalogue de démonstration. `data/previews.json` associe chaque chemin TMDB à une case de 112 × 168 pixels. Transférer les deux fichiers ensemble. Les grilles à 6, 12 et 24 colonnes les utilisent directement. À 1 ou 3 colonnes, l’aperçu reste en place pendant le chargement de l’affiche détaillée. Un visuel absent de la planche utilise le chargement TMDB habituel.
 

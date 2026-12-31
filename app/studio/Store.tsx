@@ -19,10 +19,12 @@ const normalize = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
 
 export function Store({
+  back,
   a,
   films,
   config,
 }: {
+  back: boolean;
   a: Account;
   films: Film[];
   config: Config;
@@ -158,7 +160,14 @@ export function Store({
               present(modal.current);
             }}
           >
-            {cover(row, tier)}
+            <div className="cardRotor" data-back={back}>
+              <div className="cardSide" aria-hidden={back}>
+                {cover(row, tier)}
+              </div>
+              <div className="cardSide" aria-hidden={!back}>
+                <Card {...row} config={config} finish={tier} back poster={-1} />
+              </div>
+            </div>
             <strong>{row.film.title}</strong>
             <span>
               {finishes[tier]} <Frame amount={prices[tier]} />
