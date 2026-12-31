@@ -191,7 +191,6 @@ export function Card({
       )}
       <div className="grain" />
 
-      <div className="holo" />
       <div className="glare" />
     </div>
   );

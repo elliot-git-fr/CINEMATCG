@@ -14,6 +14,7 @@ import { flipSound, unlockSound, silence, tear, shimmer } from "./flipSound";
 import { draw, packSize, packCounts, batch } from "../data/draw";
 import type { Film, Config } from "../data/model";
 import { Booster } from "./Booster";
+import { openingPoster } from "./AlbumPoster";
 import { Card } from "./Card";
 import { Loader } from "./Loader";
 import { Mark } from "./Print";
@@ -78,6 +79,15 @@ function Session({
   const [busy, lock] = useState(false);
   const [ready, setReady] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLImageElement | null>(null);
+  useEffect(() => {
+    // Start while choosing the pack count, before the draw is known.
+    const preview = new Image();
+    preview.fetchPriority = "high";
+    preview.src = "/album.webp";
+    sheet.current = preview;
+    void preview.decode().catch(() => {});
+  }, []);
   const s = series[index];
   const sealed = current < 0,
     summary = current === total;
@@ -97,7 +107,18 @@ function Session({
     const timer = setTimeout(() => {
       reveal();
     }, 6500);
-    Promise.allSettled(images.map((img) => img.decode())).then(() => {
+    // The atlas covers the entire batch, including a direct jump to the recap.
+    const local = () =>
+      Promise.allSettled(
+        images
+          .filter((img) => !img.classList.contains("originalPoster"))
+          .map((img) => img.decode()),
+      );
+    const prepared =
+      cards.length && sheet.current
+        ? sheet.current.decode().catch(local)
+        : local();
+    prepared.then(() => {
       if (!stale) {
         clearTimeout(timer);
         reveal();
@@ -284,6 +305,11 @@ function Session({
                             config={config}
                             poster={-1}
                             back={false}
+                            preview={openingPoster(
+                              { ...item, qty: 1 },
+                              n === 0 ? "book" : "reading",
+                              config,
+                            )}
                           />
                         </div>
                         <small>{finishes[item.finish]}</small>
@@ -354,6 +380,11 @@ function Session({
                             {...item}
                             back={false}
                             large
+                            preview={openingPoster(
+                              { ...item, qty: 1 },
+                              i === current ? "zoom" : "book",
+                              config,
+                            )}
                             config={config}
                             poster={-1}
                           />

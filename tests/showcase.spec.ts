@@ -22,6 +22,12 @@ test("Vitrine liée au compte et limitée aux cartes obtenues", async ({
   );
   for (const selection of [cards, ["invalid"], [cards[0], cards[0]]])
     expect((await send("showcase", { selection })).status()).toBe(400);
+  expect(
+    (await send("showcase", { selection: ["", "", cards[0]] })).ok(),
+  ).toBeTruthy();
+  expect(
+    (await send("showcase", { selection: [cards[0], "", cards[0]] })).status(),
+  ).toBe(400);
   const selection = cards.slice(0, 3);
   expect((await send("showcase", { selection })).ok()).toBeTruthy();
   await send("logout");

@@ -159,9 +159,11 @@ export async function POST(req: NextRequest) {
     if (
       !Array.isArray(selection) ||
       selection.length > 3 ||
-      new Set(selection).size !== selection.length ||
+      new Set(selection.filter(Boolean)).size !==
+        selection.filter(Boolean).length ||
       selection.some(
-        (key) => typeof key !== "string" || !owns.get(user.name, key),
+        (key) =>
+          typeof key !== "string" || (key !== "" && !owns.get(user.name, key)),
       )
     )
       return fail();

@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode, type SyntheticEvent } from "react";
-import atlas from "../../data/previews.json";
-import { image, type Config } from "../../data/model";
+import sample from "../data/sample.json";
+import atlas from "../data/previews.json";
+import { image, type Config } from "../data/model";
 
 const cells = new Map(atlas.paths.map((path, i) => [path, i]));
 type Entry = {
@@ -44,7 +45,27 @@ async function decoded(event: SyntheticEvent<HTMLImageElement>) {
   if (img.isConnected) img.dataset.ready = "";
 }
 type Level = "grid" | "reading" | "book" | "zoom";
-export function albumPoster(r: Entry, level: Level, config: Config) {
+// A live TMDB poster can change. Keep the local edition underneath until it decodes.
+export function openingPoster(
+  r: Entry & { film: { id: number } },
+  level: "book" | "reading" | "zoom",
+  config: Config,
+) {
+  const original =
+    !cells.has(pathOf(r)) && sample.find((f) => f.id === r.film.id);
+  return albumPoster(
+    r,
+    level,
+    config,
+    original ? crop({ ...r, film: original }) : null,
+  );
+}
+export function albumPoster(
+  r: Entry,
+  level: Level,
+  config: Config,
+  fallback: ReactNode = null,
+) {
   const thumb = crop(r),
     path = pathOf(r);
   if (locked(r)) return thumb ?? <span className="albumCrop unavailable" />;
@@ -53,7 +74,7 @@ export function albumPoster(r: Entry, level: Level, config: Config) {
   const source = thumb ? local(path) : image(config, path, 500);
   return (
     <>
-      {thumb}
+      {thumb ?? fallback}
       <img
         key={source}
         className="progressive"

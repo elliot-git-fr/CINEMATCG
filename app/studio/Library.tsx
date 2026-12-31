@@ -1,7 +1,7 @@
 import { collectionStats } from "../../data/missions";
 import { Frame } from "../../art/Frame";
 import { Balance, Recycle } from "./Wallet";
-import { albumPoster, crop, usePosterIntent } from "./AlbumPoster";
+import { albumPoster, crop, usePosterIntent } from "../../art/AlbumPoster";
 import { Picker } from "./Picker";
 import { hover } from "../../art/hover";
 import {

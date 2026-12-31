@@ -12,7 +12,7 @@ import { offers, quote } from "../../data/economy";
 import { catalogue, filmOdds, keyOf } from "../../data/draw";
 import { links, type Film, type Config } from "../../data/model";
 import type { Account } from "./account";
-import { albumPoster, crop } from "./AlbumPoster";
+import { albumPoster, crop } from "../../art/AlbumPoster";
 
 export function FilmInfo({
   film,
@@ -216,11 +216,30 @@ export function Showcase({
   );
   const duo = !!a.inventory[exclusive]?.qty;
   const hasCards = duo || owned.length > 0;
-  const selected = a.showcase.filter(
-    (key) => (duo && key === exclusive) || owned.some((r) => r.key === key),
+  // Empty strings preserve the chosen slot. Trim trailing blanks for older clients.
+  const selected = a.showcase.map((key) =>
+    (duo && key === exclusive) || owned.some((r) => r.key === key) ? key : "",
   );
+  const target = useRef(-1);
   const title = t("Ma vitrine", "Showcase");
-  function edit() {
+  function toggle(key: string) {
+    if (!draft) return;
+    const next = Array.from({ length: 3 }, (_, i) => draft[i] || "");
+    const existing = next.indexOf(key);
+    if (existing >= 0) next[existing] = "";
+    else {
+      const slot =
+        target.current >= 0 && !next[target.current]
+          ? target.current
+          : next.indexOf("");
+      if (slot < 0) return;
+      next[slot] = key;
+    }
+    while (next.at(-1) === "") next.pop();
+    setDraft(next);
+  }
+  function edit(slot = -1) {
+    target.current = slot;
     warn(false);
     filter(0);
     select(0);
@@ -247,10 +266,24 @@ export function Showcase({
             if (selected[i] === exclusive) return <DuoTile key={exclusive} />;
             const r = owned.find((r) => r.key === selected[i]);
             if (!r)
-              return (
-                <span className="emptySlot" key={i} aria-hidden>
-                  {!readonly && <LuPlus size={21} strokeWidth={1.4} />}
-                </span>
+              return readonly ? (
+                <span className="emptySlot" key={i} aria-hidden />
+              ) : (
+                <button
+                  type="button"
+                  className="emptySlot"
+                  key={i}
+                  aria-label={
+                    t(
+                      "Ajouter une carte à l’emplacement ",
+                      "Add a card in slot ",
+                    ) +
+                    (i + 1)
+                  }
+                  onClick={() => edit(i)}
+                >
+                  <LuPlus aria-hidden size={21} strokeWidth={1.4} />
+                </button>
               );
             const render = (back: boolean) => (
               <Card
@@ -286,10 +319,10 @@ export function Showcase({
           <div className="caseBar">
             {!home && (
               <strong>
-                {title} <small>{selected.length} / 3</small>
+                {title} <small>{selected.filter(Boolean).length} / 3</small>
               </strong>
             )}
-            <button className="under" onClick={edit}>
+            <button className="under" onClick={() => edit()}>
               {t("Personnaliser", "Customize")} ↗
             </button>
           </div>
@@ -310,7 +343,9 @@ export function Showcase({
                 <div className="bookTop">
                   <h3>
                     {title}　
-                    <small aria-live="polite">{draft.length} / 3</small>
+                    <small aria-live="polite">
+                      {draft.filter(Boolean).length} / 3
+                    </small>
                   </h3>
                   <Close
                     close={() => {
@@ -347,9 +382,7 @@ export function Showcase({
                             <button
                               key={key}
                               disabled={busy}
-                              onClick={() =>
-                                setDraft(draft.filter((k) => k !== key))
-                              }
+                              onClick={() => toggle(key)}
                             >
                               Duo <LuX />
                             </button>
@@ -366,9 +399,7 @@ export function Showcase({
                                 " · " +
                                 finishes[r.finish]
                               }
-                              onClick={() =>
-                                setDraft(draft.filter((k) => k !== key))
-                              }
+                              onClick={() => toggle(key)}
                             >
                               <span>
                                 {r.film.title} · {finishes[r.finish]}
@@ -402,16 +433,11 @@ export function Showcase({
                       <button
                         disabled={
                           busy ||
-                          (!draft.includes(exclusive) && draft.length === 3)
+                          (!draft.includes(exclusive) &&
+                            draft.filter(Boolean).length === 3)
                         }
                         aria-pressed={draft.includes(exclusive)}
-                        onClick={() =>
-                          setDraft(
-                            draft.includes(exclusive)
-                              ? draft.filter((k) => k !== exclusive)
-                              : [...draft, exclusive],
-                          )
-                        }
+                        onClick={() => toggle(exclusive)}
                       >
                         <span>
                           <Duo />
@@ -429,15 +455,12 @@ export function Showcase({
                       return (
                         <button
                           key={r.key}
-                          disabled={busy || (!picked && draft.length === 3)}
-                          aria-pressed={picked}
-                          onClick={() =>
-                            setDraft(
-                              picked
-                                ? draft.filter((k) => k !== r.key)
-                                : [...draft, r.key],
-                            )
+                          disabled={
+                            busy ||
+                            (!picked && draft.filter(Boolean).length === 3)
                           }
+                          aria-pressed={picked}
+                          onClick={() => toggle(r.key)}
                         >
                           <span>
                             {crop(r) ?? (
