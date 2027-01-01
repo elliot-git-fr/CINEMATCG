@@ -53,6 +53,8 @@ export function database() {
  CREATE TABLE IF NOT EXISTS cards(name TEXT,code TEXT,qty INTEGER,at INTEGER,PRIMARY KEY(name,code));
  CREATE TABLE IF NOT EXISTS atelier_owner(slot INTEGER PRIMARY KEY CHECK(slot=1),name TEXT NOT NULL,binding TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS atelier_drafts(id TEXT PRIMARY KEY,owner TEXT NOT NULL,revision INTEGER NOT NULL,updated INTEGER NOT NULL,body TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS suspended(name TEXT PRIMARY KEY);
+ CREATE TABLE IF NOT EXISTS pilot_log(id INTEGER PRIMARY KEY, actor TEXT NOT NULL,target TEXT NOT NULL,op TEXT NOT NULL,at INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS limits(bucket TEXT PRIMARY KEY,n INTEGER,expires INTEGER);`);
   return db;
 }
@@ -147,6 +149,8 @@ export function issueSession(
     digest(req.cookies.get(cookie)?.value || ""),
     Date.now(),
   );
+  if (name && db.prepare("SELECT 1 FROM suspended WHERE name=?").get(name))
+    return false;
   if (name)
     db.prepare("INSERT INTO sessions(token,name,expires) VALUES (?,?,?)").run(
       digest(raw),
@@ -160,4 +164,5 @@ export function issueSession(
     path: "/",
     maxAge: name ? ttl : 0,
   });
+  return true;
 }

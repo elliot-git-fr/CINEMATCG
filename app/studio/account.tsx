@@ -305,6 +305,9 @@ export function useAccount() {
 export type Account = ReturnType<typeof useAccount>;
 import { Slide } from "./Library";
 import dynamic from "next/dynamic";
+const Pilot = dynamic(() => import("./Pilot"), {
+  loading: () => <Loader inline />,
+});
 const Workshop = dynamic(() => import("./Workshop"), {
   loading: () => <Loader inline />,
 });
@@ -389,6 +392,7 @@ export function Profile({
       "Check username and password length.",
     ),
     sponsor: t("Pseudo de parrain introuvable.", "Sponsor username not found."),
+    suspended: t("Compte suspendu.", "Account suspended."),
     taken: t("Ce nom est déjà pris.", "Username taken."),
     code: t(
       "Entrez un nouveau code à six chiffres de votre application.",
@@ -442,7 +446,7 @@ export function Profile({
   return (
     <>
       {!result.rescue && (
-        <div className="profileTabs">
+        <div className="profileTabs" data-owner={u?.atelier || undefined}>
           <Slide
             items={
               u
@@ -450,7 +454,9 @@ export function Profile({
                     t("Compte", "Account"),
                     "Contacts",
                     t("Informations", "Information"),
-                    ...(u.atelier ? [t("Atelier", "Workshop")] : []),
+                    ...(u.atelier
+                      ? [t("Atelier", "Workshop"), t("Pilotage", "Dashboard")]
+                      : []),
                   ]
                 : [t("Compte", "Account"), t("Informations", "Information")]
             }
@@ -460,7 +466,9 @@ export function Profile({
           />
         </div>
       )}
-      {panel === 3 && u?.atelier && !result.rescue ? (
+      {panel === 4 && u?.atelier && !result.rescue ? (
+        <Pilot owner={u.name} />
+      ) : panel === 3 && u?.atelier && !result.rescue ? (
         <Workshop key={u.name} />
       ) : panel === 2 && !result.rescue ? (
         <Information />

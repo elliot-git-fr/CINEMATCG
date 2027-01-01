@@ -68,6 +68,63 @@ test("Atelier privé, validation, permutation, export et reprise", async ({
   await page.setViewportSize({ width: 1320, height: 1010 });
   await page.goto("/studio");
   await navigate(page, "Profil");
+  const target = "other_" + name;
+  const pilot = (op: string, who = target) => send("pilot", { op, name: who });
+  for (const op of ["overview", "revoke", "suspend", "restore"])
+    expect(
+      (await send("pilot", { op, name, atelier: true }, request)).status(),
+    ).toBe(403);
+  expect((await pilot("suspend", name)).status()).toBe(400);
+  const credentials = { name: target, password };
+  const buy = await send("buy", { id: 426, finish: 0, cost: 50 }, request);
+  expect(buy.ok()).toBeTruthy();
+  const report = await (await pilot("overview")).json();
+  const account = report.accounts.find(
+    (u: { name: string }) => u.name === target,
+  );
+  expect(account.copies).toBe(1);
+  expect(account.balance).toBe(790);
+  expect(Object.keys(account).sort()).toEqual([
+    "balance",
+    "blocked",
+    "copies",
+    "mfa",
+    "name",
+    "provider",
+    "sessions",
+    "variants",
+  ]);
+  await page.getByRole("button", { name: "Pilotage" }).click();
+  const row = page.locator(".roster button").filter({ hasText: target });
+  await expect(row).toBeVisible();
+  await page.screenshot({ path: info.outputPath("pilot.png"), fullPage: true });
+  await row.click();
+  const modal = page.locator(".pilotDialog[open]");
+  await modal.getByText("Suspendre", { exact: true }).click();
+  await modal.getByText("Confirmer", { exact: false }).click();
+  await expect(row).toContainText("Suspendu");
+  expect(
+    (await send("buy", { id: 426, finish: 1, cost: 125 }, request)).status(),
+  ).toBe(401);
+  expect((await send("login", credentials, request)).status()).toBe(403);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await row.click();
+  await modal.getByText("Réactiver", { exact: true }).click();
+  await modal.getByText("Confirmer", { exact: false }).click();
+  await expect(row).toContainText("Actif");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    360,
+  );
+  await page.screenshot({
+    path: info.outputPath("pilot-mobile.png"),
+    fullPage: true,
+  });
+  expect((await send("login", credentials, request)).ok()).toBeTruthy();
+  expect((await pilot("revoke")).ok()).toBeTruthy();
+  expect(
+    (await send("buy", { id: 426, finish: 1, cost: 125 }, request)).status(),
+  ).toBe(401);
+  await page.setViewportSize({ width: 1320, height: 1010 });
   const workshop = page.getByRole("button", { name: "Atelier", exact: true });
   await workshop.click();
   await expect(page.locator(".workshop .editions button")).toHaveCount(6);
@@ -216,5 +273,6 @@ test("Atelier privé, validation, permutation, export et reprise", async ({
   await expect(saved).toBeVisible();
   expect(queries.slice(-2)).toEqual(["1917", "99887766"]);
   await send("logout");
+  expect((await pilot("overview")).status()).toBe(403);
   expect((await desk("list")).status()).toBe(403);
 });

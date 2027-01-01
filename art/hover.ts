@@ -74,6 +74,7 @@ function follow(root: HTMLElement) {
 const motions = new WeakMap<HTMLElement, ReturnType<typeof follow>>();
 function move(e: PointerEvent<HTMLElement>) {
   const el = e.currentTarget;
+  if (el.closest(".missingCard")) return;
   let motion = motions.get(el);
   if (!motion) {
     motion = follow(el);

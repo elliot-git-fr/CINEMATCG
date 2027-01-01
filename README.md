@@ -200,3 +200,13 @@ La commande doit utiliser le même `CINETYPE_DATA_DIR` que le serveur. Elle vér
 5. Les modifications sont enregistrées dans la base du serveur. Attendre **Enregistré** avant de partir. Si une autre fenêtre a modifié la même version, exporter la copie en cours avant de recharger. **Exporter** fonctionne aussi en cours de travail. Le fichier JSON contient les films dans l’ordre, les identifiants, les chemins des images, les cadrages, les décisions et les consignes. Il ne contient pas les images elles-mêmes. **Importer** ouvre une nouvelle copie privée.
 
 Transmettre ce JSON pour préparer l’identité graphique et l’intégration. Ni l’enregistrement ni l’export ne publient le booster. La mise en ligne reste une étape distincte, après revue de l’identité, des droits des images, des identifiants des cartes, des prix et des probabilités.
+
+### Pilotage privé
+
+**Profil → Pilotage** utilise la même habilitation que l’Atelier. Elle est liée au compte propriétaire et à sa configuration de double authentification sur cette instance. Une copie du code ou la création d’un compte homonyme sur une autre machine ne donne aucun droit. La base et sa clé restent hors de Git.
+
+Les indicateurs comptent les exemplaires détenus par les comptes inscrits, y compris les comptes suspendus. Les doublons sont calculés par compte et par variante. La carte exclusive figure dans les finitions et reste hors des boosters. Les collections invitées restent locales. Utiliser **Actualiser** pour relire les données.
+
+Sélectionner un compte pour fermer toutes ses sessions ou suspendre ses connexions sans supprimer sa collection. La réactivation autorise une nouvelle connexion. Chaque intervention est confirmée, puis enregistrée côté serveur. Les douze plus récentes sont affichées. Ces opérations sont bloquées sur le propriétaire.
+
+Au démarrage, le studio peut afficher le catalogue embarqué immédiatement. Si TMDB est configuré, le serveur actualise les fiches après la réponse et les utilise à la prochaine visite. La recherche de l’Atelier reste en direct.

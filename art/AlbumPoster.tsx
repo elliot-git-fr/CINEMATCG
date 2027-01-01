@@ -1,9 +1,10 @@
-import { useEffect, useRef, type ReactNode, type SyntheticEvent } from "react";
+import { useEffect, useRef, type SyntheticEvent } from "react";
 import { artwork, holoProof, sceneRows, stillFor } from "../data/covers";
 import sample from "../data/sample.json";
 import atlas from "../data/previews.json";
 import { image, type Config } from "../data/model";
 
+const editions = new Map(sample.map((film) => [film.id, film]));
 const cells = new Map(atlas.paths.map((path, i) => [path, i]));
 type Entry = {
   film: { id: number; posters: string[]; title: string };
@@ -14,13 +15,16 @@ const pathOf = (r: Entry) => artwork(r.film, r.finish);
 const locked = (r: Entry) => r.finish === 4 && !r.qty;
 const local = (path: string) => "/details" + path.replace(/\.jpg$/, ".webp");
 
-export function crop(r: Entry, miniature = false) {
+export function crop(r: Entry, miniature = false): React.ReactNode {
   const scene = r.finish !== 4 && stillFor(r.film.id);
   const path = pathOf(r),
     i = scene ? scene.index : cells.get(path);
   const columns = scene ? 12 : atlas.columns,
     rows = scene ? sceneRows : atlas.rows;
-  if (i === undefined) return null;
+  if (i === undefined) {
+    const edition = miniature && r.finish === 4 && editions.get(r.film.id);
+    return edition ? crop({ ...r, film: edition }) : null;
+  }
   const proof = miniature && r.finish === 3 ? holoProof(path) : undefined;
   return (
     <span
@@ -57,32 +61,14 @@ async function decoded(event: SyntheticEvent<HTMLImageElement>) {
 }
 type Level = "grid" | "reading" | "book" | "zoom";
 // A live TMDB poster can change. Keep the local edition underneath until it decodes.
-export function openingPoster(
-  r: Entry & { film: { id: number } },
-  level: "book" | "reading" | "zoom",
-  config: Config,
-) {
-  const original =
-    r.finish === 4 &&
-    !cells.has(pathOf(r)) &&
-    sample.find((f) => f.id === r.film.id);
-  return albumPoster(
-    r,
-    level,
-    config,
-    original ? crop({ ...r, film: original }) : null,
-  );
-}
-export function albumPoster(
-  r: Entry,
-  level: Level,
-  config: Config,
-  fallback: ReactNode = null,
-) {
-  const thumb = crop(r),
-    path = pathOf(r);
-  if (locked(r)) return thumb ?? <span className="albumCrop unavailable" />;
-  if (level === "grid" && thumb) return thumb;
+export function albumPoster(r: Entry, level: Level, config: Config) {
+  const path = pathOf(r);
+  const thumb = crop(r);
+  const edition = !thumb && r.finish === 4 && editions.get(r.film.id);
+  const fallback = edition ? crop({ ...r, film: edition }) : null;
+  if (locked(r))
+    return thumb ?? fallback ?? <span className="albumCrop unavailable" />;
+  if (level === "grid" && (thumb || fallback)) return thumb ?? fallback;
   const priority = level === "book" || level === "zoom";
   const source = thumb ? local(path) : image(config, path, 500);
   return (

@@ -24,6 +24,12 @@ export function usePageReady(tab: number, accountReady: boolean) {
         : tab === 1
           ? ["/scenes.webp"]
           : [];
+    if (tab === 6) {
+      if (root.querySelector(".displayCards .f4 .albumCrop"))
+        sources.push("/album.webp");
+      if (root.querySelector(".displayCards .card:not(.f4) .albumCrop"))
+        sources.push("/scenes.webp");
+    }
     const sheets = sources.map((src) => {
       const img = new Image();
       img.src = src;
@@ -39,7 +45,7 @@ export function usePageReady(tab: number, accountReady: boolean) {
       };
       const pending = [
         ...root.querySelectorAll(
-          'img:not(.originalPoster),.pack[aria-busy="true"]',
+          'img:not(.originalPoster,.albumCrop ~ .progressive),.pack[aria-busy="true"]',
         ),
       ].filter(
         (el) =>
@@ -53,11 +59,15 @@ export function usePageReady(tab: number, accountReady: boolean) {
         return;
       }
       const images = [
-        ...root.querySelectorAll<HTMLImageElement>("img:not(.originalPoster)"),
+        ...root.querySelectorAll<HTMLImageElement>(
+          "img:not(.originalPoster,.albumCrop ~ .progressive)",
+        ),
       ].filter(visible);
       Promise.allSettled([
         document.fonts.ready,
-        ...(tab === 7 ? sheets.map((sheet) => sheet.decode()) : []),
+        ...(tab === 7 || tab === 6
+          ? sheets.map((sheet) => sheet.decode())
+          : []),
         ...images.map((img) => img.decode()),
       ]).then(() => {
         if (cancelled) return;

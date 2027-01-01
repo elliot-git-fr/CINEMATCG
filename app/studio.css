@@ -2771,8 +2771,8 @@ header .icon[data-notice]::before {
   display: flex;
   gap: 14px;
   align-items: flex-start;
-  margin-top: 26px;
-  padding-block: 22px;
+  margin-top: clamp(52px, 6vw, 92px);
+  padding-block: 32px;
   border-top: 1px solid var(--line);
 }
 .coffee strong {
@@ -2808,4 +2808,24 @@ header .icon[data-notice]::before {
 .showcaseTilt[data-moving] {
   position: relative;
   z-index: 1;
+}
+.profileTabs[data-owner] .modes:has(button:nth-child(5)) {
+  width: min(100%, 650px);
+}
+@media (max-width: 590px) {
+  .profileTabs[data-owner] .modes:has(button:nth-child(5)) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .profileTabs[data-owner] .modes::before {
+    display: none;
+  }
+  .profileTabs[data-owner] .modes button {
+    flex: 1 0 29%;
+    min-height: 42px;
+    font-size: clamp(12px, 3vw, 14px);
+  }
+  .profileTabs[data-owner] .modes button[aria-pressed="true"] {
+    background: var(--ink);
+  }
 }

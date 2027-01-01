@@ -57,7 +57,7 @@ async function route(
     );
     const name = accountFor(c.name, sub);
     const res = redirect(destination);
-    issueSession(res, req, name, c.secure);
+    if (!issueSession(res, req, name, c.secure)) throw Error();
     res.cookies.set(binding, "", {
       maxAge: 0,
       path: "/api/auth/" + provider + "/callback",

@@ -434,7 +434,7 @@ export function Library({
           key={row.index}
           aria-label={name}
           onClick={openBook}
-          {...intent(cover)}
+          {...(per >= 6 ? intent(cover) : {})}
           className={
             "albumEntry tile " + (cover.qty ? "collected" : "missingCard")
           }
@@ -448,7 +448,7 @@ export function Library({
         key={row.index}
         aria-label={name}
         onClick={openBook}
-        {...intent(cover)}
+        {...(per >= 6 ? intent(cover) : {})}
       >
         <div className="object" {...hover}>
           <div className="physical">

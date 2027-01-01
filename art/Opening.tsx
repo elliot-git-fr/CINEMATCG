@@ -14,7 +14,7 @@ import { flipSound, unlockSound, silence, tear, shimmer } from "./flipSound";
 import { draw, packSize, packCounts, batch } from "../data/draw";
 import type { Film, Config } from "../data/model";
 import { Booster } from "./Booster";
-import { openingPoster } from "./AlbumPoster";
+import { albumPoster } from "./AlbumPoster";
 import { Card } from "./Card";
 import { Loader } from "./Loader";
 import { Mark } from "./Print";
@@ -311,7 +311,7 @@ function Session({
                             config={config}
                             poster={-1}
                             back={false}
-                            preview={openingPoster(
+                            preview={albumPoster(
                               { ...item, qty: 1 },
                               n === 0 ? "book" : "reading",
                               config,
@@ -386,7 +386,7 @@ function Session({
                             {...item}
                             back={false}
                             large
-                            preview={openingPoster(
+                            preview={albumPoster(
                               { ...item, qty: 1 },
                               i === current ? "zoom" : "book",
                               config,

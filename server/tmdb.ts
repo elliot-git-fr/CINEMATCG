@@ -63,17 +63,18 @@ async function load(f: Film): Promise<Film> {
     return f;
   }
 }
+export const localEdition = {
+  films: sample,
+  config: {
+    secure_base_url: "https://image.tmdb.org/t/p/",
+    poster_sizes: ["w185", "w342", "w500", "w780"],
+    backdrop_sizes: ["w300", "w780", "w1280"],
+  },
+  error: false,
+};
 export async function catalogue() {
-  const fallback = {
-    films: sample,
-    config: {
-      secure_base_url: "https://image.tmdb.org/t/p/",
-      poster_sizes: ["w185", "w342", "w500", "w780"],
-      backdrop_sizes: ["w300", "w780", "w1280"],
-    },
-    error: !!process.env.TMDB_API_TOKEN,
-  };
-  if (!process.env.TMDB_API_TOKEN) return fallback;
+  if (!process.env.TMDB_API_TOKEN) return localEdition;
+  const fallback = { ...localEdition, error: true };
   try {
     const { images } = await api<{ images: Config }>("configuration");
     const { secure_base_url, poster_sizes, backdrop_sizes } = images;

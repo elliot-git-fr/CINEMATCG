@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LuLock, LuX } from "react-icons/lu";
 import { Card } from "../../art/Card";
 import { hover } from "../../art/hover";
@@ -51,13 +51,14 @@ export function Store({
   const results = movies.flatMap((row) => {
     if (
       (pack && row.series !== pack - 1) ||
-      !normalize(
-        [
-          row.film.title,
-          row.film.original,
-          String(row.index + 1).padStart(3, "0"),
-        ].join(" "),
-      ).includes(term)
+      (term &&
+        !normalize(
+          [
+            row.film.title,
+            row.film.original,
+            String(row.index + 1).padStart(3, "0"),
+          ].join(" "),
+        ).includes(term))
     )
       return [];
     const tier = finishes.findIndex(
@@ -65,35 +66,13 @@ export function Store({
     );
     return tier < 0 ? [] : [{ row, tier }];
   });
-  function cover(row: Row, tier: number, large = false) {
-    if (tier === 4 && !(large && bought))
-      return (
-        <div
-          className="sealedPrint"
-          aria-label={t("Illustration secrète", "Secret artwork")}
-        >
-          <Mark />
-          <span>
-            <LuLock size="1em" /> Full Art
-          </span>
-        </div>
-      );
-    return (
-      <Card
-        {...row}
-        config={config}
-        finish={tier}
-        back={false}
-        large={large}
-        poster={-1}
-        preview={albumPoster(
-          { ...row, finish: tier, qty: large && bought ? 1 : 0 },
-          large ? "zoom" : "reading",
-          config,
-        )}
-      />
-    );
-  }
+  const open = useCallback((row: Row, tier: number) => {
+    show(row);
+    choose(tier);
+    warn(false);
+    confirm(false);
+    present(modal.current);
+  }, []);
   const price = prices[finish],
     remaining = a.wallet.balance - price;
   async function buy() {
@@ -145,41 +124,16 @@ export function Store({
         </p>
       )}
       <div className="marketGrid">
-        {results.map(({ row, tier }) => (
-          <button
+        {results.map(({ row, tier }, i) => (
+          <Listing
             key={row.index}
-            className="listing"
-            onClick={() => {
-              show(row);
-              choose(tier);
-              warn(false);
-              confirm(false);
-              present(modal.current);
-            }}
-          >
-            <div className="object" {...hover}>
-              <div className="physical">
-                <div className="cardRotor" data-back={back}>
-                  <div className="cardSide" aria-hidden={back}>
-                    {cover(row, tier)}
-                  </div>
-                  <div className="cardSide" aria-hidden={!back}>
-                    <Card
-                      {...row}
-                      config={config}
-                      finish={tier}
-                      back
-                      poster={-1}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-            <strong>{row.film.title}</strong>
-            <span>
-              {finishes[tier]} <Frame amount={prices[tier]} />
-            </span>
-          </button>
+            row={row}
+            tier={tier}
+            initial={i < 8}
+            back={back}
+            config={config}
+            open={open}
+          />
         ))}
       </div>
       <dialog
@@ -212,11 +166,43 @@ export function Store({
             </div>
             <div className="saleGrid">
               <div className="object" {...hover} key={finish + String(bought)}>
-                <div className="physical">{cover(item, finish, true)}</div>
+                <div className="physical">
+                  <Cover
+                    row={item}
+                    tier={finish}
+                    large
+                    bought={bought}
+                    config={config}
+                  />
+                </div>
               </div>
               <div>
                 <h2>{item.film.title}</h2>
                 <small>{item.film.date.slice(0, 4)}</small>
+                <div className="buyOptions">
+                  {finishes.map(
+                    (name, i) =>
+                      eligible(item.film.id, i) && (
+                        <button
+                          key={name}
+                          disabled={busy || !missing(item, i)}
+                          aria-pressed={finish === i}
+                          onClick={() => {
+                            choose(i);
+                            confirm(false);
+                            warn(false);
+                          }}
+                        >
+                          {name}
+                          {missing(item, i) ? (
+                            <Frame amount={prices[i]} />
+                          ) : (
+                            <small>{t("Obtenue", "Owned")}</small>
+                          )}
+                        </button>
+                      ),
+                  )}
+                </div>
                 {bought ? (
                   <p role="status">
                     {finishes[finish]} ·{" "}
@@ -224,29 +210,6 @@ export function Store({
                   </p>
                 ) : (
                   <>
-                    <div className="buyOptions">
-                      {finishes.map(
-                        (name, i) =>
-                          eligible(item.film.id, i) && (
-                            <button
-                              key={name}
-                              disabled={busy || !missing(item, i)}
-                              aria-pressed={finish === i}
-                              onClick={() => {
-                                choose(i);
-                                warn(false);
-                              }}
-                            >
-                              {name}
-                              {missing(item, i) ? (
-                                <Frame amount={prices[i]} />
-                              ) : (
-                                <small>{t("Obtenue", "Owned")}</small>
-                              )}
-                            </button>
-                          ),
-                      )}
-                    </div>
                     {finish === 4 && (
                       <p>
                         {t(
@@ -297,3 +260,120 @@ export function Store({
     </section>
   );
 }
+
+function Cover({
+  row,
+  tier,
+  config,
+  large = false,
+  bought = false,
+}: {
+  row: Row;
+  tier: number;
+  config: Config;
+  large?: boolean;
+  bought?: boolean;
+}) {
+  const t = useText();
+  if (tier === 4 && !(large && bought))
+    return (
+      <div
+        className="sealedPrint"
+        aria-label={t("Illustration secrète", "Secret artwork")}
+      >
+        <Mark />
+        <span>
+          <LuLock size="1em" /> Full Art
+        </span>
+      </div>
+    );
+  return (
+    <Card
+      {...row}
+      config={config}
+      finish={tier}
+      back={false}
+      large={large}
+      poster={-1}
+      preview={albumPoster(
+        { ...row, finish: tier, qty: large && bought ? 1 : 0 },
+        large ? "zoom" : "reading",
+        config,
+      )}
+    />
+  );
+}
+
+// Keep the full scroll range and keyboard targets. Only nearby tiles need the artwork.
+const viewers = new WeakMap<Element, (visible: boolean) => void>();
+let viewport: IntersectionObserver | undefined;
+const Listing = memo(function Listing({
+  row,
+  tier,
+  back,
+  config,
+  initial,
+  open,
+}: {
+  row: Row;
+  tier: number;
+  back: boolean;
+  config: Config;
+  initial: boolean;
+  open: (row: Row, tier: number) => void;
+}) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [visible, setVisible] = useState(initial);
+  const [turned, prepare] = useState(false);
+  useEffect(() => {
+    const el = ref.current!;
+    viewport ??= new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          viewers.get(entry.target)?.(entry.isIntersecting);
+      },
+      { rootMargin: "450px 0px" },
+    );
+    viewers.set(el, setVisible);
+    viewport.observe(el);
+    return () => {
+      viewport?.unobserve(el);
+      viewers.delete(el);
+    };
+  }, []);
+  useEffect(() => {
+    if (visible && back) prepare(true);
+  }, [visible, back]);
+  return (
+    <button ref={ref} className="listing" onClick={() => open(row, tier)}>
+      <div className="object" {...hover}>
+        <div className="physical">
+          <div className="cardRotor" data-back={back}>
+            {visible && (
+              <>
+                <div className="cardSide" aria-hidden={back}>
+                  <Cover row={row} tier={tier} config={config} />
+                </div>
+                <div className="cardSide" aria-hidden={!back}>
+                  {(back || turned) && (
+                    <Card
+                      {...row}
+                      config={config}
+                      finish={tier}
+                      back
+                      poster={-1}
+                    />
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+      <strong>{row.film.title}</strong>
+      <span>
+        {finishes[tier]} <Frame amount={prices[tier]} />
+      </span>
+    </button>
+  );
+});

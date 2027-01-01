@@ -1,3 +1,4 @@
+import { pilot } from "../../../server/pilot";
 import { ownsWorkshop, workshop } from "../../../server/workshop";
 import { purchase } from "../../../data/store";
 import { contacts, referrals } from "../../../server/contacts";
@@ -98,7 +99,7 @@ function session(req: NextRequest) {
   const id = digest(req.cookies.get(cookie)?.value || "");
   const user = database()
     .prepare(
-      "SELECT users.*,pending,until FROM users JOIN sessions USING(name) WHERE token=? AND expires>?",
+      "SELECT users.*,pending,until FROM users JOIN sessions USING(name) WHERE token=? AND expires>? AND NOT EXISTS (SELECT 1 FROM suspended WHERE name=users.name)",
     )
     .get(id, Date.now()) as User | undefined;
   return { id, user };
@@ -139,15 +140,19 @@ export async function POST(req: NextRequest) {
     ["light", "dark", "auto"].includes(theme) && ["en", "fr"].includes(lang);
   function signed(u?: User, rescue?: string) {
     const res = response({ ...state(u), rescue });
-    issueSession(
-      res,
-      req,
-      u?.name,
-      origin?.startsWith("https:") || req.nextUrl.protocol === "https:",
-    );
+    if (
+      !issueSession(
+        res,
+        req,
+        u?.name,
+        origin?.startsWith("https:") || req.nextUrl.protocol === "https:",
+      )
+    )
+      return fail("suspended", 403);
     return res;
   }
   if (action === "logout") return signed();
+  if (action === "pilot") return pilot(user, field("op"), name);
   if (action === "atelier") return workshop(user, body);
   if (action === "contacts") {
     if (!user) return fail("expired", 401);
@@ -356,6 +361,8 @@ export async function POST(req: NextRequest) {
     return fail();
   const recovered = equal(digest(field("rescue").trim()), u.rescue);
   if (action === "reset" ? !recovered : !equal(pass, u.pass)) return fail();
+  if (db.prepare("SELECT 1 FROM suspended WHERE name=?").get(login))
+    return fail("suspended", 403);
   if (action === "lost" && (!recovered || !u.otp)) return fail();
   if (u.otp) {
     if (action === "setup") return fail();

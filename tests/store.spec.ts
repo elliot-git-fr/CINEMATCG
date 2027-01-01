@@ -79,6 +79,10 @@ test("Magasin, révélation après achat et informations mobile", async ({
   await expect(page.locator(".listing")).toHaveCount(180);
   expect(await tabs.boundingBox()).toEqual(start);
   expect(await balance.boundingBox()).toEqual(initial);
+  expect(await page.locator(".listing .card").count()).toBeLessThan(45);
+  await page.locator(".listing").last().scrollIntoViewIfNeeded();
+  await expect(page.locator(".listing").last().locator(".card")).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
   const surface = page.locator(".listing .physical").first();
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await surface.hover({ position: { x: 30, y: 50 } });
@@ -112,9 +116,14 @@ test("Magasin, révélation après achat et informations mobile", async ({
   ).toBeVisible();
   await expect(sale.locator(".balanceAfter")).toContainText("350");
   await page.screenshot({ path: info.outputPath("revealed.png") });
+  await expect(sale.getByRole("button", { name: /Full Art/ })).toBeDisabled();
+  await sale.getByRole("button", { name: /Standard/ }).click();
+  await sale.locator(".purchase").click();
+  await expect(sale.locator(".balanceAfter")).toContainText("300");
+  await expect(sale.getByRole("button", { name: /Standard/ })).toBeDisabled();
   await page.keyboard.press("Escape");
   await page.reload();
-  await expect(page.locator(".walletBar")).toContainText("350");
+  await expect(page.locator(".walletBar")).toContainText("300");
   await page.setViewportSize({ width: 320, height: 780 });
   await navigate(page, "Magasin");
   await page.getByRole("button", { name: "Cartes", exact: true }).click();
