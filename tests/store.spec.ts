@@ -72,9 +72,20 @@ test("Magasin, révélation après achat et informations mobile", async ({
   await navigate(page, "Magasin");
   const tabs = page.locator(".shopTabs");
   const start = await tabs.boundingBox();
+  const balance = page.locator(".marketHeading .currency");
+  await expect(balance).toBeVisible();
+  const initial = await balance.boundingBox();
   await page.getByRole("button", { name: "Cartes", exact: true }).click();
   await expect(page.locator(".listing")).toHaveCount(180);
   expect(await tabs.boundingBox()).toEqual(start);
+  expect(await balance.boundingBox()).toEqual(initial);
+  const surface = page.locator(".listing .physical").first();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await surface.hover({ position: { x: 30, y: 50 } });
+  await expect(surface).not.toHaveCSS("transform", "none");
+  await page.mouse.move(0, 0);
+  await expect(surface).toHaveCSS("transform", "none");
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.getByRole("button", { name: "Verso", exact: true }).click();
   await expect(
     page.locator('.listing .cardRotor[data-back="true"]'),

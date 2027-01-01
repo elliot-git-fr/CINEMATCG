@@ -7,7 +7,20 @@ test("Identity · boucle, pause clavier et mouvement réduit", async ({
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/studio");
   await page.locator("nav").getByText("Identity").click();
-  await page.locator(".identity").getByText("Loader").click();
+  await page.locator(".identity").evaluate((el) => {
+    new MutationObserver(() =>
+      el.setAttribute("data-refreshed", "yes"),
+    ).observe(el.closest("main")!, {
+      attributes: true,
+      attributeFilter: ["aria-busy"],
+    });
+  });
+  for (const name of ["Cards", "Materials", "Brand", "Loader"])
+    await page.locator(".identity").getByText(name, { exact: true }).click();
+  await expect(page.locator(".identity")).not.toHaveAttribute(
+    "data-refreshed",
+    "yes",
+  );
   const layer = page.locator(".loaderStage svg > g > g").first();
   const button = page.locator(".loaderControls button");
   await expect(button).toBeVisible({ timeout: 15000 });

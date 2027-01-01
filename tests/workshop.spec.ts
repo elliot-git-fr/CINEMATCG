@@ -60,7 +60,7 @@ test("Atelier privé, validation, permutation, export et reprise", async ({
     { env: { ...process.env, CINETYPE_DATA_DIR: dir } },
   );
   await send("register", { name: "other_" + name, password }, request);
-  for (const op of ["list", "save", "search"])
+  for (const op of ["list", "save", "search", "detail"])
     expect(
       (await send("atelier", { op, atelier: true, name }, request)).status(),
     ).toBe(403);
@@ -129,6 +129,43 @@ test("Atelier privé, validation, permutation, export et reprise", async ({
       })
     ).status(),
   ).toBe(400);
+  const queries: string[] = [];
+  await page.route("**/api/account", async (route) => {
+    const body = route.request().postDataJSON();
+    if (body?.action !== "atelier") return route.continue();
+    if (body.op === "list") {
+      const response = await route.fetch();
+      return route.fulfill({
+        response,
+        json: { ...(await response.json()), online: true },
+      });
+    }
+    const film = {
+      id: 99887766,
+      title: "1917",
+      date: "2019-12-25",
+      runtime: 0,
+      language: "en",
+      posters: ["/poster.jpg"],
+      backdrops: ["/still.jpg"],
+    };
+    if (body.op === "search") {
+      queries.push(body.q);
+      return route.fulfill({
+        json: {
+          films:
+            body.q === "1917"
+              ? [film, { ...film, id: 99887765, date: "2000" }]
+              : [],
+        },
+      });
+    }
+    if (body.op === "detail") {
+      queries.push(body.q);
+      return route.fulfill({ json: { films: [{ ...film, runtime: 119 }] } });
+    }
+    return route.continue();
+  });
   await page.reload();
   await navigate(page, "Profil");
   await workshop.click();
@@ -168,23 +205,16 @@ test("Atelier privé, validation, permutation, export et reprise", async ({
     "À revoir",
   );
   await page.locator(".bench aside .tool").click();
-  await page.getByText("Ajouter un film hors catalogue").click();
-  for (const [key, value] of Object.entries({
-    title: "Essai",
-    id: "99887766",
-    year: "2000",
-    runtime: "104",
-    language: "FR",
-    still: "https://image.tmdb.org/t/p/original/test.jpg",
-    poster: "https://example.com/image.jpg",
-  }))
-    await page.locator(".manualFilm [name=" + key + "]").fill(value);
-  await page.locator(".manualFilm button").click();
-  await expect(page.locator(".manualFilm [role=alert]")).toBeVisible();
-  await page.locator(".manualFilm [name=poster]").fill("/poster.jpg");
-  await page.locator(".manualFilm button").click();
+  await page.getByLabel("Rechercher un film").fill("1917");
+  await expect(page.locator(".choicesFilms button")).toHaveCount(2);
+  await page
+    .locator(".choicesFilms button")
+    .filter({ hasText: "2019" })
+    .click();
+  await page.locator(".filmPicker .solid").click();
   await expect(page.locator(".filmRail button")).toHaveCount(2);
   await expect(saved).toBeVisible();
+  expect(queries.slice(-2)).toEqual(["1917", "99887766"]);
   await send("logout");
   expect((await desk("list")).status()).toBe(403);
 });

@@ -473,8 +473,7 @@
 .printOptions details[open] {
   width: 100%;
 }
-.printOptions input:not([type="checkbox"]),
-.manualFilm input {
+.printOptions input:not([type="checkbox"]) {
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -483,23 +482,6 @@
   font: inherit;
   min-width: 0;
   flex: 1;
-}
-.manualFilm {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 24px;
-}
-.manualFilm label {
-  display: grid;
-  gap: 7px;
-  font-size: 14px;
-}
-.manualFilm :is(label:first-child, label:nth-child(n + 6), p, button) {
-  grid-column: 1/-1;
-}
-.filmPicker .under {
-  margin: 6px 0 18px;
 }
 .pictureRail [data-rejected] {
   position: relative;

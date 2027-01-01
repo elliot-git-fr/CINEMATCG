@@ -46,8 +46,7 @@ function subject(m: Hit): Subject {
     backdrops: images("backdrops", m.backdrop_path),
   };
 }
-async function tmdb(q: string) {
-  const byId = /^[1-9]\d{0,9}$/.test(q);
+async function tmdb(q: string, byId: boolean) {
   const endpoint = byId
     ? "movie/" +
       q +
@@ -97,15 +96,16 @@ export async function workshop(
     return ok({ items, alternatives, online: !!process.env.TMDB_API_TOKEN });
   }
   if (
-    body.op === "search" &&
     typeof body.q === "string" &&
+    (body.op === "search" ||
+      (body.op === "detail" && /^[1-9]\d{0,9}$/.test(body.q))) &&
     body.q.trim() &&
     body.q.length <= 120 &&
     process.env.TMDB_API_TOKEN
   ) {
     if (limited("atelier:search", 120)) return fail("limit", 429);
     try {
-      return ok({ films: await tmdb(body.q.trim()) });
+      return ok({ films: await tmdb(body.q.trim(), body.op === "detail") });
     } catch {
       return fail("tmdb", 502);
     }

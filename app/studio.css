@@ -2580,6 +2580,14 @@ header .icon[data-notice]::before {
   justify-content: space-between;
   gap: 8px;
 }
+.marketHeading {
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+.marketHeading .currency {
+  flex-shrink: 0;
+  line-height: 1.6;
+}
 .marketHeading h2 {
   letter-spacing: -0.05em;
   font-size: clamp(22px, 2.1vw, 36px);
@@ -2602,6 +2610,18 @@ header .icon[data-notice]::before {
   align-self: start;
   content-visibility: auto;
   contain-intrinsic-size: auto 340px;
+}
+.listing .object,
+.saleGrid .object {
+  cursor: inherit;
+}
+.listing:has([data-moving]) {
+  content-visibility: visible;
+  z-index: 1;
+}
+.listing .physical,
+.saleGrid .physical {
+  filter: none;
 }
 .listing > strong {
   display: block;

@@ -47,7 +47,10 @@ const socials = [
   ["discord", "Discord", SiDiscord],
 ] as const;
 import { useText } from "../../art/context";
-export async function request<T = Result>(data?: object): Promise<T> {
+export async function request<T = Result>(
+  data?: object,
+  signal?: AbortSignal,
+): Promise<T> {
   const res = await fetch(
     "/api/account",
     data
@@ -55,6 +58,7 @@ export async function request<T = Result>(data?: object): Promise<T> {
           method: "POST",
           headers: { "Content-Type": "application/json", "X-Cinetype": "1" },
           body: JSON.stringify(data),
+          signal,
         }
       : { cache: "no-store" },
   );
@@ -686,6 +690,7 @@ export function Profile({
               </form>
             )}
             {message && <p role="alert">{message}</p>}
+            <Coffee />
           </section>
           <section>
             <h2>
@@ -722,7 +727,6 @@ export function Profile({
               />
             </div>
             {children}
-            <Coffee />
           </section>
         </div>
       )}

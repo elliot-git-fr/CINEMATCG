@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { LuLock, LuX } from "react-icons/lu";
 import { Card } from "../../art/Card";
+import { hover } from "../../art/hover";
 import { Frame } from "../../art/Frame";
 import { Mark } from "../../art/Print";
 import { present } from "../../art/Inspect";
@@ -111,10 +112,6 @@ export function Store({
   }
   return (
     <section className="singles">
-      <div className="marketHeading">
-        <h2>{t("Cartes manquantes", "Missing cards")}</h2>
-        <Frame amount={a.wallet.balance} />
-      </div>
       <div className="filters">
         <input
           type="search"
@@ -160,12 +157,22 @@ export function Store({
               present(modal.current);
             }}
           >
-            <div className="cardRotor" data-back={back}>
-              <div className="cardSide" aria-hidden={back}>
-                {cover(row, tier)}
-              </div>
-              <div className="cardSide" aria-hidden={!back}>
-                <Card {...row} config={config} finish={tier} back poster={-1} />
+            <div className="object" {...hover}>
+              <div className="physical">
+                <div className="cardRotor" data-back={back}>
+                  <div className="cardSide" aria-hidden={back}>
+                    {cover(row, tier)}
+                  </div>
+                  <div className="cardSide" aria-hidden={!back}>
+                    <Card
+                      {...row}
+                      config={config}
+                      finish={tier}
+                      back
+                      poster={-1}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
             <strong>{row.film.title}</strong>
@@ -204,8 +211,8 @@ export function Store({
               </button>
             </div>
             <div className="saleGrid">
-              <div key={finish + String(bought)}>
-                {cover(item, finish, true)}
+              <div className="object" {...hover} key={finish + String(bought)}>
+                <div className="physical">{cover(item, finish, true)}</div>
               </div>
               <div>
                 <h2>{item.film.title}</h2>

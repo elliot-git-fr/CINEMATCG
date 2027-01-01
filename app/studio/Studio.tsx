@@ -1,6 +1,7 @@
 "use client";
 import { offers } from "../../data/economy";
 import { Contacts } from "./Contacts";
+import { Frame } from "../../art/Frame";
 import { Store } from "./Store";
 import { Mission } from "./Mission";
 import { LoaderPreview } from "./LoaderPreview";
@@ -231,9 +232,13 @@ export default function Studio({
     card = tab === 2,
     pack = tab === 1 && shop === 0,
     res = tab === 5;
-  const { main, ready } = usePageReady(tab, a.ready || a.issue);
-  const rewards = a.ready && a.goals.available > 0;
   const identity = [0, 2, 3, 5, 9];
+  const { main, ready } = usePageReady(
+    identity.includes(tab) ? 0 : tab,
+    a.ready || a.issue,
+  );
+  const rewards = a.ready && a.goals.available > 0;
+
   function change(i: number) {
     setShop(0);
     go(i);
@@ -406,6 +411,16 @@ export default function Studio({
               />
             )}
             {tab === 0 && <Brand />}
+            {tab === 1 && (
+              <div className="marketHeading">
+                <h2>
+                  {pack
+                    ? t("Boosters disponibles", "Available packs")
+                    : t("Cartes manquantes", "Missing cards")}
+                </h2>
+                <Frame amount={a.wallet.balance} />
+              </div>
+            )}
             {tab === 1 && shop === 1 && (
               <Store back={mode === 1} a={a} films={films} config={config} />
             )}

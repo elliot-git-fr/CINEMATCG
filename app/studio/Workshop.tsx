@@ -13,7 +13,6 @@ import {
   LuCheck,
   LuChevronLeft,
   LuChevronRight,
-  LuSearch,
 } from "react-icons/lu";
 import { series, finishes } from "../../art/tokens";
 import { useText } from "../../art/context";
@@ -83,7 +82,8 @@ function entry(film: Subject): Entry {
   };
 }
 const count = (d: Draft) => d.entries.filter(complete).length;
-const api = <T,>(data: object) => request<T>({ action: "atelier", ...data });
+const api = <T,>(data: object, signal?: AbortSignal) =>
+  request<T>({ action: "atelier", ...data }, signal);
 function download(draft: Draft) {
   const file = URL.createObjectURL(
     new Blob(
@@ -665,7 +665,7 @@ function Review({
     msg("");
     try {
       const { films } = await api<{ films: Subject[] }>({
-        op: "search",
+        op: "detail",
         q: String(film.id),
       });
       const f = films[0];
@@ -958,7 +958,7 @@ function FilmPicker({
   close: () => void;
 }) {
   const t = useText();
-  const [manual, toggle] = useState(false);
+  const [searching, setSearching] = useState(false);
   const [query, querySet] = useState(""),
     [extra, setExtra] = useState<Subject[]>([]),
     [selected, select] = useState<Subject[]>([]),
@@ -967,31 +967,44 @@ function FilmPicker({
   const normalize = (s: string) =>
     s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
   const remaining = 30 - entries.length - selected.length;
+  const term = query.trim();
+  const searchError = t(
+    "TMDB indisponible. Recherche dans le catalogue local.",
+    "TMDB unavailable. Searching local films.",
+  );
+  useEffect(() => {
+    if (!online || !term) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const timer = window.setTimeout(async () => {
+      try {
+        const { films } = await api<{ films: Subject[] }>(
+          { op: "search", q: term },
+          signal,
+        );
+        if (!signal.aborted) setExtra(films);
+      } catch {
+        if (!signal.aborted) warn(searchError);
+      } finally {
+        if (!signal.aborted) setSearching(false);
+      }
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [term, online, searchError]);
+  const local = library.filter((f, i) =>
+    normalize(
+      [f.title, films[i].film.original, f.date.slice(0, 4)].join(" "),
+    ).includes(normalize(term)),
+  );
   const list = [
-    ...extra.filter((f) => !library.some((m) => m.id === f.id)),
-    ...library.filter((f) =>
-      normalize(f.title + " " + f.date.slice(0, 4) + " " + f.id).includes(
-        normalize(query),
-      ),
-    ),
+    ...local,
+    ...extra
+      .filter((f) => !local.some((m) => m.id === f.id))
+      .map((f) => library.find((m) => m.id === f.id) ?? f),
   ];
-  async function lookup() {
-    lock(true);
-    warn("");
-    try {
-      const { films } = await api<{ films: Subject[] }>({
-        op: "search",
-        q: query,
-      });
-      setExtra(films);
-      if (!films.length)
-        warn(t("Aucun résultat sur TMDB.", "No TMDB results."));
-    } catch {
-      warn(t("Recherche indisponible.", "Search unavailable."));
-    } finally {
-      lock(false);
-    }
-  }
   return (
     <section>
       <div className="bookTop">
@@ -1004,204 +1017,101 @@ function FilmPicker({
           <LuX />
         </button>
       </div>
-      {!online && (
-        <button
-          className="under"
-          onClick={() => {
-            toggle(!manual);
+      <div className="benchBar">
+        <input
+          type="search"
+          maxLength={120}
+          value={query}
+          placeholder={t(
+            online ? "Titre du film sur TMDB" : "Titre dans le catalogue",
+            online ? "Movie title on TMDB" : "Catalogue title",
+          )}
+          aria-label={t("Rechercher un film", "Find a film")}
+          onChange={(e) => {
+            querySet(e.target.value);
+            if (term === e.target.value.trim()) return;
+            setSearching(online && !!e.target.value.trim());
+            setExtra([]);
             warn("");
           }}
-        >
-          {manual
-            ? t("Retour au catalogue", "Back to catalogue")
-            : t(
-                "Ajouter un film hors catalogue",
-                "Add a film outside the catalogue",
-              )}
-        </button>
-      )}
-      {manual ? (
-        <form
-          className="manualFilm"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const fields = new FormData(e.currentTarget);
-            const id = Number(fields.get("id")),
-              title = String(fields.get("title")).trim(),
-              poster = imagePath(fields.get("poster")),
-              still = imagePath(fields.get("still"));
-            if (
-              !poster ||
-              !still ||
-              !title ||
-              !Number.isSafeInteger(id) ||
-              id < 1
-            ) {
-              warn(
-                t(
-                  "Vérifie le titre, l’identifiant et les deux liens TMDB.",
-                  "Check the title, ID and both TMDB image URLs.",
-                ),
-              );
-              return;
+        />
+      </div>
+      <div role="status">
+        {msg ||
+          (busy
+            ? t("Chargement des fiches…", "Loading details…")
+            : searching
+              ? t("Recherche sur TMDB…", "Searching TMDB…")
+              : !online
+                ? t(
+                    "Catalogue local · TMDB non configuré",
+                    "Local catalogue · TMDB not configured",
+                  )
+                : "")}
+      </div>
+      <div className="choicesFilms">
+        {!searching && !list.length && (
+          <p>
+            {t(
+              "Aucun film dans cette sélection.",
+              "No films in this selection.",
+            )}
+          </p>
+        )}
+        {list.map((f) => {
+          const chosen = selected.some((s) => s.id === f.id),
+            used = entries.some((e) => e.film.id === f.id);
+          return (
+            <button
+              key={f.id}
+              disabled={busy || used || (!remaining && !chosen)}
+              aria-pressed={chosen || used}
+              onClick={() =>
+                select(
+                  chosen
+                    ? selected.filter((s) => s.id !== f.id)
+                    : [...selected, f],
+                )
+              }
+            >
+              <img src={src(artwork(f, 0), true)} alt="" loading="lazy" />
+              <b>{f.title}</b>
+              <small>{f.date.slice(0, 4)}</small>
+              {chosen || used ? <LuCheck /> : <LuPlus />}
+            </button>
+          );
+        })}
+      </div>
+      <div className="benchBar">
+        <span>{30 - remaining} / 30</span>
+        <button
+          className="solid"
+          disabled={!selected.length || busy}
+          onClick={async () => {
+            lock(true);
+            try {
+              const rows = [];
+              for (const film of selected) {
+                if (!film.runtime && online) {
+                  const { films } = await api<{ films: Subject[] }>({
+                    op: "detail",
+                    q: String(film.id),
+                  });
+                  if (!films[0]) throw Error();
+                  rows.push(entry(films[0]));
+                } else rows.push(entry(film));
+              }
+              append(rows);
+            } catch {
+              warn(t("Fiche TMDB indisponible.", "TMDB details unavailable."));
+            } finally {
+              lock(false);
             }
-            if (entries.some((r) => r.film.id === id)) {
-              warn(t("Film déjà présent.", "Film already included."));
-              return;
-            }
-            append([
-              entry({
-                id,
-                title,
-                date: String(fields.get("year")),
-                runtime: Number(fields.get("runtime")),
-                language: String(fields.get("language")),
-                posters: [poster],
-                backdrops: [still],
-              }),
-            ]);
           }}
         >
-          <label>
-            {t("Titre", "Title")}
-            <input name="title" required maxLength={240} />
-          </label>
-          <label>
-            ID TMDB
-            <input type="number" name="id" required min={1} />
-          </label>
-          <label>
-            {t("Année", "Year")}
-            <input type="number" name="year" required min={1800} max={2200} />
-          </label>
-          <label>
-            {t("Durée (min)", "Length (min)")}
-            <input name="runtime" type="number" min={1} required />
-          </label>
-          <label>
-            {t("Langue", "Language")}
-            <input
-              name="language"
-              required
-              pattern="[A-Za-z]{2}"
-              placeholder="FR"
-            />
-          </label>
-          <label>
-            {t("Scène · lien TMDB", "Still · TMDB link")}
-            <input
-              required
-              name="still"
-              placeholder="https://image.tmdb.org/…"
-            />
-          </label>
-          <label>
-            {t("Affiche · lien TMDB", "Poster · TMDB link")}
-            <input
-              required
-              name="poster"
-              placeholder="https://image.tmdb.org/…"
-            />
-          </label>
-          {msg && <p role="alert">{msg}</p>}
-          <button className="solid">{t("Ajouter le film", "Add film")}</button>
-        </form>
-      ) : (
-        <>
-          <div className="benchBar">
-            <input
-              type="search"
-              maxLength={120}
-              value={query}
-              placeholder={t(
-                "Titre, année ou ID TMDB",
-                "Title, year or TMDB ID",
-              )}
-              aria-label={t("Rechercher un film", "Find a film")}
-              onChange={(e) => {
-                querySet(e.target.value);
-                setExtra([]);
-                warn("");
-              }}
-            />
-            {online && (
-              <button
-                className="tool"
-                onClick={lookup}
-                disabled={!query.trim() || busy}
-              >
-                <LuSearch /> TMDB
-              </button>
-            )}
-          </div>
-          {msg && <p role="status">{msg}</p>}
-          <div className="choicesFilms">
-            {!list.length && (
-              <p>
-                {t(
-                  "Aucun film dans cette sélection.",
-                  "No films in this selection.",
-                )}
-              </p>
-            )}
-            {list.map((f) => {
-              const chosen = selected.some((s) => s.id === f.id),
-                used = entries.some((e) => e.film.id === f.id);
-              return (
-                <button
-                  key={f.id}
-                  disabled={used || (!remaining && !chosen)}
-                  aria-pressed={chosen || used}
-                  onClick={() =>
-                    select(
-                      chosen
-                        ? selected.filter((s) => s.id !== f.id)
-                        : [...selected, f],
-                    )
-                  }
-                >
-                  <img src={src(artwork(f, 0), true)} alt="" loading="lazy" />
-                  <b>{f.title}</b>
-                  <small>{f.date.slice(0, 4)}</small>
-                  {chosen || used ? <LuCheck /> : <LuPlus />}
-                </button>
-              );
-            })}
-          </div>
-          <div className="benchBar">
-            <span>{30 - remaining} / 30</span>
-            <button
-              className="solid"
-              disabled={!selected.length || busy}
-              onClick={async () => {
-                lock(true);
-                try {
-                  const rows = [];
-                  for (const film of selected) {
-                    if (!film.runtime && online) {
-                      const { films } = await api<{ films: Subject[] }>({
-                        op: "search",
-                        q: String(film.id),
-                      });
-                      if (!films[0]) throw Error();
-                      rows.push(entry(films[0]));
-                    } else rows.push(entry(film));
-                  }
-                  append(rows);
-                } catch {
-                  warn(
-                    t("Fiche TMDB indisponible.", "TMDB details unavailable."),
-                  );
-                } finally {
-                  lock(false);
-                }
-              }}
-            >
-              {t("Ajouter", "Add")} · {selected.length}
-            </button>
-          </div>
-        </>
-      )}
+          {t("Ajouter", "Add")} · {selected.length}
+        </button>
+      </div>
     </section>
   );
 }
