@@ -1,4 +1,5 @@
 "use client";
+import { buyDisplay, displayQuote } from "../../data/display";
 import type { ContactList } from "../../data/contacts";
 import { purchase, prices } from "../../data/store";
 import { LuCoffee, LuArrowUpRight } from "react-icons/lu";
@@ -198,7 +199,7 @@ export function useAccount() {
     setTheme(t);
   }
   async function transact(
-    action: "draw" | "recycle" | "claim" | "buy",
+    action: "display" | "draw" | "recycle" | "claim" | "buy",
     params: {
       id?: number;
       finish?: number;
@@ -225,7 +226,18 @@ export function useAccount() {
     const update = () => {
       const saved = guest();
       let pieces: Piece[] = [];
-      if (action === "draw") {
+      if (action === "display") {
+        const result = buyDisplay(
+          saved.wallet,
+          saved.inventory,
+          params.series!,
+          params.cost,
+        );
+        saved.wallet = result.wallet;
+        pieces = result.pieces;
+        saved.inventory = collect(saved.inventory, pieces);
+        record(saved.progress, params.series!, pieces);
+      } else if (action === "draw") {
         saved.wallet = spend(
           saved.wallet,
           params.series!,
@@ -263,7 +275,12 @@ export function useAccount() {
       ? navigator.locks.request("ct.game", update)
       : update();
   }
-  function open(index: number, count: number) {
+  function open(index: number, count: number, display = false) {
+    if (display)
+      return transact("display", {
+        series: index,
+        cost: displayQuote(index, wallet.balance).cost,
+      });
     return transact("draw", {
       series: index,
       count,
@@ -343,11 +360,13 @@ function Coffee() {
   );
 }
 export function Profile({
+  identity,
   contacts,
   a,
   children,
 }: {
   a: Account;
+  identity: React.ReactNode;
   children: React.ReactNode;
   contacts: React.ReactNode;
 }) {
@@ -455,7 +474,11 @@ export function Profile({
                     "Contacts",
                     t("Informations", "Information"),
                     ...(u.atelier
-                      ? [t("Atelier", "Workshop"), t("Pilotage", "Dashboard")]
+                      ? [
+                          t("Atelier", "Workshop"),
+                          t("Pilotage", "Dashboard"),
+                          "Identity",
+                        ]
                       : []),
                   ]
                 : [t("Compte", "Account"), t("Informations", "Information")]
@@ -466,7 +489,9 @@ export function Profile({
           />
         </div>
       )}
-      {panel === 4 && u?.atelier && !result.rescue ? (
+      {panel === 5 && u?.atelier && !result.rescue ? (
+        identity
+      ) : panel === 4 && u?.atelier && !result.rescue ? (
         <Pilot owner={u.name} />
       ) : panel === 3 && u?.atelier && !result.rescue ? (
         <Workshop key={u.name} />

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LuRefreshCw, LuSearch, LuX } from "react-icons/lu";
 import { present } from "../../art/Inspect";
-import { series, finishes } from "../../art/tokens";
+import { series, collectibleFinishes as finishes } from "../../art/tokens";
 import { useText } from "../../art/context";
 import { Frame } from "../../art/Frame";
 import type { Snapshot, Operation } from "../../server/pilot";

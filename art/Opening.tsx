@@ -9,9 +9,16 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { LuX, LuArrowRight } from "react-icons/lu";
+import { LuX, LuArrowRight, LuCheck } from "react-icons/lu";
 import { flipSound, unlockSound, silence, tear, shimmer } from "./flipSound";
-import { draw, packSize, packCounts, batch } from "../data/draw";
+import {
+  draw,
+  packSize,
+  packCounts,
+  batch,
+  catalogue,
+  keyOf,
+} from "../data/draw";
 import type { Film, Config } from "../data/model";
 import { Booster } from "./Booster";
 import { albumPoster } from "./AlbumPoster";
@@ -19,17 +26,40 @@ import { Card } from "./Card";
 import { Loader } from "./Loader";
 import { Mark } from "./Print";
 import { hover } from "./hover";
-import { series, finishes } from "./tokens";
+import { DisplayBox } from "./DisplayBox";
+import {
+  displaySize,
+  displayQuote,
+  editions,
+  bonusTier,
+} from "../data/display";
+
+import { series, collectibleFinishes as finishes } from "./tokens";
 import "./opening.css";
 
-type Props = { index: number; films: Film[]; config: Config };
+type Props = {
+  display?: boolean;
+  index: number;
+  films: Film[];
+  config: Config;
+};
 export function Opening({
   trigger,
+  autoOpen,
   ...props
-}: Props & { trigger: (open: () => void) => React.ReactNode }) {
+}: Props & {
+  autoOpen?: boolean;
+  trigger: (open: () => void) => React.ReactNode;
+}) {
   const t = useText();
   const dialog = useRef<HTMLDialogElement>(null);
   const [round, setRound] = useState(0);
+  useEffect(() => {
+    if (autoOpen) {
+      setRound(1);
+      dialog.current?.showModal();
+    }
+  }, [autoOpen]);
   return (
     <>
       {trigger(() => {
@@ -61,17 +91,20 @@ function Session({
   config,
   close,
   replay,
+  display = false,
 }: Props & { close: () => void; replay: () => void }) {
   const t = useText(),
     game = useContext(DrawContext);
-  const [count, choose] = useState(1);
+  const [count, choose] = useState(display ? displaySize : 1);
   const [sound, setSound] = useState(
     () => localStorage.getItem("ct.sound") !== "off",
   );
   useEffect(() => silence, []);
   const wallet = game?.wallet ?? today();
-  const { free, cost, missing } = quote(wallet, index, count);
-  const total = count * packSize;
+  const { free, cost, missing } = display
+    ? displayQuote(index, wallet.balance)
+    : quote(wallet, index, count);
+  const total = count * packSize + Number(display);
   const packLabel = (n: number) => n + (n === 1 ? " booster" : " boosters");
   const [failed, fail] = useState(false);
   const [cards, setCards] = useState<ReturnType<typeof draw>>([]);
@@ -95,8 +128,13 @@ function Session({
     summary = current === total;
   const blocked = sealed && !busy && !!missing;
   const card = cards[current];
+  const bonusOwned = (id: number) =>
+    !!game?.inventory[keyOf({ id, finish: bonusTier })]?.qty;
+  const complete = display && editions[index].every(bonusOwned);
   const wait =
-    current === 0 ? 820 : ([160, 160, 260, 720, 1050][card?.finish] ?? 160);
+    current === 0
+      ? 820
+      : ([160, 160, 260, 720, 1050, 1200][card?.finish] ?? 160);
   useEffect(() => {
     let stale = false;
     function reveal() {
@@ -152,13 +190,12 @@ function Session({
     if (sealed) {
       fail(false);
       try {
-        setCards(
-          draw(
-            films,
-            index,
-            game ? await game.open(index, count) : batch(index, count),
-          ),
-        );
+        if (display && !game) throw Error("wallet");
+        const pieces = game
+          ? await game.open(index, count, display)
+          : batch(index, count);
+        if (display && sound) tear();
+        setCards(draw(films, index, pieces));
       } catch {
         lock(false);
         fail(true);
@@ -168,9 +205,13 @@ function Session({
     show(current + 1);
   }
   const action = summary
-    ? t("Ouvrir un autre booster", "Open another pack")
+    ? display
+      ? t("Autre display", "Another display")
+      : t("Ouvrir un autre booster", "Open another pack")
     : sealed
-      ? t("Ouvrir", "Open")
+      ? display
+        ? t("Acheter et ouvrir", "Buy and open")
+        : t("Ouvrir", "Open")
       : current === total - 1
         ? t("Voir les " + total + " cartes", "View all " + total + " cards")
         : t("Carte suivante", "Next card");
@@ -185,7 +226,13 @@ function Session({
         } as CSSProperties
       }
       onKeyDown={(e) => {
-        if (e.key === "ArrowRight" && !summary && !e.repeat) advance();
+        if (
+          e.key === "ArrowRight" &&
+          !summary &&
+          !e.repeat &&
+          !(display && sealed)
+        )
+          advance();
       }}
     >
       {card?.finish >= 3 && (
@@ -269,15 +316,17 @@ function Session({
             ? total +
               t(" cartes", " cards") +
               (summary ? " · " + t("Tirage complet", "All cards") : "")
-            : count > 1
-              ? "Booster " +
-                (Math.floor(current / packSize) + 1) +
-                " / " +
-                count +
-                " · " +
-                ((current % packSize) + 1) +
-                " / 5"
-              : t("Carte ", "Card ") + (current + 1) + " / 5"}
+            : display && current === total - 1
+              ? t("Exclusive · Display", "Display exclusive")
+              : count > 1
+                ? "Booster " +
+                  (Math.floor(current / packSize) + 1) +
+                  " / " +
+                  count +
+                  " · " +
+                  ((current % packSize) + 1) +
+                  " / 5"
+                : t("Carte ", "Card ") + (current + 1) + " / 5"}
         </small>
         <h2>{s.name}</h2>
       </div>
@@ -288,6 +337,27 @@ function Session({
             tabIndex={0}
             aria-label={t("Tirage complet", "All cards")}
           >
+            {display && (
+              <section className="recapPack dxBonus">
+                <small>{t("Exclusive · Display", "Display exclusive")}</small>
+                <div className="object" {...hover}>
+                  <div className="physical">
+                    <Card
+                      {...cards[total - 1]}
+                      config={config}
+                      poster={-1}
+                      back={false}
+                      preview={albumPoster(
+                        { ...cards[total - 1], qty: 1 },
+                        "book",
+                        config,
+                      )}
+                    />
+                  </div>
+                </div>
+                <b>{cards[total - 1].film.title}</b>
+              </section>
+            )}
             {Array.from({ length: count }, (_, n) => (
               <section className="recapPack" key={n}>
                 {count > 1 && (
@@ -324,6 +394,41 @@ function Session({
                 </div>
               </section>
             ))}
+          </div>
+        ) : display && sealed ? (
+          <div className="dxCheckout">
+            <DisplayBox index={index} />
+            <div>
+              <strong>
+                {displaySize} boosters ·{" "}
+                {t("1 exclusive garantie", "1 guaranteed exclusive")}
+              </strong>
+              <p>
+                {t(
+                  complete
+                    ? "Les quatre exclusives sont réunies. Chacune a 25 % de chances de revenir."
+                    : "Tirage au sort parmi les exclusives qui te manquent. Aucun doublon avant de réunir les quatre.",
+                  complete
+                    ? "You own all four exclusives. Each has a 25% chance of dropping again."
+                    : "Drawn from the exclusives you’re missing. No repeats until you have all four.",
+                )}
+              </p>
+              <div className="dxTitles">
+                {catalogue(films)
+                  .filter((r) => editions[index].includes(r.film.id))
+                  .map((r) => (
+                    <span
+                      key={r.index}
+                      data-owned={bonusOwned(r.film.id) || undefined}
+                    >
+                      {bonusOwned(r.film.id) && (
+                        <LuCheck aria-label={t("Obtenue", "Owned")} size={14} />
+                      )}{" "}
+                      {r.film.title}
+                    </span>
+                  ))}
+              </div>
+            </div>
           </div>
         ) : (
           <button
@@ -401,7 +506,7 @@ function Session({
                 );
               })}
             </div>
-            {(sealed || (current === 0 && busy)) && (
+            {!display && (sealed || (current === 0 && busy)) && (
               <div className="sleeve" aria-hidden="true">
                 <div
                   className="strip"
@@ -454,7 +559,15 @@ function Session({
               )}
             </div>
           )}
-          {sealed && (
+          {sealed && display && (
+            <small>
+              {t(
+                "−20 % · Boosters gratuits conservés",
+                "20% off · Free packs unaffected",
+              )}
+            </small>
+          )}
+          {sealed && !display && (
             <div
               className="batchPicker modes"
               style={

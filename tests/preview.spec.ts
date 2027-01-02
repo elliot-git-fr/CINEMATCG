@@ -1,3 +1,4 @@
+import { identityFixture, showIdentity } from "./navigation";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
@@ -5,8 +6,9 @@ test("Identity · boucle, pause clavier et mouvement réduit", async ({
   page,
 }, info) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  await identityFixture(page);
   await page.goto("/studio");
-  await page.locator("nav").getByText("Identity").click();
+  await showIdentity(page);
   await page.locator(".identity").evaluate((el) => {
     new MutationObserver(() =>
       el.setAttribute("data-refreshed", "yes"),

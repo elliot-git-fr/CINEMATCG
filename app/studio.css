@@ -2829,3 +2829,46 @@ header .icon[data-notice]::before {
     background: var(--ink);
   }
 }
+.identityPanel {
+  margin-top: 30px;
+}
+.identityPanel .identity {
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.shelf > .missingCard {
+  container-type: inline-size;
+}
+@container (max-width:210px) {
+  .shelf .caption:has(.shopLink) {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    justify-content: flex-end;
+  }
+  .shelf .caption:has(.shopLink) > div {
+    width: 100%;
+  }
+  .shelf .caption:has(.shopLink) .icon {
+    width: clamp(20px, 29cqw, 32px);
+    flex-shrink: 0;
+  }
+}
+@media (min-width: 1200px) {
+  .filmBook .variants:has(> div:nth-child(6)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1050px) {
+  .toolbar:has(.shopTabs) {
+    flex-wrap: wrap;
+  }
+  .shopTabs {
+    width: 100%;
+    order: 2;
+  }
+}
+@media (max-width: 740px) {
+  .shopTabs .modes {
+    width: 100%;
+  }
+}

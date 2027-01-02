@@ -17,9 +17,11 @@ import {
   type CSSProperties,
 } from "react";
 import { catalogue, keyOf, eligible } from "../../data/draw";
-import { series, finishes } from "../../art/tokens";
+import { series, collectibleFinishes as finishes } from "../../art/tokens";
 
-import { LuX } from "react-icons/lu";
+import { editions, bonusTier } from "../../data/display";
+import type { ShopTarget } from "./Store";
+import { LuShoppingBag, LuX } from "react-icons/lu";
 import { exclusive } from "../../data/contacts";
 import { DuoTile } from "../../art/Duo";
 import { FilmInfo, Showcase } from "./CollectionTools";
@@ -124,6 +126,7 @@ function Continuous({
 }
 export function Library({
   account: a,
+  visitStore,
   films,
   config,
   home,
@@ -132,6 +135,7 @@ export function Library({
   setFilter,
 }: {
   account: Account;
+  visitStore: (target: ShopTarget) => void;
   films: Film[];
   config: Config;
   home: boolean;
@@ -180,7 +184,11 @@ export function Library({
             };
           }),
         )
-        .filter((r) => eligible(r.film.id, r.finish)),
+        .filter((r) =>
+          r.finish === bonusTier
+            ? editions[r.series].includes(r.film.id)
+            : eligible(r.film.id, r.finish),
+        ),
     [movies, a.inventory],
   );
   const byFilm = useMemo(() => {
@@ -243,12 +251,13 @@ export function Library({
         </div>
         <div className="editions">
           {series.map((s, i) => {
-            const {
-              films: found,
-              total: filmsInPack,
-              variants,
-              capacity,
-            } = totals[i];
+            const { total: filmsInPack, variants, capacity } = totals[i];
+            const found = new Set(
+              owned.filter((r) => r.series === i).map((r) => r.film.id),
+            ).size;
+            const bonuses = owned.filter(
+              (r) => r.series === i && r.finish === bonusTier,
+            ).length;
             return (
               <button
                 key={i}
@@ -270,7 +279,8 @@ export function Library({
                   <img src={"/motif" + i + ".svg"} alt="" />
                 </span>
                 <small>
-                  0{i + 1} · {found}/{filmsInPack} · {variants}/{capacity}
+                  0{i + 1} · {found}/{filmsInPack} · {variants + bonuses}/
+                  {capacity + editions[i].length}
                 </small>
                 <strong>
                   {s.name}{" "}
@@ -384,6 +394,34 @@ export function Library({
         {...(!detail && per >= 6 ? intent(r) : {})}
       >
         <Inspect
+          shopAction={
+            !r.qty && (
+              <button
+                type="button"
+                className="icon shopLink"
+                title={
+                  r.finish === bonusTier
+                    ? t("Voir le display", "View display")
+                    : t("Voir au magasin", "View in store")
+                }
+                aria-label={
+                  t("Magasin · ", "Store · ") +
+                  r.film.title +
+                  " · " +
+                  finishes[r.finish]
+                }
+                onClick={() =>
+                  visitStore({
+                    id: r.film.id,
+                    finish: r.finish,
+                    series: r.series,
+                  })
+                }
+              >
+                <LuShoppingBag size={17} strokeWidth={1.7} />
+              </button>
+            )
+          }
           quantity={r.qty}
           info={<FilmInfo film={r.film} zoom />}
           filmTitle={r.film.title}
@@ -391,7 +429,8 @@ export function Library({
           label={finishes[r.finish]}
           caption={
             detail
-              ? "CT / " + String(r.index + 1).padStart(3, "0")
+              ? (r.finish === bonusTier ? "DX / " : "CT / ") +
+                String(r.index + 1).padStart(3, "0")
               : r.film.title
           }
           render={(back, large) => (

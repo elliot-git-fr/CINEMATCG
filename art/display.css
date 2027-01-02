@@ -1,0 +1,338 @@
+.dxGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px 5vw;
+  margin: 28px 0 80px;
+}
+.dxEntry {
+  display: block;
+  width: 100%;
+  text-align: left;
+  min-width: 0;
+}
+.dxStage {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.04;
+  isolation: isolate;
+  color: var(--dx);
+  user-select: none;
+  pointer-events: none;
+}
+.dxStage:before {
+  content: "";
+  position: absolute;
+  inset: 82% 6% 4%;
+  background: radial-gradient(ellipse, #1513104a, transparent 70%);
+  filter: blur(5px);
+}
+.dxCarton {
+  position: absolute;
+  width: 72cqw;
+  height: 71cqw;
+  top: 11cqw;
+  left: 14cqw;
+  transform-style: preserve-3d;
+  transform: perspective(310cqw) rotateX(-11deg) rotateY(-19deg);
+  font: 500 2.45cqw var(--mono);
+  letter-spacing: 0.07em;
+  text-align: left;
+}
+.dxCarton[data-back="true"] {
+  transform: perspective(310cqw) rotateX(-11deg) rotateY(161deg);
+}
+.dxCarton > div {
+  position: absolute;
+  background: var(--stock);
+  overflow: hidden;
+  backface-visibility: hidden;
+  box-shadow: inset 0 0 0 0.2cqw #fff2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dxCarton > div::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background:
+    linear-gradient(119deg, #fff2, transparent 48%, #0001), url(/grain.webp);
+  background-size: cover, 45cqw;
+  opacity: 0.18;
+  pointer-events: none;
+}
+.dxFront,
+.dxBack {
+  inset: 0;
+  flex-direction: column;
+  padding: 4cqw 5cqw;
+  transform: translateZ(14cqw);
+}
+.dxFront:before,
+.dxBack:before,
+.dxLeft:before,
+.dxRight:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 13cqw;
+  height: 0.38cqw;
+  background: #0006;
+  box-shadow: 0 0.28cqw #fff3;
+}
+.dxCarton .dxFront {
+  align-items: flex-start;
+}
+.dxLogo {
+  display: flex;
+  gap: 1cqw;
+  align-items: center;
+  font:
+    850 5.3cqw "Archivo Variable",
+    sans-serif;
+  letter-spacing: -0.07em;
+}
+.dxFront > span {
+  position: absolute;
+  right: 5cqw;
+  top: 5.6cqw;
+}
+.dxFront img {
+  position: absolute;
+  top: 12cqw;
+  left: 17cqw;
+  width: 38cqw;
+  height: 38cqw;
+}
+.dxFront b,
+.dxBack b {
+  font:
+    800 6cqw/1 "Archivo Variable",
+    sans-serif;
+  letter-spacing: -0.055em;
+}
+.dxFront b {
+  margin-top: auto;
+  margin-bottom: 3cqw;
+}
+.dxLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  letter-spacing: 0.13em;
+}
+.dxFront .dxLine {
+  border-top: 0.25cqw solid currentColor;
+  padding-top: 2cqw;
+}
+.dxCarton .dxBack {
+  transform: rotateY(180deg) translateZ(14cqw);
+  align-items: flex-start;
+}
+.dxBack svg {
+  width: 5.4cqw;
+}
+.dxBack .barcode {
+  width: 19cqw;
+  height: 6cqw;
+  margin: 0;
+}
+.dxBack b {
+  margin-top: 7cqw;
+}
+.dxBack > div:nth-child(3) {
+  font:
+    500 3.6cqw/1.35 "Archivo Variable",
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.dxCarton :is(.dxLeft, .dxRight) {
+  width: 28cqw;
+  height: 71cqw;
+  left: 22cqw;
+  padding: 4cqw;
+  flex-direction: column;
+  background: linear-gradient(#0003, #0005), var(--stock);
+  transform: rotateY(90deg) translateZ(36cqw);
+}
+.dxCarton .dxLeft {
+  transform: rotateY(-90deg) translateZ(36cqw);
+}
+.dxCarton :is(.dxLeft, .dxRight) svg {
+  width: 5cqw;
+}
+.dxCarton :is(.dxLeft, .dxRight) span:first-of-type {
+  writing-mode: vertical-rl;
+  font-size: 3cqw;
+  max-height: 43cqw;
+}
+.dxCarton :is(.dxTop, .dxBottom) {
+  width: 72cqw;
+  height: 28cqw;
+  top: 21.5cqw;
+  transform: rotateX(90deg) translateZ(35.5cqw);
+  background: linear-gradient(#fff1, #fff2), var(--stock);
+  padding: 5cqw;
+}
+.dxCarton .dxBottom {
+  transform: rotateX(-90deg) translateZ(35.5cqw);
+}
+.dxDetails {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.dxDetails:first-of-type,
+.dxStage + .dxDetails {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.dxDetails strong {
+  font-size: clamp(18px, 1.65vw, 32px);
+  letter-spacing: -0.05em;
+}
+.dxDetails small {
+  font-size: clamp(10px, 0.8vw, 13px);
+  letter-spacing: 0.02em;
+}
+.dxCheckout {
+  display: grid;
+  place-items: center;
+  max-height: 100cqh;
+  overflow: auto;
+  gap: 6px;
+  width: 100%;
+  padding: 0 12px;
+}
+.dxCheckout .dxStage {
+  width: min(80cqw, 65cqh, 410px);
+}
+.dxCheckout p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 7px auto;
+  max-width: 45ch;
+}
+.dxTitles {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-size: 12px;
+  gap: 4px 12px;
+}
+.dxTitles span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.dxTitles [data-owned] {
+  color: var(--muted);
+}
+.dxTitles span:not([data-owned]):before {
+  content: "✦ ";
+  opacity: 0.55;
+}
+.dxBonus .object {
+  width: min(42vw, 32cqh, 240px);
+  margin: 0 auto 15px;
+}
+.rarity5 {
+  --glint: linear-gradient(120deg, #fff2, var(--print), #fff);
+  --bloom: var(--print);
+  --duration: 0.94s;
+}
+.card.f5 {
+  color: var(--dx);
+  background: var(--stock);
+}
+.card.f5 .frame {
+  border: 0.48cqw solid var(--dx);
+  box-shadow:
+    inset 0 0 0 0.55cqw var(--stock),
+    inset 0 0 0 0.78cqw var(--dx);
+}
+.card.f5:not(.back) .poster {
+  background: var(--dx);
+  border-radius: 1cqw 1cqw 18cqw 1cqw;
+}
+.card.f5 .poster :is(img, .albumCrop) {
+  filter: grayscale(1) contrast(1.12);
+  mix-blend-mode: multiply;
+}
+.card.f5 .coverTitle {
+  background: linear-gradient(transparent 46%, #101013ee 96%);
+  padding: 6% 12% 9% 6%;
+}
+.card.f5 .coverTitle span {
+  font-family: "Bodoni Moda", serif;
+  font-weight: 650;
+  font-style: italic;
+  letter-spacing: -0.045em;
+}
+.dxStamp {
+  position: absolute;
+  top: 4%;
+  left: 5%;
+  border-radius: 1cqw;
+  color: var(--stock);
+  background: var(--dx);
+  padding: 1cqw 2cqw;
+  font: 600 3.4cqw var(--mono);
+}
+.tinyArt.f5 {
+  background: linear-gradient(135deg, #151515, #d8caa5, #151515);
+}
+.tinyArt.f5 .albumCrop {
+  filter: grayscale(1) sepia(0.55);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dxCarton {
+    transition: transform 0.79s cubic-bezier(0.36, 0.04, 0.16, 1);
+  }
+  .dxEntry .dxStage {
+    transition: transform 0.38s ease;
+  }
+  .dxEntry:hover .dxStage {
+    transform: translateY(-1%) scale(1.025);
+  }
+  .dxCheckout .dxStage,
+  .dxBonus .object {
+    animation: dxAppear 0.55s ease-out;
+  }
+  @keyframes dxAppear {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.96);
+    }
+  }
+}
+@media (max-width: 980px) {
+  .dxGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .dxGrid {
+    grid-template-columns: 1fr;
+  }
+  .dxEntry {
+    max-width: 380px;
+    margin: auto;
+  }
+  .dxCheckout .dxStage {
+    width: min(78cqw, 58cqh);
+  }
+}
+@media (max-height: 570px) {
+  .dxCheckout {
+    grid-template-columns: 40% 1fr;
+  }
+  .dxCheckout .dxStage {
+    width: min(35cqw, 80cqh);
+  }
+}

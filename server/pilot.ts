@@ -36,7 +36,7 @@ function snapshot(): Snapshot {
  ORDER BY u.name`,
     )
     .all(at, today().balance) as Snapshot["accounts"];
-  const tiers = [0, 0, 0, 0, 0, 0],
+  const tiers = [0, 0, 0, 0, 0, 0, 0],
     packs = groups.map(() => 0);
   const index = new Map(
     groups.flatMap((ids, i) => ids.map((id) => [id, i] as const)),
@@ -47,13 +47,13 @@ function snapshot(): Snapshot {
     )
     .all()) {
     if (code === exclusive) {
-      tiers[5] += Number(n);
+      tiers[6] += Number(n);
       continue;
     }
     const [id, tier] = String(code).split("-").map(Number);
     const pack = index.get(id);
     if (pack !== undefined) packs[pack] += Number(n);
-    if (tier >= 0 && tier < 5) tiers[tier] += Number(n);
+    if (tier >= 0 && tier < 6) tiers[tier] += Number(n);
   }
   const log = db
     .prepare(

@@ -3,7 +3,7 @@ import { LuRecycle, LuX } from "react-icons/lu";
 import { useText } from "../../art/context";
 import { Frame } from "../../art/Frame";
 import { present } from "../../art/Inspect";
-import { finishes } from "../../art/tokens";
+import { collectibleFinishes as finishes } from "../../art/tokens";
 import { returns, salvage } from "../../data/economy";
 import type { Account } from "./account";
 

@@ -2,7 +2,7 @@ import type { Inventory } from "./draw";
 
 export const daily = 3;
 export const rates = [65, 23, 8, 3, 1];
-export const returns = [3, 8, 20, 50, 100];
+export const returns = [3, 8, 20, 50, 100, 125];
 export const offers = [100, 120, 110, 100, 110, 100].map((price) => ({
   price,
   free: true,

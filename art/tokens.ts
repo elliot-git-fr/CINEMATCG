@@ -41,6 +41,7 @@ export const finishes = [
   "Holo",
   "Full Art",
 ] as const;
+export const collectibleFinishes = [...finishes, "Display"] as const;
 export const materials = [
   "Papier mat",
   "Argenture",

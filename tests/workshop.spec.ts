@@ -68,6 +68,11 @@ test("Atelier privé, validation, permutation, export et reprise", async ({
   await page.setViewportSize({ width: 1320, height: 1010 });
   await page.goto("/studio");
   await navigate(page, "Profil");
+  expect((await send("identity", {}, request)).status()).toBe(403);
+  await page.locator(".profileTabs").getByText("Identity").click();
+  await expect(page.locator(".identityPanel .palette")).toBeVisible();
+  await page.locator(".identity").getByText("Cards").click();
+  await expect(page.locator(".identityPanel article")).toHaveCount(5);
   const target = "other_" + name;
   const pilot = (op: string, who = target) => send("pilot", { op, name: who });
   for (const op of ["overview", "revoke", "suspend", "restore"])

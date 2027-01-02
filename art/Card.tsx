@@ -1,7 +1,8 @@
 import { artwork, stillFor, holoProof } from "../data/covers";
 import { useText } from "./context";
 import { useState, type ReactNode } from "react";
-import { finishes } from "./tokens";
+import { displaySeries } from "../data/display";
+import { finishes, series } from "./tokens";
 import { Mark } from "./Print";
 
 import { image, type Film, type Config } from "../data/model";
@@ -128,7 +129,10 @@ export function Card({
         : layout?.focus,
     backgroundImage: !back && finish === 3 ? holoProof(path) : undefined,
   };
-  const code = "CT / " + String(index + 1).padStart(3, "0");
+  const code =
+    finish === 5
+      ? "DX / " + String(index + 1).padStart(3, "0")
+      : "CT / " + String(index + 1).padStart(3, "0");
   if (compact && !back)
     return (
       <div className={"card miniature f" + finish}>
@@ -145,7 +149,17 @@ export function Card({
       </div>
     );
   return (
-    <div className={"card f" + finish + (back ? " back" : "")}>
+    <div
+      className={"card f" + finish + (back ? " back" : "")}
+      style={
+        finish === 5
+          ? ({
+              "--dx": series[displaySeries(f.id)].ink,
+              "--stock": series[displaySeries(f.id)].base,
+            } as React.CSSProperties)
+          : undefined
+      }
+    >
       {finishes[finish] === "Holo" && <div className="diffraction" />}
       <div className="frame" />
       <div className="cardHead" data-low={layout?.low} data-dark={layout?.dark}>
@@ -211,6 +225,7 @@ export function Card({
               </span>
             </div>
           )}
+          {finish === 5 && <div className="dxStamp">DISPLAY　✦</div>}
           {finish === 3 && <span className="iris" aria-hidden />}
         </div>
       )}

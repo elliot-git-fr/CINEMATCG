@@ -16,6 +16,7 @@ export function present(dialog: HTMLDialogElement | null) {
 }
 export function Inspect({
   action,
+  shopAction,
   onOpenPack,
   info,
   quantity,
@@ -33,6 +34,7 @@ export function Inspect({
   thumbnail?: ReactNode;
   tilt?: boolean;
   action?: ReactNode;
+  shopAction?: ReactNode;
   onOpenPack?: () => void;
   info?: ReactNode;
   label: string;
@@ -177,6 +179,7 @@ export function Inspect({
             >
               <LuMaximize size={17} strokeWidth={1.7} />
             </button>
+            {shopAction}
             {action}
           </div>
         </>
@@ -194,6 +197,7 @@ export function Inspect({
           <>
             <div className="modalbar">
               {heading}
+              {shopAction}
               {toggle}
               <button
                 className="icon"

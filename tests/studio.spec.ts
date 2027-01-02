@@ -1,4 +1,4 @@
-import { navigate } from "./navigation";
+import { navigate, identityFixture, showIdentity } from "./navigation";
 // Vérification des dimensions sur le même échantillon, indépendamment du jeton local.
 import { test, expect } from "@playwright/test";
 import films from "../data/sample.json";
@@ -14,6 +14,7 @@ test("catalogue", () => {
   }
 });
 test("grilles et interactions", async ({ page }, info) => {
+  await identityFixture(page);
   await page.goto("/studio");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
@@ -27,8 +28,7 @@ test("grilles et interactions", async ({ page }, info) => {
       "Materials",
       "Responsive",
     ]) {
-      if (["Cards", "Brand", "Materials", "Responsive"].includes(name))
-        await navigate(page, "Identity");
+      if (name === "Cards") await showIdentity(page);
       if (name === "Magasin") await navigate(page, name);
       else await button(name).click();
       await expect(page.locator("h1")).toHaveText(name);
@@ -98,9 +98,10 @@ test("grilles et interactions", async ({ page }, info) => {
   await expect(page.locator('.packRotor[data-back="false"]')).toHaveCount(6);
 });
 test("100 cartes", async ({ page }) => {
+  await identityFixture(page);
   await page.goto("/studio");
   await page.waitForLoadState("networkidle");
-  await page.getByText("Identity", { exact: true }).click();
+  await showIdentity(page);
   await page.locator(".identity").getByText("Cards").click();
   await expect(
     page.locator(".cardHead").filter({ hasText: "Cinétype" }),
@@ -133,6 +134,7 @@ test("100 cartes", async ({ page }) => {
 });
 test("survol sans sélection et retour au repos", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  await identityFixture(page);
   await page.goto("/studio");
   await page.waitForLoadState("networkidle");
   await page.locator("nav").getByText("Magasin").click();
@@ -158,7 +160,7 @@ test("survol sans sélection et retour au repos", async ({ page }) => {
     "0",
   );
   await expect(pack.locator(".physical")).toHaveCSS("transform", "none");
-  await page.getByText("Identity", { exact: true }).click();
+  await showIdentity(page);
   await page.locator(".identity").getByText("Cards").click();
   const card = page.locator("article").nth(3).locator(".object").first();
   await card.hover({ position: { x: 30, y: 55 } });

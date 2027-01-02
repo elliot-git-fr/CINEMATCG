@@ -4,7 +4,7 @@ import { useRef, useState, useMemo } from "react";
 import { LuInfo, LuX, LuArrowUpRight, LuPlus, LuCheck } from "react-icons/lu";
 import { useText } from "../../art/context";
 import { Inspect, present } from "../../art/Inspect";
-import { finishes, series } from "../../art/tokens";
+import { finishes, series, collectibleFinishes } from "../../art/tokens";
 import { Card } from "../../art/Card";
 import { Picker } from "./Picker";
 import { Frame } from "../../art/Frame";
@@ -202,7 +202,7 @@ export function Showcase({
     [error, warn] = useState(false);
   const owned = catalogue(films)
     .flatMap((row) =>
-      finishes.map((_, finish) => {
+      collectibleFinishes.map((_, finish) => {
         const key = keyOf({ id: row.film.id, finish });
         return { ...row, finish, key, qty: a.inventory[key]?.qty || 0 };
       }),
@@ -302,8 +302,8 @@ export function Showcase({
                 filmTitle={readonly ? undefined : r.film.title}
                 label={
                   readonly
-                    ? r.film.title + " · " + finishes[r.finish]
-                    : finishes[r.finish]
+                    ? r.film.title + " · " + collectibleFinishes[r.finish]
+                    : collectibleFinishes[r.finish]
                 }
                 caption={r.film.title}
                 tilt
@@ -370,7 +370,7 @@ export function Showcase({
                         label={t("Rareté", "Rarity")}
                         items={[
                           t("Toutes les raretés", "All rarities"),
-                          ...finishes,
+                          ...collectibleFinishes,
                         ]}
                         value={rarity}
                         change={select}
@@ -398,12 +398,12 @@ export function Showcase({
                                 t("Retirer ", "Remove ") +
                                 r.film.title +
                                 " · " +
-                                finishes[r.finish]
+                                collectibleFinishes[r.finish]
                               }
                               onClick={() => toggle(key)}
                             >
                               <span>
-                                {r.film.title} · {finishes[r.finish]}
+                                {r.film.title} · {collectibleFinishes[r.finish]}
                               </span>
                               <LuX aria-hidden />
                             </button>
@@ -477,7 +477,7 @@ export function Showcase({
                             )}
                           </span>
                           {r.film.title}
-                          <small>{finishes[r.finish]}</small>
+                          <small>{collectibleFinishes[r.finish]}</small>
                           {picked && (
                             <i>
                               <LuCheck />

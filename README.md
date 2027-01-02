@@ -17,7 +17,7 @@ npm run dev
 
 Ouvrir [/studio](http://localhost:3000/studio). Les polices et les textures sont locales. Les images des films nécessitent une connexion à image.tmdb.org. Le laboratoire reste navigable sans jeton.
 
-Pour activer l’API officielle, copier `.env.example` dans `.env.local` avec l’éditeur, renseigner `TMDB_API_TOKEN` avec le jeton de lecture API TMDB sans le préfixe Bearer, puis redémarrer. Ne jamais utiliser un nom de variable commençant par NEXT_PUBLIC. Dans **Identity → Cards → Fiche du film**, vérifier la mention « API TMDB · fr-FR ». Les erreurs de configuration ou de film déclenchent un retour explicite aux données locales.
+Pour activer l’API officielle, copier `.env.example` dans `.env.local` avec l’éditeur, renseigner `TMDB_API_TOKEN` avec le jeton de lecture API TMDB sans le préfixe Bearer, puis redémarrer. Ne jamais utiliser un nom de variable commençant par NEXT_PUBLIC. Dans **Profil → Identity → Cards → Fiche du film**, vérifier la mention « API TMDB · fr-FR ». Les erreurs de configuration ou de film déclenchent un retour explicite aux données locales.
 
 ## Profil et collection
 
@@ -39,13 +39,14 @@ Les mots de passe sont dérivés avec scrypt et un sel individuel. Le serveur st
 
 ## Examiner les créations
 
-**Identity** réunit Brand, Cards, Materials, Responsive et Loader.
+**Profil → Identity** réunit Brand, Cards, Materials, Responsive et Loader. Le serveur vérifie la même session propriétaire et la même double authentification que pour Atelier et Pilotage.
 
 - **Loader** présente le monogramme en boucle à grande échelle. Les trois tracés du C coulissent successivement sur des contours SVG imbriqués. Le bouton permet de suspendre et reprendre la lecture avec Entrée ou Espace. Si la réduction des animations est activée, la démonstration démarre en pause.
 
 - **Brand** présente les trois signatures, les couleurs, les caractères et les motifs. Les textures se comparent aussi dans **Materials**.
 - **Magasin → Boosters** montre les six séries. Le sélecteur Recto / Verso fait pivoter les six sachets ensemble. Les trois commandes permettent de retourner le sachet, de l’agrandir ou de consulter ses 30 films. La modale donne les taux par carte et les probabilités par film pour un booster complet. Utiliser la flèche pour retourner la pièce agrandie. Échap ferme la vue.
-- **Magasin → Cartes** conserve le sélecteur Recto / Verso pour retourner toute la grille et regroupe les variantes manquantes par film. La recherche accepte un titre ou un numéro. Les filtres combinent booster et rareté. La fiche présente le prix et le solde après achat. Une Full Art conserve une couverture fermée jusqu’à la confirmation du paiement en Frames. Les fichiers publics et les aperçus du laboratoire Identity restent consultables.
+- **Magasin → Displays** présente six coffrets recto verso. Un coffret coûte 80 % du prix de dix boosters payants du même thème, soit 800, 880 ou 960 Frames. Il contient 50 cartes classiques et une variante Display parmi quatre propres au thème. Le tirage est uniforme parmi les exclusives manquantes, puis parmi les quatre. Les 24 exclusives sont absentes des boosters classiques et de la vente à l’unité. Un doublon Display se recycle pour 125 Frames. Les objectifs de collection restent calculés sur les 150 variantes classiques de chaque thème. Les gratuités ne sont jamais consommées lors de cet achat.
+- **Magasin → Cartes** conserve le sélecteur Recto / Verso pour retourner toute la grille et regroupe les variantes manquantes par film. La recherche accepte un titre ou un numéro. Les filtres combinent booster et rareté. La fiche présente le prix et le solde après achat. Une Full Art conserve une couverture fermée jusqu’à la confirmation du paiement en Frames. Les images publiques restent accessibles. Dans Collection, le sac sur une variante manquante ouvre directement sa fiche sans achat automatique.
 - Les prix sont définis dans `data/store.ts`. Standard coûte 50 Frames, Silver 125, Gold 250, Holo 500 et Full Art 1 000. Un achat ajoute un seul exemplaire, sans consommer d’ouverture gratuite ni avancer les objectifs de tirage. Le serveur vérifie la disponibilité, le prix et le solde dans la même transaction que l’ajout de la carte. En mode invité, les données restent sur le navigateur.
 - **Profil → Informations** présente le fonctionnement du jeu et la démarche de création en français et en anglais.
 - **Cards** compare les cinq traitements du film choisi. En mode automatique, Full Art utilise la seconde affiche si elle existe. Le choix de l’affiche concerne uniquement la Full Art. Les quatre autres finitions utilisent une scène du film et son titre composé en Archivo. Le bouton de fiche ouvre **Film Data**, avec les liens externes et les images sources. Cliquer sur une image ouvre sa résolution originale.
@@ -123,7 +124,7 @@ Pour le transfert, passer à `Opening` les propriétés `trigger` (fonction rece
 
 **Profil → Ma vitrine → Personnaliser** permet de choisir jusqu’à trois variantes obtenues. L’accueil les affiche dans l’ordre de sélection. Cliquer sur un favori ouvre le zoom avec retournement et liens externes. Utiliser **Personnaliser** pour modifier la sélection. Les comptes enregistrent leur sélection dans SQLite après vérification de la propriété de chaque carte. La vitrine invitée reste sur le navigateur.
 
-Dans **Collection**, les vues Booster et Cartes donnent accès aux liens Letterboxd, IMDb et TMDb. Retourner la carte pour lire le synopsis. **Identity → Cards** conserve la fiche technique des 20 films du laboratoire.
+Dans **Collection**, les vues Booster et Cartes donnent accès aux liens Letterboxd, IMDb et TMDb. Retourner la carte pour lire le synopsis. **Profil → Identity → Cards** conserve la fiche technique des 20 films du laboratoire.
 
 ## Booster et variantes
 

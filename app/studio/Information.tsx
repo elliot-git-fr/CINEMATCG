@@ -7,8 +7,15 @@ export function Information() {
     [
       t("Ouvrir", "Open"),
       t(
-        "Choisissez un thème dans le magasin. Chaque booster contient cinq films différents. Les trois premières ouvertures de la journée sont gratuites.",
-        "Pick a theme in the store. Each pack contains five different films. The first three packs each day are free.",
+        "Choisissez un thème dans le magasin. Chaque booster contient cinq films différents. Les trois premiers boosters à l’unité de la journée sont gratuits.",
+        "Pick a theme in the store. Each pack contains five different films. The first three individual packs each day are free.",
+      ),
+    ],
+    [
+      "Displays",
+      t(
+        "Un coffret réunit dix boosters du même thème avec 20 % de remise et une exclusive parmi quatre. Tes ouvertures gratuites sont conservées.",
+        "Each box includes ten packs from one theme at 20% off and one of four exclusives. You keep your free packs.",
       ),
     ],
     [

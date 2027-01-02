@@ -83,7 +83,7 @@ test("Vitrine, variantes et parcours Mission", async ({ page }, info) => {
   });
   await page.goto("/studio");
   await expect(page.locator(".editions button small").first()).toHaveText(
-    "01 · 1/30 · 2/150",
+    "01 · 1/30 · 2/154",
   );
   await page.locator(".displayCards .tile").click();
   const zoom = page.locator(".cardZoom[open]");

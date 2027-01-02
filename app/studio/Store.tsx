@@ -19,12 +19,15 @@ type Row = ReturnType<typeof catalogue>[number];
 const normalize = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
 
+export type ShopTarget = { id: number; finish: number; series: number };
 export function Store({
+  target,
   back,
   a,
   films,
   config,
 }: {
+  target?: ShopTarget;
   back: boolean;
   a: Account;
   films: Film[];
@@ -73,6 +76,15 @@ export function Store({
     confirm(false);
     present(modal.current);
   }, []);
+  const handled = useRef<ShopTarget>(undefined);
+  useEffect(() => {
+    if (!target || target === handled.current) return;
+    const row = movies.find((r) => r.film.id === target.id);
+    if (row && missing(row, target.finish)) {
+      handled.current = target;
+      open(row, target.finish);
+    }
+  }, [target, open, movies]);
   const price = prices[finish],
     remaining = a.wallet.balance - price;
   async function buy() {

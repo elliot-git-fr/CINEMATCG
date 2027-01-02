@@ -1,3 +1,5 @@
+import { palette, materials } from "../../../art/tokens";
+import { buyDisplay } from "../../../data/display";
 import { pilot } from "../../../server/pilot";
 import { ownsWorkshop, workshop } from "../../../server/workshop";
 import { purchase } from "../../../data/store";
@@ -152,6 +154,10 @@ export async function POST(req: NextRequest) {
     return res;
   }
   if (action === "logout") return signed();
+  if (action === "identity")
+    return user && ownsWorkshop(user)
+      ? response({ palette, materials })
+      : fail("forbidden", 403);
   if (action === "pilot") return pilot(user, field("op"), name);
   if (action === "atelier") return workshop(user, body);
   if (action === "contacts") {
@@ -190,6 +196,7 @@ export async function POST(req: NextRequest) {
     return response({ ok: true });
   }
   if (
+    action === "display" ||
     action === "buy" ||
     action === "draw" ||
     action === "recycle" ||
@@ -219,9 +226,22 @@ export async function POST(req: NextRequest) {
       let next = wallet(user.name);
       const tracking = playerProgress(user.name, next.day);
       let pieces;
-      if (action === "draw") {
-        next = spend(next, series, count, body.cost);
-        pieces = batch(series, count, () => randomInt(1000000) / 1000000);
+      if (action === "draw" || action === "display") {
+        const random = () => randomInt(1000000) / 1000000;
+        if (action === "display") {
+          const result = buyDisplay(
+            next,
+            state(user).inventory,
+            series,
+            body.cost,
+            random,
+          );
+          next = result.wallet;
+          pieces = result.pieces;
+        } else {
+          next = spend(next, series, count, body.cost);
+          pieces = batch(series, count, random);
+        }
         record(tracking, series, pieces);
         db.prepare(
           "UPDATE referrals SET active=1 WHERE invitee=? AND active=0",
